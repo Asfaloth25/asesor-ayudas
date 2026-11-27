@@ -71,6 +71,11 @@ def run_persona(
     pred_marks = (
         {g.grant_id: {m.requirement_id: m.mark for m in g.marks} for g in report.grants} if report else {}
     )
+    explanations = (
+        {g.grant_id: {m.requirement_id: m.explanation for m in g.marks} for g in report.grants}
+        if report
+        else {}
+    )
     u = session.usage
     return ResultRow(
         run=run,
@@ -88,6 +93,9 @@ def run_persona(
         llm_calls=u.llm_calls,
         seconds=u.seconds,
         errors=errors,
+        transcript=list(session.transcript),
+        facts=session.sheet.model_copy(deep=True),
+        explanations=explanations,
     )
 
 

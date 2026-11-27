@@ -25,6 +25,7 @@ from asesor.llm import LLM
 from asesor.rag.retrieve import retrieve
 
 Evidence = Literal["cards", "rag", "both"]
+UNSUPPORTED = "Todavía no nos has contado nada que permita decidirlo."
 CHUNKS_PER_REQUIREMENT = 2
 MAX_CHUNKS = 8
 
@@ -119,8 +120,13 @@ def to_assessment(
         req = by_id.get(m.requirement_id)
         if req is None:
             continue
+        cited = [f for f in m.fact_ids if f in fact_ids]
+        mark, explanation = m.mark, m.explanation or ""
+        if mark != "unknown" and not cited:
+            # A yes/no must rest on something the citizen said: the model proposes, code checks.
+            mark, explanation = "unknown", UNSUPPORTED
         citation = None
-        if m.mark != "unknown":
+        if mark != "unknown":
             if m.chunk_id in chunk_ids:
                 citation = m.chunk_id
             elif evidence != "rag":
@@ -128,9 +134,9 @@ def to_assessment(
         out.append(
             RequirementMark(
                 requirement_id=req.id,
-                mark=m.mark,
-                fact_ids=[f for f in m.fact_ids if f in fact_ids],
-                explanation=m.explanation or "",
+                mark=mark,
+                fact_ids=cited,
+                explanation=explanation,
                 citation=citation,
             )
         )

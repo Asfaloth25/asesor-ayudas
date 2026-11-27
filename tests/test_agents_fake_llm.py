@@ -41,6 +41,18 @@ def test_assess_grant_maps_marks_and_drops_invented_ids():
     assert a.marks[0].fact_ids == ["f1"] and a.marks[0].citation == "boe-lgss-art-266"
 
 
+def test_a_yes_or_no_without_a_cited_fact_becomes_unknown():
+    marks = [
+        {"requirement_id": "inscrito_demandante", "mark": "yes", "fact_ids": [], "explanation": "x"},
+        {"requirement_id": PARO.requirements[0].id, "mark": "no", "fact_ids": ["f99"], "explanation": "x"},
+    ]
+    llm = FakeLLM(reply=lambda m: json.dumps({"marks": marks}))
+    facts = FactSheet(facts=[Fact(id="f1", text="tengo 40 años", origin="citizen")])
+    a = assess_grant(facts, PARO, llm)
+    assert {m.mark for m in a.marks} == {"unknown"}  # no stated fact behind either mark
+    assert all(m.citation is None and not m.fact_ids for m in a.marks)
+
+
 def test_assess_grant_repairs_once_then_falls_back_to_unknown():
     replies = iter(["no json", "tampoco"])
     llm = FakeLLM(reply=lambda m: next(replies))
@@ -61,17 +73,20 @@ def _router(messages):
     if "evaluador" in system:
         user = json.loads(messages[1]["content"])
         reqs = user["ayuda"]["requisitos"]
-        return json.dumps({"marks": [{"requirement_id": r["requirement_id"], "mark": "yes"} for r in reqs]})
+        first = [h["id"] for h in user["hechos"]["hechos"]][:1]
+        return json.dumps({"marks": [{"requirement_id": r["requirement_id"], "mark": "yes", "fact_ids": first}
+                                     for r in reqs]})  # fmt: skip
     if "asesor de ayudas" in system:  # single
         user = json.loads(messages[1]["content"])
         if user["preguntas_restantes"] > 0:
             return json.dumps({"new_facts": ["vive en Madrid"], "municipality": "Madrid", "action": "ask",
                                "question": "¿Edad?", "options": ["<35", ">35"]})  # fmt: skip
+        first = [h["id"] for h in user["hechos_actuales"]["hechos"]][:1]
         return json.dumps({
             "new_facts": [], "action": "report",
             "assessments": [{"grant_id": g["grant_id"], "marks": [
-                {"requirement_id": r["requirement_id"], "mark": "yes"} for r in g["requisitos"]]}
-                for g in user["ayudas_candidatas"]],
+                {"requirement_id": r["requirement_id"], "mark": "yes", "fact_ids": first}
+                for r in g["requisitos"]]} for g in user["ayudas_candidatas"]],
         })  # fmt: skip
     return '{"answer": "No sé"}'
 

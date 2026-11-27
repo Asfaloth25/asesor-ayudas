@@ -74,7 +74,7 @@
     "es-inss-asignacion-hijo-discapacidad": "no_aplica",
     "es-inss-complemento-ayuda-infancia": "no_aplica",
     "es-inss-ingreso-minimo-vital": "puedes",
-    "es-sepe-prestacion-desempleo": "puedes",
+    "es-sepe-prestacion-desempleo": "podrias",
     "es-sepe-subsidio-desempleo": "puedes"
   },
   "gold_marks": {
@@ -140,7 +140,7 @@
       "no_administrador_sociedad": "yes"
     },
     "es-sepe-prestacion-desempleo": {
-      "cotizacion_minima": "yes",
+      "cotizacion_minima": "unknown",
       "situacion_legal_desempleo": "yes",
       "menor_edad_jubilacion": "yes",
       "inscrito_demandante": "yes"

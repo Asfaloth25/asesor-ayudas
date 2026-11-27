@@ -244,3 +244,7 @@ class ResultRow(BaseModel):
     llm_calls: int
     seconds: float
     errors: list[str] = Field(default_factory=list)
+    # For failure analysis (added; old rows without them still load):
+    transcript: list[dict] = Field(default_factory=list)  # [{"role": "assistant"|"citizen", "text"}]
+    facts: FactSheet | None = None  # the fact sheet the assessors judged
+    explanations: dict[str, dict[str, str]] = Field(default_factory=dict)  # grant -> req -> why

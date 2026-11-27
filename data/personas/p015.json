@@ -65,17 +65,17 @@
   "gold": {
     "cam-ayuda-natalidad-menores-30": "no_aplica",
     "cam-becas-comedor-escolar": "no_aplica",
-    "cam-renta-minima-insercion": "casi",
+    "cam-renta-minima-insercion": "podrias",
     "es-bono-alquiler-joven": "no_aplica",
-    "es-bono-social-electrico": "casi",
+    "es-bono-social-electrico": "podrias",
     "es-bono-social-termico": "no_aplica",
     "es-imserso-pnc-incapacidad": "no_aplica",
     "es-imserso-pnc-jubilacion": "no_aplica",
     "es-inss-asignacion-hijo-discapacidad": "no_aplica",
     "es-inss-complemento-ayuda-infancia": "no_aplica",
-    "es-inss-ingreso-minimo-vital": "puedes",
-    "es-sepe-prestacion-desempleo": "puedes",
-    "es-sepe-subsidio-desempleo": "no_aplica"
+    "es-inss-ingreso-minimo-vital": "podrias",
+    "es-sepe-prestacion-desempleo": "podrias",
+    "es-sepe-subsidio-desempleo": "podrias"
   },
   "gold_marks": {
     "cam-ayuda-natalidad-menores-30": {
@@ -88,13 +88,13 @@
     "cam-becas-comedor-escolar": {
       "alumno_centro_sostenido": "no",
       "plaza_comedor": "no",
-      "situacion_familiar": "yes"
+      "situacion_familiar": "unknown"
     },
     "cam-renta-minima-insercion": {
       "residencia_comunidad_madrid": "yes",
       "edad": "yes",
-      "carencia_recursos": "yes",
-      "pedir_antes_otras_prestaciones": "no"
+      "carencia_recursos": "unknown",
+      "pedir_antes_otras_prestaciones": "unknown"
     },
     "es-bono-alquiler-joven": {
       "edad_hasta_35": "no",
@@ -105,8 +105,8 @@
     },
     "es-bono-social-electrico": {
       "titular_suministro": "yes",
-      "tarifa_pvpc": "no",
-      "requisito_economico_o_social": "yes"
+      "tarifa_pvpc": "unknown",
+      "requisito_economico_o_social": "unknown"
     },
     "es-bono-social-termico": {
       "beneficiario_bono_electrico": "no"
@@ -129,24 +129,24 @@
     },
     "es-inss-complemento-ayuda-infancia": {
       "menores_en_hogar": "no",
-      "ingresos_300": "yes",
+      "ingresos_300": "unknown",
       "patrimonio_150": "yes"
     },
     "es-inss-ingreso-minimo-vital": {
       "edad_o_unidad_convivencia": "yes",
       "residencia_un_ano": "yes",
-      "vulnerabilidad_ingresos": "yes",
+      "vulnerabilidad_ingresos": "unknown",
       "patrimonio": "yes",
       "no_administrador_sociedad": "yes"
     },
     "es-sepe-prestacion-desempleo": {
-      "cotizacion_minima": "yes",
+      "cotizacion_minima": "unknown",
       "situacion_legal_desempleo": "yes",
       "menor_edad_jubilacion": "yes",
       "inscrito_demandante": "yes"
     },
     "es-sepe-subsidio-desempleo": {
-      "situacion_de_acceso": "no",
+      "situacion_de_acceso": "unknown",
       "carencia_rentas": "yes",
       "inscrito_demandante": "yes"
     }

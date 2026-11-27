@@ -53,3 +53,9 @@ Son aproximaciones para generar etiquetas coherentes; no se muestran como dato l
 
 `knows` marca los campos que la persona **no** sabe (`false`): el ciudadano simulado responde
 "No sé" a lo que dependa de ellos.
+
+Las etiquetas `gold` y `gold_marks` son las que alcanzaría una entrevista perfecta: el oráculo
+evalúa sin los campos que la persona no sabe, así que un requisito que dependa de ellos queda
+`unknown` y la ayuda puede salir como `podrias`. Con 13 fichas: 34 `puedes`, 41 `podrias`,
+17 `casi` y 298 `no_aplica` (con información completa serían 66 / 0 / 21 / 303).
+`eval.oracle.gold_section(..., full_information=True)` da la versión con el perfil completo.

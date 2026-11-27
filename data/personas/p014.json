@@ -140,7 +140,7 @@
       "no_administrador_sociedad": "yes"
     },
     "es-sepe-prestacion-desempleo": {
-      "cotizacion_minima": "no",
+      "cotizacion_minima": "unknown",
       "situacion_legal_desempleo": "no",
       "menor_edad_jubilacion": "yes",
       "inscrito_demandante": "no"

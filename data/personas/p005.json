@@ -67,7 +67,7 @@
     "cam-becas-comedor-escolar": "no_aplica",
     "cam-renta-minima-insercion": "casi",
     "es-bono-alquiler-joven": "no_aplica",
-    "es-bono-social-electrico": "casi",
+    "es-bono-social-electrico": "podrias",
     "es-bono-social-termico": "no_aplica",
     "es-imserso-pnc-incapacidad": "no_aplica",
     "es-imserso-pnc-jubilacion": "no_aplica",
@@ -105,7 +105,7 @@
     },
     "es-bono-social-electrico": {
       "titular_suministro": "yes",
-      "tarifa_pvpc": "no",
+      "tarifa_pvpc": "unknown",
       "requisito_economico_o_social": "yes"
     },
     "es-bono-social-termico": {

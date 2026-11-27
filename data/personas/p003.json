@@ -73,7 +73,7 @@
     "es-imserso-pnc-jubilacion": "puedes",
     "es-inss-asignacion-hijo-discapacidad": "no_aplica",
     "es-inss-complemento-ayuda-infancia": "no_aplica",
-    "es-inss-ingreso-minimo-vital": "puedes",
+    "es-inss-ingreso-minimo-vital": "podrias",
     "es-sepe-prestacion-desempleo": "no_aplica",
     "es-sepe-subsidio-desempleo": "no_aplica"
   },
@@ -88,12 +88,12 @@
     "cam-becas-comedor-escolar": {
       "alumno_centro_sostenido": "no",
       "plaza_comedor": "no",
-      "situacion_familiar": "yes"
+      "situacion_familiar": "unknown"
     },
     "cam-renta-minima-insercion": {
       "residencia_comunidad_madrid": "yes",
       "edad": "no",
-      "carencia_recursos": "yes",
+      "carencia_recursos": "unknown",
       "pedir_antes_otras_prestaciones": "yes"
     },
     "es-bono-alquiler-joven": {
@@ -106,7 +106,7 @@
     "es-bono-social-electrico": {
       "titular_suministro": "yes",
       "tarifa_pvpc": "no",
-      "requisito_economico_o_social": "yes"
+      "requisito_economico_o_social": "unknown"
     },
     "es-bono-social-termico": {
       "beneficiario_bono_electrico": "no"
@@ -129,13 +129,13 @@
     },
     "es-inss-complemento-ayuda-infancia": {
       "menores_en_hogar": "no",
-      "ingresos_300": "yes",
+      "ingresos_300": "unknown",
       "patrimonio_150": "yes"
     },
     "es-inss-ingreso-minimo-vital": {
       "edad_o_unidad_convivencia": "yes",
       "residencia_un_ano": "yes",
-      "vulnerabilidad_ingresos": "yes",
+      "vulnerabilidad_ingresos": "unknown",
       "patrimonio": "yes",
       "no_administrador_sociedad": "yes"
     },

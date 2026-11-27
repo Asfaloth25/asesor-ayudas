@@ -20,8 +20,31 @@ from pathlib import Path
 from asesor.contracts import ResultRow
 from asesor.grants import load_grants
 
+SECTIONS = ("puedes", "podrias", "casi", "no_aplica")
+
+
+def _pct(a: int, b: int) -> str:
+    return f"{100 * a / b:.0f} %" if b else "—"
+
+
+def _macro_f1(pairs: list[tuple[str, str]]) -> float:
+    """Mean F1 over the four sections that appear in gold or prediction."""
+    f1s = []
+    for s in SECTIONS:
+        tp = sum(p == s and g == s for p, g in pairs)
+        fp = sum(p == s and g != s for p, g in pairs)
+        fn = sum(p != s and g == s for p, g in pairs)
+        if tp + fp + fn:
+            f1s.append(2 * tp / (2 * tp + fp + fn))
+    return sum(f1s) / len(f1s) if f1s else 0.0
+
 
 def summarise(rows: list[ResultRow], personas_dir: Path | None = None) -> str:
+    """One row per (arch, budget) plus the trivial baseline "siempre no_aplica".
+
+    A grant missing from `pred` was hidden by the report, i.e. predicted `no_aplica`.
+    "falsos puedes" counts (persona, grant) pairs shown as "Puedes solicitar" whose gold is not.
+    """
     gold_marks: dict[str, dict] = {}
     if personas_dir:
         for p in personas_dir.glob("p*.json"):
@@ -32,20 +55,21 @@ def summarise(rows: list[ResultRow], personas_dir: Path | None = None) -> str:
         groups[(r.arch, r.budget)].append(r)
 
     lines = [
-        "| arch | budget | personas | acierto sección | prec. puedes | recall puedes | acierto marcas "
-        "| preguntas | llamadas | tokens | segundos | errores |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| arch | budget | personas | acierto sección | macro-F1 | prec. puedes | recall puedes "
+        "| falsos puedes | recall casi | acierto marcas | preguntas | llamadas | tokens | segundos "
+        "| errores |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for (arch, budget), rs in sorted(groups.items()):
-        pairs = hit = tp = fp = fn = m_hit = m_tot = 0
+        pairs = [(r.pred.get(g, "no_aplica"), s) for r in rs for g, s in r.gold.items()]
+        hit = sum(p == s for p, s in pairs)
+        tp = sum(p == "puedes" and s == "puedes" for p, s in pairs)
+        fp = sum(p == "puedes" and s != "puedes" for p, s in pairs)
+        fn = sum(p != "puedes" and s == "puedes" for p, s in pairs)
+        casi_hit = sum(p == "casi" and s == "casi" for p, s in pairs)
+        casi_tot = sum(s == "casi" for _, s in pairs)
+        m_hit = m_tot = 0
         for r in rs:
-            for g, s in r.gold.items():
-                p = r.pred.get(g, "no_aplica")
-                pairs += 1
-                hit += p == s
-                tp += p == "puedes" and s == "puedes"
-                fp += p == "puedes" and s != "puedes"
-                fn += p != "puedes" and s == "puedes"
             for g, marks in r.pred_marks.items():
                 for req, m in marks.items():
                     gm = gold_marks.get(r.persona_id, {}).get(g, {}).get(req)
@@ -53,16 +77,22 @@ def summarise(rows: list[ResultRow], personas_dir: Path | None = None) -> str:
                         m_tot += 1
                         m_hit += m == gm
         n = len(rs)
-
-        def pct(a: int, b: int) -> str:
-            return f"{100 * a / b:.0f} %" if b else "—"
-
         lines.append(
-            f"| {arch} | {budget} | {n} | {pct(hit, pairs)} | {pct(tp, tp + fp)} | {pct(tp, tp + fn)} "
-            f"| {pct(m_hit, m_tot)} | {sum(r.questions_asked for r in rs) / n:.1f} "
+            f"| {arch} | {budget} | {n} | {_pct(hit, len(pairs))} | {_macro_f1(pairs):.2f} "
+            f"| {_pct(tp, tp + fp)} | {_pct(tp, tp + fn)} | {fp} | {_pct(casi_hit, casi_tot)} "
+            f"| {_pct(m_hit, m_tot)} | {sum(r.questions_asked for r in rs) / n:.1f} "
             f"| {sum(r.llm_calls for r in rs) / n:.1f} "
             f"| {sum(r.tokens_in + r.tokens_out for r in rs) / n:,.0f} "
             f"| {sum(r.seconds for r in rs) / n:.0f} | {sum(bool(r.errors) for r in rs)} |"
+        )
+    # Trivial baseline over the gold of one configuration (every configuration shares the gold).
+    if groups:
+        rs = next(iter(sorted(groups.items())))[1]
+        pairs = [("no_aplica", s) for r in rs for s in r.gold.values()]
+        hit = sum(s == "no_aplica" for _, s in pairs)
+        lines.append(
+            f"| siempre no_aplica | — | {len(rs)} | {_pct(hit, len(pairs))} | {_macro_f1(pairs):.2f} "
+            f"| — | 0 % | 0 | 0 % | — | 0 | 0 | 0 | 0 | 0 |"
         )
     return "\n".join(lines)
 

@@ -130,13 +130,13 @@
     "es-inss-complemento-ayuda-infancia": {
       "menores_en_hogar": "no",
       "ingresos_300": "yes",
-      "patrimonio_150": "yes"
+      "patrimonio_150": "unknown"
     },
     "es-inss-ingreso-minimo-vital": {
       "edad_o_unidad_convivencia": "yes",
       "residencia_un_ano": "yes",
       "vulnerabilidad_ingresos": "no",
-      "patrimonio": "yes",
+      "patrimonio": "unknown",
       "no_administrador_sociedad": "yes"
     },
     "es-sepe-prestacion-desempleo": {
