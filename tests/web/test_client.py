@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from asesor.api.app import app as real_app
 from asesor.contracts import Fact, FactSheet
+from web import mock_backend as mock
 from web.backends import label, load_backends, poll
 from web.client import UNREACHABLE, BackendClient, parse_sse
 from web.mock_backend import app as mock_app
@@ -82,30 +83,68 @@ def test_every_request_sends_the_ngrok_header():
     assert seen == ["1", "1", "1"]
 
 
+def _sections(report) -> dict[str, str]:
+    return {g.grant_id: g.section for g in report.grants}
+
+
 def test_mock_backend_simulates_a_whole_interview(monkeypatch):
     monkeypatch.setenv("ASESOR_MOCK_DELAY", "0")
     c = client(mock_app)
+    assert c.health()["demo"] is True
     sid = c.new_session("multi", 10)
     events = list(c.simulate(sid, "m1"))
     types = [e.type for e in events]
-    assert types.count("question") == 2 and types[-2:] == ["report", "status"]
+    assert types.count("question") == len(mock.SCRIPT) and types[-2:] == ["report", "status"]
     report = next(e for e in events if e.type == "report")
-    assert {g.section for g in report.grants} == {"puedes", "podrias", "casi"}
-    assert any(g.window == "closed" for g in report.grants)
+    assert _sections(report) == {
+        "es-bono-social-electrico": "puedes",
+        "es-inss-ingreso-minimo-vital": "podrias",
+        "es-sepe-subsidio-desempleo": "casi",
+    }
+    # Citations are the cards' real source ids, never placeholders.
+    cites = {m.citation for g in report.grants for m in g.marks if m.citation}
+    assert cites and all(c.startswith("boe-") and "ejemplo" not in c for c in cites)
+
+
+def test_mock_marks_never_claim_without_a_stated_fact():
+    """The review's rule: ✓ or ✗ only with a fact the citizen said; silence is ?."""
+    full = FactSheet(
+        municipality="Madrid",
+        facts=[Fact(id=i, text=t, origin="citizen") for i, t in mock.SCRIPT_FACTS.items()],
+    )
+    for a in mock.assess(full):
+        for m in a.marks:
+            if m.mark != "unknown":
+                assert m.fact_ids, (a.grant_id, m.requirement_id)
+                assert set(m.fact_ids) <= set(mock.SCRIPT_FACTS)
 
 
 def test_mock_backend_reassesses_edited_facts(monkeypatch):
     monkeypatch.setenv("ASESOR_MOCK_DELAY", "0")
     c = client(mock_app)
     sid = c.new_session()
-    list(c.simulate(sid, "m1"))
-    sheet = FactSheet(
-        municipality="Madrid",
-        facts=[Fact(id="e1", text="Inscrita como demandante de empleo", origin="edited")],
+    events = list(c.simulate(sid, "m1"))
+    sheet = next(e for e in reversed(events) if e.type == "facts").sheet
+    # Removing "the electricity contract is in her name" leaves that requirement unsupported.
+    without_f9 = sheet.model_copy(update={"facts": [f for f in sheet.facts if f.id != "f9"]})
+    report = next(e for e in c.edit_facts(sid, without_f9) if e.type == "report")
+    assert _sections(report)["es-bono-social-electrico"] == "podrias"
+    # Adding that she registered as a job seeker clears the only ✗ of the subsidy.
+    registered = sheet.model_copy(
+        update={
+            "facts": [*sheet.facts, Fact(id="e1", text="Ya estoy inscrita como demandante", origin="edited")]
+        }
     )
-    report = next(e for e in c.edit_facts(sid, sheet) if e.type == "report")
-    subsidio = next(g for g in report.grants if g.grant_id == "es-sepe-subsidio-desempleo")
-    assert subsidio.section == "puedes"
+    report = next(e for e in c.edit_facts(sid, registered) if e.type == "report")
+    assert _sections(report)["es-sepe-subsidio-desempleo"] == "puedes"
+
+
+def test_mock_backend_only_replays_the_example(monkeypatch):
+    c = client(mock_app)
+    sid = c.new_session()
+    events = list(c.send(sid, "tengo 70 años"))
+    assert events[0].type == "message" and "demo" in events[0].text.lower()
+    assert [p["persona_id"] for p in c.presets()] == [mock.PRESET_ID]
 
 
 def test_backends_file_extra_backend_and_polling(tmp_path):
@@ -126,5 +165,5 @@ def test_backends_file_extra_backend_and_polling(tmp_path):
     health = poll(backends[1:], client_for=lambda url: client(mock_app))
     assert health["main"]["status"] == "down"  # placeholder URL: never contacted
     assert health["dev/x"]["status"] == "ok"
-    assert label(backends[2], health["dev/x"]) == "dev/x · X · guion fijo · multi · mock"
+    assert label(backends[2], health["dev/x"]) == "dev/x · X · respuestas simuladas · multi · mock"
     assert load_backends(tmp_path / "missing.json", extra_url="") == []

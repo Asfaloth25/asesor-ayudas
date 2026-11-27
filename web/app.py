@@ -121,32 +121,34 @@ backends = load_backends()
 health = health_of(tuple(backends))
 live = [b for b in backends if health.get(b.name, {}).get("status") == "ok"]
 available = bool(live)
+names = [b.name for b in live]
+if available and ss.get("backend") not in names:
+    ss.backend = names[0]  # main first in backends.json: visitors default to it
+backend: Backend | None = next((b for b in live if b.name == ss.get("backend")), None)
+info = health.get(backend.name, {}) if backend else {}
+demo = bool(info.get("demo"))
 
-st.html(render.header(available))
+st.html(render.header(available, demo))
 st.html(render.HERO)
 st.html(render.PROBLEM)
-st.html(
-    '<h2 id="pruebalo" class="aa-h2">Pruébalo</h2>'
-    '<p class="aa-lead">Elige un perfil común y mira la entrevista, o cuenta tu propia situación.</p>'
-)
 
-backend: Backend | None = None
-if available:
-    names = [b.name for b in live]
-    if ss.get("backend") not in names:
-        ss.backend = names[0]  # main first in backends.json: visitors default to it
-    bar = st.container(horizontal=True, vertical_alignment="bottom")
-    with bar:
-        st.selectbox(
-            "Asesor",
-            names,
-            key="backend",
-            format_func=lambda n: label(next(b for b in live if b.name == n), health[n]),
-            on_change=reset,
-            width=520,
-        )
-        with st.popover("Opciones", help="Para el equipo: arquitectura y presupuesto de preguntas"):
-            archs = health[ss.backend].get("archs") or ["multi"]
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    st.html(
+        '<h2 id="pruebalo" class="aa-h2">Pruébalo</h2>'
+        '<p class="aa-lead">Elige un perfil común y mira la entrevista, o cuenta tu propia situación.</p>'
+        + render.catalog(info)
+    )
+    if available:
+        # Team test bench (design 4b), kept out of the visitor's way.
+        with st.popover("Opciones avanzadas", help="Para el equipo: asesor, arquitectura y preguntas"):
+            st.selectbox(
+                "Asesor",
+                names,
+                key="backend",
+                format_func=lambda n: label(next(b for b in live if b.name == n), health[n]),
+                on_change=reset,
+            )
+            archs = info.get("archs") or ["multi"]
             if ss.arch not in archs:
                 ss.arch = archs[0]
             st.radio(
@@ -157,12 +159,15 @@ if available:
                 on_change=reset,
             )
             st.select_slider("Máximo de preguntas", [0, 5, 10], key="budget", on_change=reset)
-    backend = next(b for b in live if b.name == ss.backend)
-else:
+
+if not available:
     st.html(render.MAINTENANCE)
+elif demo:
+    st.html(render.DEMO)
 
 busy = ss.pending is not None
 locked = not available or busy
+done = chat.report is not None and chat.question is None and not busy
 
 col_presets, col_chat, col_facts = st.columns([1.15, 2.6, 1.55], gap="medium")
 
@@ -183,8 +188,8 @@ with col_presets, st.container(border=True, key="presets"):
 
 with col_chat, st.container(border=True):
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.html(render.chat_bar(ss.mode, ss.preset, chat.asked, chat.budget, available))
-        if ss.mode == "auto":
+        st.html(render.chat_bar(ss.mode, ss.preset, chat.asked, chat.budget, available, done))
+        if ss.mode == "auto" and not demo:
             st.button("Tomar el control", on_click=take_control, width="content")
     chat_box = st.empty()
     chat_box.html(render.chat(chat.messages, typing=busy, error=chat.error))
@@ -193,10 +198,10 @@ with col_chat, st.container(border=True):
             for i, opt in enumerate(chat.question.options):
                 st.button(opt, key=f"opt_{chat.question.n}_{i}", on_click=send, args=(opt,), disabled=locked)
     st.chat_input(
-        "Escribe aquí con tus palabras…",
+        "En la demo solo se puede ver el perfil de ejemplo" if demo else "Escribe aquí con tus palabras…",
         key="chat_in",
         on_submit=send_input,
-        disabled=locked or ss.mode == "auto",
+        disabled=locked or demo or ss.mode == "auto",
     )
 
 with col_facts, st.container(border=True):
@@ -261,6 +266,7 @@ if results_md.exists():
         st.markdown(results_md.read_text(encoding="utf-8"))
 else:
     st.html(render.RESULTS_PENDING)
+st.html(render.PRIVACY)
 st.html(render.FOOTER)
 
 

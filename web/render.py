@@ -127,6 +127,16 @@ header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"]{dis
 .aa-arch div{border:1px solid #8FA5C4;border-radius:8px;padding:10px 14px;text-align:center;background:var(--aa-soft)}
 .aa-arch div small{display:block;color:var(--aa-muted);font-size:12px}
 .aa-arch span{color:var(--aa-muted);font-weight:700}
+@media (max-width:640px){
+  .aa-wrap, .aa-header .aa-wrap{padding-left:20px;padding-right:20px}
+  .aa-hero .aa-wrap{padding:36px 20px 44px;gap:28px}
+  .aa-hero h1{font-size:31px} .aa-hero p{font-size:17px}
+  .aa-nav{gap:14px;font-size:14px}
+  .aa-h2{font-size:26px;margin:40px 0 18px}
+  .aa-sec{flex-wrap:wrap} .aa-sec span{flex-basis:100%;padding-left:38px;margin-top:-6px}
+}
+.aa-list{margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.55;color:var(--aa-body)}
+.aa-list li{margin:4px 0}
 .aa-footer{margin-top:56px;background:var(--aa-ink);color:#C9D1DC}
 .aa-footer .aa-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;padding:32px}
 /* Streamlit widgets in the mockup's palette */
@@ -145,25 +155,27 @@ div[data-testid="stVerticalBlockBorderWrapper"]{background:#fff;border-color:var
 """
 
 
-def header(available: bool) -> str:
-    pill = (
-        '<div class="aa-pill ok"><i></i>Asistente disponible</div>'
-        if available
-        else '<div class="aa-pill down"><i></i>En mantenimiento</div>'
-    )
+def header(available: bool, demo: bool = False) -> str:
+    if not available:
+        pill = '<div class="aa-pill down"><i></i>En mantenimiento</div>'
+    elif demo:
+        pill = '<div class="aa-pill down"><i></i>Demo con respuestas simuladas</div>'
+    else:
+        pill = '<div class="aa-pill ok"><i></i>Asistente disponible</div>'
     return f"""<div class="aa-bleed aa-header"><div class="aa-wrap">
 <div class="aa-logo"><b>AA</b><span>Asesor de ayudas<small>Madrid · Estatal, Comunidad y Ayuntamiento</small></span></div>
 <nav class="aa-nav"><a href="#problema">El problema</a><a href="#como">Cómo funciona</a>
-<a href="#pruebalo">Pruébalo</a><a href="#resultados">Resultados</a></nav>{pill}</div></div>"""
+<a href="#pruebalo">Pruébalo</a><a href="#resultados">Resultados</a><a href="#datos">Tus datos</a></nav>{pill}</div></div>"""
 
 
 HERO = """<div class="aa-bleed aa-hero"><div class="aa-wrap">
 <div class="aa-hero-text"><span class="aa-kicker">Orientación sobre ayudas públicas</span>
-<h1>Cuéntanos tu situación con tus palabras. Te traducimos el BOE.</h1>
-<p>Un asistente que entiende cómo hablas, lee la normativa por ti y te dice a qué ayudas podrías
-acceder, qué te falta y qué podrías cambiar. Cada requisito, explicado y citado.</p>
+<h1>Cuéntanos tu situación con tus palabras. Te traducimos la normativa.</h1>
+<p>Un asistente que entiende cómo hablas, lee por ti el BOE y las normas de la Comunidad y del
+Ayuntamiento de Madrid, y te dice a qué ayudas podrías acceder, qué te falta y qué podrías cambiar.
+Cada requisito, explicado y citado.</p>
 <div class="aa-cta"><a class="primary" href="#pruebalo">Pruébalo ahora</a><a class="ghost" href="#como">Cómo funciona</a></div></div>
-<div class="aa-translate"><span>TÚ DICES</span><p><i>«me echaron en marzo y vivo de alquiler con mis dos crios»</i></p><hr>
+<div class="aa-translate"><span>TÚ DICES</span><p><i>«me echaron en marzo y vivo de alquiler con mis dos críos»</i></p><hr>
 <span>LA LEY DICE</span><p style="color:#3A4555;font-size:15px">situación legal de desempleo · unidad de convivencia · arrendatario de vivienda habitual</p><hr>
 <span>TE EXPLICAMOS</span><p style="font-size:15px">Que te despidieran cuenta como «situación legal de desempleo»: cumples ese requisito del subsidio.</p></div>
 </div></div>"""
@@ -174,31 +186,83 @@ PROBLEM = """<h2 id="problema" class="aa-h2">El problema</h2><div class="aa-card
 <div class="aa-card"><h3>«Casi» invisibles</h3><p>Muchas veces falla un solo requisito que se puede cambiar, como apuntarse al paro o empadronarse. Nadie te lo dice.</p></div>
 </div>"""
 
-HOW = """<h2 id="como" class="aa-h2">Cómo funciona</h2><div class="aa-steps">
-<div class="aa-step"><small>1</small><b>Entrevista</b><span>Pregunta de una en una, la que más ayudas resuelve. Máx. 10 preguntas. «No sé» siempre vale.</span></div>
-<div class="aa-step"><small>2</small><b>Orquestador</b><span>Filtra las ayudas de tu municipio y reparte el trabajo.</span></div>
-<div class="aa-step par"><small>3 · en paralelo</small><b>Evaluadores × ayuda</b><span>Cada uno lee tus hechos y el texto legal, y marca cada requisito: ✓ cumple, ✗ no cumple, ? falta dato.</span></div>
-<div class="aa-step"><small>4</small><b>Clasificador</b><span>Código, no el modelo: asigna la sección según las marcas.</span></div>
-<div class="aa-step"><small>5</small><b>Informe</b><span>En palabras claras, con citas y enlaces oficiales.</span></div>
+HOW = """<h2 id="como" class="aa-h2">Cómo funciona</h2>
+<p class="aa-lead">Lo que pasa con una consulta, de tu mensaje al informe. El modelo propone; el código decide la sección.</p>
+<div class="aa-steps">
+<div class="aa-step"><small>1</small><b>Entrevista</b><span>Apunta lo que cuentas como hechos breves y pregunta de una en una, la que más requisitos resuelve. Máx. 10 preguntas. «No sé» siempre vale.</span></div>
+<div class="aa-step"><small>2</small><b>Orquestador</b><span>Se queda con las ayudas que corresponden a tu municipio (estatales, de la Comunidad y del Ayuntamiento).</span></div>
+<div class="aa-step par"><small>3 · en paralelo</small><b>Evaluadores × ayuda</b><span>Cada uno ve tus hechos y la ficha de su ayuda, con el texto legal literal. Marca cada requisito ✓, ✗ o ?, citando el hecho en que se apoya. Sin hecho que lo respalde, ?.</span></div>
+<div class="aa-step"><small>4</small><b>Clasificador</b><span>Código, no el modelo: todo ✓ → puedes; algún ? y ningún ✗ → podrías; un solo ✗ cambiable → casi.</span></div>
+<div class="aa-step"><small>5</small><b>Informe</b><span>En palabras claras, con el artículo citado y el enlace a la sede de cada ayuda.</span></div>
 </div>
+<div class="aa-card" style="margin-top:16px"><h3>De dónde sale el texto legal</h3><p>Cada ayuda tiene una
+<b>ficha</b>: sus requisitos copiados literalmente de la norma (descargada de la API de datos abiertos del
+BOE, con su fecha), una versión en palabras claras y si el requisito se puede cambiar. Cada ficha la
+revisa a mano una persona del equipo (las actuales están todavía en revisión). El evaluador trabaja
+sobre esa ficha, no sobre lo que el modelo recuerde de la ley.</p></div>
 <div class="aa-arch">
-<div>Web<small>Streamlit, fuera de la DGX</small></div><span>⇄</span>
-<div>Túnel ngrok<small>dominio fijo por backend</small></div><span>⇄</span>
-<div>API FastAPI<small>sesión en memoria · DGX</small></div><span>→</span>
-<div>Entrevista + evaluadores<small>fichas + BOE</small></div><span>⇄</span>
-<div>Qwen3.8-27B-FP8<small>servicio central vLLM</small></div>
-</div>"""
+<div>Tu navegador</div><span>→</span>
+<div>Esta web<small>Streamlit, fuera de la DGX</small></div><span>→</span>
+<div>Túnel ngrok<small>dominio fijo</small></div><span>→</span>
+<div>API del asesor<small>DGX · sesión en memoria</small></div><span>→</span>
+<div>Qwen3.8-27B-FP8<small>servicio de inferencia de la universidad</small></div>
+</div>
+<p class="aa-muted" style="text-align:center;margin-top:8px">Cada petición vuelve por el mismo camino.</p>
+<div class="aa-card" style="margin-top:16px"><h3>Limitaciones</h3><ul class="aa-list">
+<li>Es orientación: la decisión es del organismo que gestiona cada ayuda.</li>
+<li>Los umbrales (IPREM, salario mínimo…) cambian cada año: cada ficha lleva la fecha de su texto legal.</li>
+<li>Si un evaluador falla o responde mal, sus requisitos quedan en «?», nunca en ✓.</li>
+<li>La conversación vive en la memoria del servidor: si se reinicia, se pierde y hay que empezar de nuevo.</li>
+<li>Si el servidor de la DGX o el túnel se caen, la página pasa a «En mantenimiento».</li>
+<li>Solo en castellano y solo para Madrid.</li>
+</ul></div>"""
+
+PRIVACY = """<h2 id="datos" class="aa-h2">Tus datos</h2><div class="aa-card"><ul class="aa-list">
+<li>No hace falta que digas tu nombre, tu DNI ni tu dirección: basta con contar tu situación.</li>
+<li>La conversación no se guarda en ninguna base de datos: vive en la memoria del servidor y se borra
+tras 30 minutos sin actividad.</li>
+<li>No se usa para entrenar ningún modelo. Para evaluar el sistema usamos solo perfiles inventados.</li>
+<li>Tus mensajes pasan por esta web, por un túnel de un tercero (ngrok) y llegan al servidor de la
+universidad donde funciona el modelo. No se envían a empresas de inteligencia artificial.</li>
+</ul></div>"""
 
 FOOTER = """<div class="aa-bleed aa-footer"><div class="aa-wrap">
 <span>Herramienta de orientación. No es un organismo oficial ni emite resoluciones.</span>
 <span>Javier Escobar · Javi Ahumada · Marcos — Modelos Generativos Profundos · MIA · ICAI · 2026</span>
 </div></div>"""
 
-RESULTS_PENDING = """<div class="aa-card"><p>Aquí irán los resultados de la evaluación: multi-agente frente a
-agente único, y acierto frente a número de preguntas (0, 5 y 10), con su coste en tokens y tiempo.</p></div>"""
+RESULTS_PENDING = """<div class="aa-card"><h3>Cómo lo medimos</h3><ul class="aa-list">
+<li><b>Casos:</b> 30 perfiles inventados de Madrid, de 10 tipos (madre sola, parado mayor de 52, joven de
+alquiler…), escritos en registro coloquial, de baja alfabetización y de español no nativo.</li>
+<li><b>Respuesta correcta:</b> la calcula código a partir de los requisitos de cada ficha y del perfil
+oculto, nunca el modelo.</li>
+<li><b>Conversación:</b> otro modelo hace de ciudadano: responde desde el perfil oculto y dice «No sé»
+a lo que esa persona no sabría.</li>
+<li><b>Comparación:</b> multi-agente frente a agente único, con 0, 5 y 10 preguntas.</li>
+<li><b>Métricas:</b> acierto por ayuda (sección) y por requisito (✓ ✗ ?), falsos «Puedes solicitar»
+(el error que más daño hace), ayudas «Casi» encontradas, y coste: preguntas, llamadas al modelo,
+tokens y segundos por consulta.</li>
+</ul><p class="aa-muted" style="margin-top:8px">Los números aparecerán aquí cuando termine la evaluación.</p></div>"""
 
 MAINTENANCE = """<div class="aa-maint"><b>En mantenimiento.</b> Ahora mismo no hay ningún asesor encendido.
 El asistente se enciende para las demostraciones; mientras tanto puedes leer cómo funciona y ver los resultados.</div>"""
+
+DEMO = """<div class="aa-maint"><b>Demo con respuestas simuladas.</b> El asesor real no está encendido ahora.
+Esta demo reproduce una entrevista de ejemplo con el texto legal real de tres ayudas estatales; las
+respuestas del asesor están escritas de antemano. Pulsa el perfil para verla, y luego cambia o quita
+datos en «Lo que has contado» y vuelve a evaluar.</div>"""
+
+
+def catalog(health: dict) -> str:
+    """«N ayudas · normativa a DD/MM/AAAA» if the backend's /health says so (optional field)."""
+    c = health.get("catalog")
+    if not isinstance(c, dict) or not c.get("grants"):
+        return ""
+    as_of = str(c.get("as_of") or "")
+    if len(as_of) == 10 and as_of[4] == "-":
+        as_of = f"{as_of[8:10]}/{as_of[5:7]}/{as_of[:4]}"
+    date = f" · texto legal a {esc(as_of)}" if as_of else ""
+    return f'<p class="aa-muted">{int(c["grants"])} ayudas en el catálogo{date}</p>'
 
 
 # -- chat ------------------------------------------------------------------------------
@@ -216,10 +280,15 @@ def chat(messages: list[dict], typing: bool = False, error: str | None = None) -
     return f'<div class="aa-chat"><div class="aa-chat-inner">{body}</div></div>'
 
 
-def chat_bar(mode: str, preset: str | None, asked: int, budget: int, available: bool) -> str:
+def chat_bar(
+    mode: str, preset: str | None, asked: int, budget: int, available: bool, done: bool = False
+) -> str:
     if not available:
         return '<div class="aa-chatbar"><i class="off"></i>Asesor no disponible</div>'
     who = f"Entrevista automática · perfil «{esc(preset)}»" if mode == "auto" and preset else "Entrevista"
+    if done:
+        n = f" en {asked} pregunta{'s' if asked != 1 else ''}" if asked else ""
+        return f'<div class="aa-chatbar"><i></i>Entrevista completada{n}</div>'
     count = f" · pregunta {asked} de {budget}" if asked else ""
     return f'<div class="aa-chatbar"><i class="{"auto" if mode == "auto" else ""}"></i>{who}{count}</div>'
 

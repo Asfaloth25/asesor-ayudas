@@ -1,4 +1,4 @@
-"""The Streamlit page end to end (AppTest), against the mock backend in-process."""
+"""The Streamlit page end to end (AppTest), against backends served in-process."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 import web.client as wc  # noqa: E402
+from asesor.api.app import app as real_app  # noqa: E402
 from web.mock_backend import app as mock_app  # noqa: E402
 
 APP = str(Path(__file__).resolve().parents[2] / "web" / "app.py")
@@ -20,60 +21,87 @@ _RealClient = wc.BackendClient
 
 
 @pytest.fixture
-def page(tmp_path, monkeypatch, request):
-    """AppTest with one backend served by the mock (unique URL per test: health is cached)."""
-    url = f"http://mock-{request.node.name}"
-    f = tmp_path / "backends.json"
-    f.write_text(json.dumps([{"name": "main", "owner": "Equipo", "url": url}]), encoding="utf-8")
-    monkeypatch.setenv("ASESOR_WEB_BACKENDS_FILE", str(f))
-    monkeypatch.setenv("ASESOR_WEB_EXTRA_BACKEND", "")
-    monkeypatch.setenv("ASESOR_MOCK_DELAY", "0")
-    monkeypatch.setattr(wc, "BackendClient", lambda u, http=None: _RealClient(u, http=TestClient(mock_app)))
-    at = AppTest.from_file(APP, default_timeout=30)
-    at.run()
-    assert not at.exception
-    return at
+def open_page(tmp_path, monkeypatch, request):
+    """open_page(asgi_app) -> AppTest with one backend served by that app.
+
+    Each test gets its own backend URL because /health is cached by URL.
+    """
+
+    def make(asgi_app) -> AppTest:
+        f = tmp_path / "backends.json"
+        url = f"http://backend-{request.node.name}"
+        f.write_text(json.dumps([{"name": "main", "owner": "Equipo", "url": url}]), encoding="utf-8")
+        monkeypatch.setenv("ASESOR_WEB_BACKENDS_FILE", str(f))
+        monkeypatch.setenv("ASESOR_WEB_EXTRA_BACKEND", "")
+        monkeypatch.setenv("ASESOR_MOCK_DELAY", "0")
+        monkeypatch.setattr(
+            wc, "BackendClient", lambda u, http=None: _RealClient(u, http=TestClient(asgi_app))
+        )
+        at = AppTest.from_file(APP, default_timeout=30)
+        at.run()
+        assert not at.exception
+        return at
+
+    return make
 
 
-def test_preset_runs_the_automatic_interview_to_a_report(page):
+def html_text(at: AppTest) -> str:
+    return " ".join(str(getattr(h, "proto", h)) for h in at.get("html"))
+
+
+def sections(at: AppTest) -> dict[str, str]:
+    return {g.grant_id: g.section for g in at.session_state["chat"].report.grants}
+
+
+def test_demo_backend_is_labelled_and_replays_the_example(open_page):
+    page = open_page(mock_app)
+    text = html_text(page)
+    assert "Demo con respuestas simuladas" in text and "Asistente disponible" not in text
+    assert page.chat_input(key="chat_in").disabled  # the demo cannot answer free text
+
     page.button(key="preset_m1").click().run()
     assert not page.exception
     chat = page.session_state["chat"]
-    assert chat.report is not None and {g.section for g in chat.report.grants} == {
-        "puedes",
-        "podrias",
-        "casi",
+    assert sections(page) == {
+        "es-bono-social-electrico": "puedes",
+        "es-inss-ingreso-minimo-vital": "podrias",
+        "es-sepe-subsidio-desempleo": "casi",
     }
     assert page.session_state["mode"] == "manual" and page.session_state["pending"] is None
-    assert [m["role"] for m in chat.messages].count("citizen") == 3  # narrative + two answers
-    assert len(chat.sheet.facts) >= 4
-    labels = [e.label for e in page.expander]
-    assert len(labels) == len(chat.report.grants)
+    assert [m["role"] for m in chat.messages].count("citizen") == 7  # narrative + six answers
+    assert len(page.expander) == len(chat.report.grants)
+    assert "Entrevista completada en 6 preguntas" in html_text(page)
 
-
-def test_typing_answers_options_and_editing_facts_reassesses(page):
-    page.chat_input(key="chat_in").set_value("vivo en carabanchel con mis dos crios").run()
-    chat = page.session_state["chat"]
-    assert chat.question is not None and chat.question.n == 1
-
-    page.button(key="opt_1_1").click().run()  # "No"
-    chat = page.session_state["chat"]
-    assert chat.messages[-2]["text"] == "No" and chat.question.n == 2
-
-    page.button(key="opt_2_2").click().run()  # "No sé" -> report
-    chat = page.session_state["chat"]
-    subsidio = next(g for g in chat.report.grants if g.grant_id == "es-sepe-subsidio-desempleo")
-    assert subsidio.section == "casi"
-
-    page.text_input(key="new_fact").set_value("Inscrita como demandante de empleo")
-    next(b for b in page.button if b.label == "Añadir").click().run()
+    # Deleting the fact a ✓ rests on turns it into ? on re-assessment.
+    next(b for b in page.button if b.key == "del_f9").click().run()
     assert page.session_state["draft"] is not None
     next(b for b in page.button if b.label == "Volver a evaluar").click().run()
     assert not page.exception
-    chat = page.session_state["chat"]
-    subsidio = next(g for g in chat.report.grants if g.grant_id == "es-sepe-subsidio-desempleo")
-    assert subsidio.section == "puedes"
+    assert sections(page)["es-bono-social-electrico"] == "podrias"
     assert page.session_state["draft"] is None
+
+
+def test_real_api_typing_options_and_adding_facts(open_page):
+    page = open_page(real_app)  # skeleton API: stub session with two fixed questions
+    assert "Asistente disponible" in html_text(page)
+    page.chat_input(key="chat_in").set_value("vivo en madrid con mis dos crios").run()
+    chat = page.session_state["chat"]
+    assert chat.question is not None and chat.question.n == 1
+
+    page.button(key="opt_1_0").click().run()  # first option
+    chat = page.session_state["chat"]
+    assert chat.messages[-2]["role"] == "citizen" and chat.question.n == 2
+
+    page.button(key=f"opt_2_{len(chat.question.options) - 1}").click().run()  # "No sé" -> report
+    assert page.session_state["chat"].report is not None
+
+    page.text_input(key="new_fact").set_value("Estoy inscrita como demandante de empleo")
+    next(b for b in page.button if b.label == "Añadir").click().run()
+    assert page.session_state["draft"].facts[-1].origin == "edited"
+    next(b for b in page.button if b.label == "Volver a evaluar").click().run()
+    assert not page.exception
+    assert page.session_state["draft"] is None
+    assert any(f.origin == "edited" for f in page.session_state["chat"].sheet.facts)
 
 
 def test_no_live_backend_means_maintenance(tmp_path, monkeypatch):

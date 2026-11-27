@@ -125,3 +125,14 @@ def test_requirement_detail_and_badges():
         render.jurisdiction_badge(Jurisdiction(level="municipal", city="Madrid")) == "Ayuntamiento de Madrid"
     )
     assert "En mantenimiento" in render.header(False) and "Asistente disponible" in render.header(True)
+    demo = render.header(True, demo=True)
+    assert "Demo con respuestas simuladas" in demo and "Asistente disponible" not in demo
+
+
+def test_chat_bar_says_when_the_interview_is_over_and_catalog_line():
+    assert "pregunta 2 de 10" in render.chat_bar("manual", None, 2, 10, True)
+    assert "Entrevista completada en 2 preguntas" in render.chat_bar("manual", None, 2, 10, True, done=True)
+    assert "pregunta" not in render.chat_bar("manual", None, 0, 10, True, done=True)
+    line = render.catalog({"catalog": {"grants": 3, "as_of": "2026-11-27"}})
+    assert "3 ayudas en el catálogo · texto legal a 27/11/2026" in line
+    assert render.catalog({}) == "" and render.catalog({"catalog": {"grants": 0}}) == ""
