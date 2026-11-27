@@ -1,0 +1,71 @@
+# Consultas coloquiales para medir la recuperación (W2), con el artículo que debería salir.
+# `gold`: números de artículo de las normas de esa ayuda (data/corpus/corpus.yaml) que
+#         responden a la consulta. Un acierto es cualquier fragmento de esos artículos.
+# `manual`: reescritura en términos jurídicos escrita a mano. Sirve de techo optimista:
+#           la escribió alguien que conoce la ley, así que mide cuánto puede ganar la
+#           reescritura si sale bien, no cuánto gana con Qwen (eso lo mide --llm en la DGX).
+
+- grant: es-sepe-prestacion-desempleo
+  q: "me echaron del curro"
+  gold: [267]
+  manual: "situación legal de desempleo por despido; extinción del contrato de trabajo por decisión del empresario"
+- grant: es-sepe-prestacion-desempleo
+  q: "me fui yo de la empresa, ¿me toca el paro?"
+  gold: [267]
+  manual: "cese voluntario del trabajador; resolución voluntaria del contrato; situación legal de desempleo"
+- grant: es-sepe-prestacion-desempleo
+  q: "he currado como dos años"
+  gold: [266, 269]
+  manual: "período mínimo de cotización en los seis años anteriores; duración de la prestación según días cotizados"
+- grant: es-sepe-subsidio-desempleo
+  q: "se me acabó el paro y tengo dos críos"
+  gold: [274, 275]
+  manual: "haber agotado la prestación por desempleo; responsabilidades familiares; hijos a cargo"
+- grant: es-sepe-subsidio-desempleo
+  q: "saco unos 500 pavos haciendo chapuzas"
+  gold: [275]
+  manual: "carencia de rentas; rentas de cualquier naturaleza superiores al 75 por ciento del salario mínimo interprofesional"
+- grant: es-imserso-pnc-jubilacion
+  q: "nunca he trabajado fuera de casa y ya soy mayor"
+  gold: [369]
+  manual: "pensión de jubilación no contributiva; mayor de sesenta y cinco años; carencia de rentas"
+- grant: es-imserso-pnc-incapacidad
+  q: "tengo una minusvalía del 70 por ciento"
+  gold: [363]
+  manual: "discapacidad o enfermedad crónica en grado igual o superior al 65 por ciento; pensión de incapacidad no contributiva"
+- grant: es-inss-asignacion-hijo-discapacidad
+  q: "a mi niño le han dado la discapacidad"
+  gold: [351, 352]
+  manual: "asignación económica por hijo a cargo con discapacidad en grado igual o superior al 33 por ciento"
+- grant: es-inss-ingreso-minimo-vital
+  q: "sigo viviendo en casa de mis padres"
+  gold: [10]
+  manual: "vida independiente; domicilio distinto al de sus progenitores durante los años anteriores a la solicitud"
+- grant: es-inss-ingreso-minimo-vital
+  q: "acabo de llegar a España"
+  gold: [10]
+  manual: "residencia legal y efectiva en España de forma continuada durante al menos el año anterior a la solicitud"
+- grant: es-inss-ingreso-minimo-vital
+  q: "tengo una sl pero no factura nada"
+  gold: [11]
+  manual: "administrador de derecho de una sociedad mercantil que no haya cesado en su actividad"
+- grant: es-inss-ingreso-minimo-vital
+  q: "vivo con mi novia y su hijo"
+  gold: [6]
+  manual: "unidad de convivencia; personas que residen en el mismo domicilio unidas por matrimonio, pareja de hecho o parentesco"
+- grant: es-bono-social-electrico
+  q: "somos muchos hermanos en casa"
+  gold: [3, 9]
+  manual: "título de familia numerosa; consumidor vulnerable"
+- grant: es-bono-social-electrico
+  q: "la luz está a nombre de mi casero"
+  gold: [3]
+  manual: "titular del punto de suministro de electricidad en su vivienda habitual"
+- grant: es-bono-alquiler-joven
+  q: "cuánto dinero me dan al mes"
+  gold: [11]
+  manual: "cuantía mensual de la ayuda del Bono Alquiler Joven"
+- grant: es-bono-alquiler-joven
+  q: "alquilo solo una habitación"
+  gold: [6, 8]
+  manual: "alquiler de habitación; renta arrendaticia máxima de la habitación"

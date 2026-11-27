@@ -89,6 +89,25 @@ def test_hybrid_recovers_paraphrase_bm25_misses(index, monkeypatch):
     assert retrieve("g1", "cuánto dinero me dan", k=1)[0].chunk_id == "g1|c2"
 
 
+def test_retrieve_multi_fuses_original_and_rewrite(index):
+    from asesor.rag.retrieve import retrieve_multi
+
+    got = retrieve_multi("g1", ["me tocan los críos", "responsabilidades familiares"], k=1, mode="bm25")
+    assert got[0].chunk_id == "g1|c1"
+
+
+def test_rewrite_query_uses_llm_and_falls_back():
+    import json
+
+    from asesor.llm import FakeLLM
+    from asesor.rag.rewrite import rewrite_query
+
+    llm = FakeLLM(reply=lambda m: json.dumps({"consulta": "situación legal de desempleo"}))
+    assert rewrite_query("me echaron del curro", llm) == "situación legal de desempleo"
+    assert rewrite_query("me echaron", None) is None
+    assert rewrite_query("x", FakeLLM(reply=lambda m: "no json")) is None
+
+
 def test_get_chunk_unknown_or_wrong_grant_raises(index):
     with pytest.raises(KeyError):
         get_chunk("g2|c1")

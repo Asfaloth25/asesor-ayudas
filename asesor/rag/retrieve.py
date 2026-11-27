@@ -92,16 +92,25 @@ class Index:
         sims = self.emb[ids] @ q
         return {i: float(s) for i, s in zip(ids, sims, strict=True)}
 
-    def search(self, grant_id: str, query: str, k: int, mode: str) -> list[tuple[int, float]]:
+    def rankings(self, ids: list[int], query: str, mode: str) -> list[list[int]]:
+        """One ranking per method used by `mode` (bm25 | dense | hybrid)."""
+        out = []
+        if mode in ("bm25", "hybrid"):
+            bm = self.bm25.scores(tokenize(query), ids)
+            out.append(sorted((i for i in ids if bm[i] > 0), key=lambda i: -bm[i]))
+        if mode in ("dense", "hybrid"):
+            dense = self._dense(query, ids)
+            if dense:
+                out.append(sorted(ids, key=lambda i: -dense[i]))
+        return out
+
+    def search(self, grant_id: str, query: str | list[str], k: int, mode: str) -> list[tuple[int, float]]:
+        """RRF over every (query, method) ranking. Several queries = original + rewritten."""
         ids = self.by_grant.get(grant_id, [])
         if not ids or mode == "off":
             return []
-        bm = self.bm25.scores(tokenize(query), ids)
-        rankings = [sorted((i for i in ids if bm[i] > 0), key=lambda i: -bm[i])]
-        if mode == "hybrid":
-            dense = self._dense(query, ids)
-            if dense:
-                rankings.append(sorted(ids, key=lambda i: -dense[i]))
+        queries = [query] if isinstance(query, str) else [q for q in query if q]
+        rankings = [r for q in queries for r in self.rankings(ids, q, mode)]
         fused: dict[int, float] = {}
         for ranking in rankings:
             for rank, i in enumerate(ranking):
@@ -154,11 +163,17 @@ def _chunk(row: dict, grant_id: str, score: float) -> Chunk:
 
 def retrieve(grant_id: str, query: str, k: int = 4) -> list[Chunk]:
     """Top-k chunks from that grant's sources only. Every returned id must resolve in get_chunk."""
+    return retrieve_multi(grant_id, [query], k)
+
+
+def retrieve_multi(grant_id: str, queries: list[str], k: int = 4, mode: str | None = None) -> list[Chunk]:
+    """Like `retrieve`, fusing several phrasings of one need (e.g. the citizen's words and an
+    LLM rewrite into legal terms, see asesor.rag.rewrite)."""
     idx = _index()
     if idx is None:
         return []
-    mode = os.environ.get("ASESOR_RAG_MODE", "hybrid")
-    return [_chunk(idx.rows[i], grant_id, s) for i, s in idx.search(grant_id, query, k, mode)]
+    mode = mode or os.environ.get("ASESOR_RAG_MODE", "hybrid")
+    return [_chunk(idx.rows[i], grant_id, s) for i, s in idx.search(grant_id, queries, k, mode)]
 
 
 def get_chunk(chunk_id: str) -> Chunk:
