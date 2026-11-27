@@ -1,0 +1,17 @@
+<section id="alternativas">
+<div class="head">
+<p class="eyebrow">Decisiones</p>
+<h2>Qué comparamos y qué elegimos</h2>
+</div>
+<table class="tbl">
+<tr><th style="width:20%">Decisión</th><th style="width:38%">Alternativas</th><th>Elegida y por qué</th></tr>
+<tr><td>Arquitectura</td><td>agente único · multi-agente · pipeline fijo</td><td>Multi-agente; el único es la línea base</td></tr>
+<tr><td>Sección</td><td>la decide el LLM · código</td><td>Código: auditable y con tests</td></tr>
+<tr><td>Perfil</td><td>campos tipados · hechos en texto</td><td>Hechos: interpretar es el valor</td></tr>
+<tr><td>Evidencia</td><td>fichas · RAG · ambas</td><td>Ambas; se mide (E4)</td></tr>
+<tr><td>Recuperación</td><td>BM25 · denso · híbrido, ± reescritura</td><td>Híbrido con reescritura (E3)</td></tr>
+<tr><td>Thinking</td><td>activado · desactivado</td><td>Desactivado: latencia y tokens</td></tr>
+<tr><td>Web</td><td>estática · Streamlit</td><td>Streamlit: rápido; el servidor ve el texto</td></tr>
+</table>
+<aside>Cada fila es una decisión con su alternativa. Las dos primeras son las que más defendemos. El agente único no se descarta: es la línea base del experimento E1. El pipeline fijo sería la vía para endurecerlo en producción. Coste de Streamlit: no permite cifrado extremo a extremo, porque el servidor web ve el texto.</aside>
+</section>

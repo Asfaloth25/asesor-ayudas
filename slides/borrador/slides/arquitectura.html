@@ -1,0 +1,23 @@
+<section id="arquitectura">
+<div class="head">
+<p class="eyebrow">Arquitectura B · multi-agente</p>
+<h2>De lo que cuentas al informe</h2>
+</div>
+<div style="position:relative;width:1664px;height:620px">
+<div class="box" style="position:absolute;left:0px;top:0px;width:360px;box-sizing:border-box"><p class="box-title">Ciudadano</p><p class="box-text">en su lenguaje</p></div>
+<div class="box" style="position:absolute;left:600px;top:0px;width:440px;box-sizing:border-box"><p class="box-title">Entrevista · LLM</p><p class="box-text">hechos breves; una pregunta cada vez, máx. 10, «No sé» vale</p></div>
+<div class="box-code" style="position:absolute;left:1224px;top:0px;width:440px;box-sizing:border-box"><p class="box-title">Orquestador</p><p class="box-text">ayudas de tu municipio; lanza un evaluador por ayuda</p></div>
+<div class="box" style="position:absolute;left:1224px;top:260px;width:440px;box-sizing:border-box"><p class="box-title">Evaluador × ayuda · LLM</p><p class="box-text">en paralelo; marca cada requisito con su hecho y su cita</p></div>
+<div class="box-code" style="position:absolute;left:600px;top:260px;width:440px;box-sizing:border-box"><p class="box-title">Clasificador</p><p class="box-text">reglas fijas → sección</p></div>
+<div class="box-code" style="position:absolute;left:0px;top:260px;width:360px;box-sizing:border-box"><p class="box-title">Informe</p><p class="box-text">palabras claras, citas, enlaces</p></div>
+<div class="box" style="position:absolute;left:1224px;top:480px;width:440px;box-sizing:border-box"><p class="box-title">Fichas + RAG del BOE</p></div>
+<x-connector x1="372" y1="70" x2="588" y2="70" head="both"></x-connector>
+<x-connector x1="1052" y1="70" x2="1212" y2="70" head="end"></x-connector>
+<x-connector x1="1444" y1="172" x2="1444" y2="248" head="end"></x-connector>
+<x-connector x1="1212" y1="330" x2="1052" y2="330" head="end"></x-connector>
+<x-connector x1="588" y1="330" x2="372" y2="330" head="end"></x-connector>
+<x-connector x1="1444" y1="470" x2="1444" y2="432" head="end"></x-connector>
+<p class="small" style="position:absolute;left:0px;top:520px;width:1100px">Verde: código determinista. Blanco: LLM (Qwen3.8-27B, sin re-entrenar).</p>
+</div>
+<aside>Recorrer el flujo. La entrevista apunta hechos en palabras de la persona y elige la siguiente pregunta. El orquestador filtra por municipio: estatales, Comunidad y Ayuntamiento. Un evaluador por ayuda, en paralelo, con contexto pequeño: solo los hechos y la ficha de su ayuda más fragmentos del BOE. El clasificador y el informe son código. La misma sesión sirve a la web y a la evaluación: los números son del sistema real.</aside>
+</section>

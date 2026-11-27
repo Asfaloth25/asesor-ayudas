@@ -1,0 +1,27 @@
+<section id="escalabilidad">
+<div class="head">
+<p class="eyebrow">Escalabilidad</p>
+<h2>Hacia producción, y lo que aún no hace</h2>
+</div>
+<div class="cols2">
+<div class="card">
+<h3>Para llevarlo a producción</h3>
+<ul class="list">
+<li>Fichas versionadas, revisadas y con umbrales actualizados cada año.</li>
+<li>Más territorio es trabajo de fichas: el coste crece con las ayudas del municipio, no del país.</li>
+<li>Reevaluar solo las ayudas afectadas por un hecho nuevo.</li>
+<li>vLLM dedicado, sesiones en Redis, límites por usuario, RGPD.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Limitaciones</h3>
+<ul class="list">
+<li>Evaluación sintética: mide razonar sobre las fichas, no su fidelidad a la ley.</li>
+<li>Un solo modelo; umbrales de 2025.</li>
+<li>Solo Madrid y solo castellano.</li>
+<li>Sesiones en memoria y túnel ngrok.</li>
+</ul>
+</div>
+</div>
+<aside>El filtro por ámbito es lo que hace escalable el diseño: una persona de Madrid solo activa las ayudas estatales, de la Comunidad y del Ayuntamiento. El coste por consulta es del orden de las preguntas más una llamada por ayuda candidata. La limitación más seria es que la evaluación es sintética.</aside>
+</section>

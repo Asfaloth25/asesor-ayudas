@@ -1,0 +1,21 @@
+<section id="rag">
+<div class="head">
+<p class="eyebrow">Recuperación</p>
+<h2>RAG híbrido sobre el BOE</h2>
+</div>
+<div class="cols2">
+<ul class="list">
+<li>Normas completas desde la API del BOE, troceadas por apartado: unos 600 fragmentos.</li>
+<li>BM25 con el castellano normalizado, para los términos jurídicos exactos.</li>
+<li>Coseno con un MiniLM multilingüe en CPU, para las paráfrasis.</li>
+<li>Fusión por rangos (RRF), solo con los documentos de esa ayuda.</li>
+</ul>
+<div class="card">
+<h3>Reescritura de la consulta</h3>
+<p>«me echaron del curro» no comparte ni una palabra con la ley.</p>
+<p>El LLM la reescribe: «situación legal de desempleo, extinción del contrato».</p>
+<p>Se buscan las dos y se fusionan: una mala reescritura no pierde lo que ya encontraba la original.</p>
+</div>
+</div>
+<aside>Este bloque lo ha hecho Marcos. Dos métodos que se complementan: BM25 acierta con los términos exactos de la ley, el denso con paráfrasis. RRF los combina sin calibrar puntuaciones. El evaluador puede usar solo fichas, solo RAG o ambos: es el experimento E4.</aside>
+</section>

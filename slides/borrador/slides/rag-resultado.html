@@ -1,0 +1,20 @@
+<section id="rag-resultado">
+<div class="head">
+<p class="eyebrow">Experimento E3 · 16 consultas coloquiales</p>
+<h2>Reescribir la consulta cierra la brecha léxica</h2>
+</div>
+<div class="cols2">
+<div class="head">
+<p class="big" style="font-size:96px;white-space:nowrap">25 % → 100 %</p>
+<p class="big-label">Consultas con el artículo correcto entre los 3 primeros (BM25), con las palabras de la persona y reescritas en términos jurídicos.</p>
+</div>
+<table class="tbl">
+<tr><th style="width:40%">Consulta</th><th>BM25</th><th>Denso</th><th>Híbrido</th></tr>
+<tr><td>Original</td><td>25 %</td><td>31 %</td><td>31 %</td></tr>
+<tr><td>Solo reescrita</td><td>100 %</td><td>81 %</td><td>81 %</td></tr>
+<tr><td>Original + reescrita</td><td>81 %</td><td>75 %</td><td>81 %</td></tr>
+</table>
+</div>
+<p class="small">hit@3. Reescritura manual, como cota superior. <span class="pend">[PENDIENTE: repetir con la reescritura de Qwen]</span></p>
+<aside>El denso apenas ayuda con la jerga: 31 por ciento frente a 25. El problema dominante es léxico. Reescrita, BM25 llega al cien por cien. Fusionar original y reescritura baja un poco el MRR pero protege frente a malas reescrituras. Un caso no lo resuelve nada: «la luz está a nombre de mi casero», porque el requisito está implícito en una definición.</aside>
+</section>
