@@ -77,14 +77,16 @@ Ayuntamiento) y se lanza un evaluador por ayuda en paralelo. Cada uno recibe los
 \emph{ficha} de su ayuda y fragmentos del BOE recuperados para cada requisito, y devuelve JSON con
 marca, hechos citados, fragmento citado y una explicación llana. El JSON se valida (Pydantic),
 con un reintento de reparación; si falla, todos sus requisitos quedan en ?, nunca en \si. El
-código descarta ids de hechos o fragmentos que no existan, y solo cita fragmentos que se
-recuperaron de verdad: \emph{el modelo propone, el código verifica}.
+código descarta ids de hechos o fragmentos que no existan, convierte en ? cualquier \si\ o
+\no\ sin un hecho citado que exista, y solo cita fragmentos que se recuperaron de verdad:
+\emph{el modelo propone, el código verifica}.
 
 \textbf{Fichas.} Una por ayuda (YAML): requisitos con el texto legal literal (API de datos
 abiertos del BOE, con fecha), una versión en palabras claras, si es cambiable y cómo. Llevan un
-predicado \texttt{oracle} que se elimina antes de llegar a cualquier agente. Hoy hay 10 fichas
-estatales \pend{n.º final: objetivo 12 estatales + 8 Comunidad + 8 Ayuntamiento; estado de la
-revisión humana}.
+predicado \texttt{oracle} que se elimina antes de llegar a cualquier agente. Hoy hay 15 fichas:
+11 estatales (BOE) y 4 de la Comunidad de Madrid (RMI desde el BOE; becas de comedor, de
+Educación Infantil y ayuda a la natalidad desde el BOCM), dos de ellas con convocatoria anual y
+plazo cerrado \pend{fichas del Ayuntamiento; estado de la revisión humana}.
 
 \textbf{RAG.} ${\sim}600$ fragmentos de las normas completas, troceadas por apartado
 ($\le$1400 caracteres). BM25 con normalización del castellano y coseno con
@@ -121,13 +123,15 @@ Web & estática · Streamlit & Streamlit: rápido en Python. Coste: el servidor 
 52, joven de alquiler…), con valores cerca de los umbrales para forzar casos difíciles, y tres
 registros: coloquial (15), español no nativo (8) y baja alfabetización (7). Cada una tiene un
 perfil oculto tipado; un \emph{oráculo} aplica los predicados de las fichas y da la marca y la
-sección correctas sin intervención del modelo. Con 10 fichas: 300 pares persona-ayuda (236
-\emph{no aplica}, 47 \emph{puedes}, 17 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
+sección correctas sin intervención del modelo. El oráculo evalúa sin los campos que la persona
+no sabe: el oro es lo que alcanzaría una entrevista perfecta, y una ayuda que depende de un dato
+desconocido es \emph{Podrías}, no un acierto imposible. Con 15 fichas: 450 pares persona-ayuda
+(348 \emph{no aplica}, 39 \emph{puedes}, 42 \emph{podrías}, 21 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
 $T{=}0{,}3$) contesta desde el perfil y dice «No sé» a lo que esa persona no sabría; sus tokens
 no cuentan como coste del sistema.
 
 \textbf{Métricas.} Acierto de sección (4 clases) y macro-F1, frente a la línea base trivial
-«siempre \emph{no aplica}» (79\,\%); precisión y \emph{recall} de \emph{Puedes} (falsos
+«siempre \emph{no aplica}» (77\,\%); precisión y \emph{recall} de \emph{Puedes} (falsos
 \emph{Puedes} aparte); \emph{recall} de \emph{Casi}; acierto por requisito; coste: preguntas,
 llamadas al LLM, tokens y segundos por consulta. Recuperación: hit@3 y MRR@5.
 
@@ -145,7 +149,7 @@ B, 5 & & & & & & \\
 B, 0 & & & & & & \\
 A, 10 & & & & & & \\
 A, 5 / 0 & & & & & & \\
-Trivial & 79\,\% & -- & -- & 0\,\% & 0 & 0\\
+Trivial & 77\,\% & -- & -- & 0\,\% & 0 & 0\\
 \bottomrule
 \end{tabular}
 \vspace{-0.4em}\caption{E1 y E2 sobre 30 personas \pend{rellenar con results/<run>.md}.}\vspace{-0.6em}
@@ -188,13 +192,12 @@ consulta B cuesta unas $q{+}1$ llamadas de entrevista más una por ayuda candida
 reevaluación; se reduce reevaluando solo las ayudas afectadas por un hecho nuevo y cacheando por
 hoja de hechos. (4) Servicio: vLLM dedicado con \emph{batching}, sesiones en Redis en lugar de
 memoria, autenticación y límite por usuario, registros sin datos personales, RGPD.
-(5) Seguridad del resultado: auditar con casos reales anonimizados, y exigir \si\ solo con hecho
-citado también en el código \pend{hoy lo pide el prompt}.
+(5) Seguridad del resultado: auditar con casos reales anonimizados y comprobar por código que
+el hecho citado de verdad respalda la marca (hoy solo se exige que exista).
 
 \textbf{Limitaciones.} Evaluación sintética: personas y etiquetas salen de las mismas fichas,
-así que miden el razonamiento sobre ellas, no su fidelidad a la ley. El oráculo ve el perfil
-completo y nunca da \emph{Podrías}, aunque la persona no sepa un dato decisivo \pend{corregido o
-no}. Un solo modelo, sin variar temperatura ni semillas. Umbrales de 2025. Solo Madrid y solo
+así que miden el razonamiento sobre ellas, no su fidelidad a la ley. Los oráculos simplifican
+algunos requisitos (cada ficha lo anota). Un solo modelo, sin variar temperatura ni semillas. Umbrales de 2025. Solo Madrid y solo
 castellano. Sesiones en memoria y túnel ngrok: un reinicio pierde la conversación.
 
 \end{document}
