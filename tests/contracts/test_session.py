@@ -12,7 +12,7 @@ from asesor.rag import get_chunk, retrieve
 def test_retrieve_only_returns_resolvable_chunks_of_that_grant():
     for c in retrieve("es-sepe-subsidio-desempleo", "paro"):
         assert c.grant_id == "es-sepe-subsidio-desempleo"
-        assert get_chunk(c.chunk_id) == c
+        assert get_chunk(c.chunk_id) == c.model_copy(update={"score": 0.0})
 
 
 def test_assess_grant_marks_every_requirement():

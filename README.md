@@ -50,7 +50,15 @@ datos abiertos). Llevan `reviewed: false` hasta que una persona las revise, y la
 las usa con `--include-unreviewed`. Faltan las de la Comunidad y el Ayuntamiento de Madrid.
 Los umbrales de los oráculos son de 2025 (ver `data/personas/README.md`).
 
-Pendiente: RAG (W2, opcional, porque las fichas ya llevan el texto legal), web (W7), informe (W9).
+RAG (W2): `uv run python -m asesor.rag.corpus` descarga del BOE las normas completas
+(`data/corpus/corpus.yaml`), las trocea por apartados (unos 600 fragmentos) y calcula los
+embeddings con un MiniLM multilingüe preentrenado (fastembed, en CPU; se descarga una vez a
+`data/corpus/models/`). La recuperación es híbrida, BM25 más embeddings fusionados con RRF, y
+solo busca en los documentos de cada ayuda. `ASESOR_RAG_MODE=hybrid|bm25|off`.
+Evidencia del evaluador, para el experimento: `--evidence cards|rag|both` (o `EVIDENCE=` en
+`deploy/run_eval_noche.sh`). El agente único (A) usa siempre las fichas.
+
+Pendiente: fichas de la Comunidad y el Ayuntamiento, web (W7), informe (W9).
 
 ## Documentación
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -28,6 +29,7 @@ from asesor.agents.session import Session
 from asesor.contracts import Grant, Persona, QuestionEvent, ReportEvent, ResultRow
 from asesor.grants import load_grants
 from asesor.llm import LLM, llm_from_env, load_dotenv
+from asesor.rag.retrieve import is_ready as retrieve_ready
 from eval.citizen import SimulatedCitizen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,8 +123,18 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4, help="configurations in parallel")
     ap.add_argument("--include-unreviewed", action="store_true", help="also use cards with reviewed: false")
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
+    ap.add_argument(
+        "--evidence",
+        choices=["cards", "rag", "both"],
+        help="evaluator evidence (default: ASESOR_EVIDENCE or both)",
+    )
     args = ap.parse_args()
     load_dotenv(str(ROOT / ".env"))
+    if args.evidence:
+        os.environ["ASESOR_EVIDENCE"] = args.evidence
+    evidence = os.environ.get("ASESOR_EVIDENCE", "both")
+    if evidence != "cards" and retrieve_ready() is False:
+        sys.exit("Falta el corpus del RAG: uv run python -m asesor.rag.corpus (o usa --evidence cards)")
 
     archs = [a.strip() for a in args.arch.split(",") if a.strip()]
     budgets = [int(b) for b in args.budget.split(",") if b.strip()]
@@ -145,7 +157,8 @@ def main() -> None:
     todo = [(p, a, b) for a in archs for b in budgets for p in personas if (p.id, a, b) not in done]
     print(
         f"[run_eval] {len(grants)} fichas, {len(personas)} personas, archs={archs}, budgets={budgets}: "
-        f"{len(todo)} pendientes, {len(done)} ya hechas. model={model} commit={commit}",
+        f"{len(todo)} pendientes, {len(done)} ya hechas. model={model} commit={commit} "
+        f"evidence={evidence} rag={os.environ.get('ASESOR_RAG_MODE', 'hybrid')}",
         flush=True,
     )
 

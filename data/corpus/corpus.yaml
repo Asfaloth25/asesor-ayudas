@@ -1,0 +1,37 @@
+# Corpus del RAG (W2): normas del BOE que se descargan completas y se trocean por apartados.
+#   uv run python -m asesor.rag.corpus      # descarga, trocea e indexa (BM25 + embeddings)
+# `articles`: rango de números de artículo ("262-289") o "all". `annexes`: incluir anexos.
+# `grants`: ayudas cuyos evaluadores pueden recuperar fragmentos de este documento.
+# Texto no sujeto a derechos de autor (art. 13 LPI); reutilización del BOE citando la fuente.
+
+- id: boe-lgss-desempleo
+  boe: BOE-A-2015-11724
+  title: "Ley General de la Seguridad Social, título III (protección por desempleo)"
+  articles: "262-289"
+  grants: [es-sepe-prestacion-desempleo, es-sepe-subsidio-desempleo]
+- id: boe-lgss-no-contributivas
+  boe: BOE-A-2015-11724
+  title: "Ley General de la Seguridad Social, título VI (prestaciones no contributivas)"
+  articles: "351-373"
+  grants: [es-inss-asignacion-hijo-discapacidad, es-imserso-pnc-jubilacion, es-imserso-pnc-incapacidad]
+- id: boe-ley-19-2021-imv
+  boe: BOE-A-2021-21007
+  title: "Ley 19/2021, por la que se establece el ingreso mínimo vital"
+  articles: all
+  annexes: true
+  grants: [es-inss-ingreso-minimo-vital, es-inss-complemento-ayuda-infancia]
+- id: boe-rd-897-2017-bono-social
+  boe: BOE-A-2017-11505
+  title: "Real Decreto 897/2017, consumidor vulnerable y bono social"
+  articles: all
+  grants: [es-bono-social-electrico, es-bono-social-termico]
+- id: boe-rdl-15-2018
+  boe: BOE-A-2018-13593
+  title: "Real Decreto-ley 15/2018 (bono social térmico)"
+  articles: all
+  grants: [es-bono-social-termico]
+- id: boe-rd-42-2022-bono-alquiler-joven
+  boe: BOE-A-2022-802
+  title: "Real Decreto 42/2022, título I (Bono Alquiler Joven)"
+  articles: "1-16"
+  grants: [es-bono-alquiler-joven]
