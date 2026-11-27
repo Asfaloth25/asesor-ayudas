@@ -1,0 +1,39 @@
+id: cam-becas-comedor-escolar
+name: Becas de comedor escolar
+jurisdiction: {level: ccaa, region: Comunidad de Madrid, city: null}
+official_url: https://www.comunidad.madrid/servicios/educacion/becas-comedor-escolar
+sources: [bocm-20240425-37-art-4, bocm-20240425-37-art-5, bocm-20260428-24]
+# Curso 2026-2027: extracto de la Orden 1696/2026 (BOCM de 28/04/2026). Plazo: 20 días hábiles
+# desde el día siguiente a la publicación. Cierre calculado (1 de mayo festivo): 27/05/2026;
+# verificar en la sede. Se convoca cada año.
+convocatoria: {opens: 2026-04-29, closes: 2026-05-27, recurring: annual}
+reviewed: false   # texto literal del Acuerdo de 24/04/2024 (BOCM-20240425-37) y del extracto BOCM-20260428-24, descargados el 27/11/2026; falta revisión humana
+# Simplificaciones del oráculo (no del texto legal):
+# - Situación familiar: solo modela IMV, renta per cápita < 8.400 € y familia numerosa con renta
+#   per cápita < 10.000 € (apartado g del extracto 2026). Víctimas, acogimiento, protección
+#   internacional, etc. no tienen campo en el perfil.
+# - La renta es la del IRPF de 2024; el perfil solo tiene ingresos actuales (aproximación).
+# - El cómputo doble de miembros con discapacidad (art. 8.2) no se modela.
+requirements:
+  - id: alumno_centro_sostenido
+    legal_text: "1. Serán destinatarios de estas becas los alumnos que, en el año escolar para el que se solicite la ayuda, vayan a cursar estudios en las etapas educativas de Educación Infantil, Educación Primaria y Educación Secundaria Obligatoria en los siguientes tipos de centros: [...] 2. Dichos centros deberán estar autorizados por la consejería competente en materia de Educación y ubicados en el territorio de la Comunidad de Madrid y contar con servicio de comedor debidamente autorizado."
+    plain_text: "Tener hijos o hijas que vayan a estudiar Infantil, Primaria o ESO en una escuela infantil, colegio o instituto público o concertado de la Comunidad de Madrid"
+    changeable: false
+    citation: bocm-20240425-37-art-4
+    field: household.school_children
+    oracle: "household.school_children > 0"
+  - id: plaza_comedor
+    legal_text: "1. Tener plaza de comedor escolar en centro debidamente autorizado. La Administración de oficio verificará el cumplimiento de este requisito."
+    plain_text: "Que tu hijo o hija tenga plaza en el comedor del colegio"
+    changeable: true
+    how_to_change: "Pide plaza de comedor en la secretaría del colegio o instituto"
+    citation: bocm-20240425-37-art-5
+    field: household.school_meal_place
+    oracle: "household.school_meal_place == True"
+  - id: situacion_familiar
+    legal_text: "2. Los alumnos deberán pertenecer a familias que se encuentren en alguna de las siguientes circunstancias: a) Familia beneficiaria de la Renta Mínima de Inserción o beneficiaria del Ingreso Mínimo Vital a la que se le ha extinguido la Renta Mínima de Inserción. b) Familia beneficiaria de la prestación del Ingreso Mínimo Vital con una renta per cápita inferior a 8.400 euros del ejercicio económico que se determine en la orden de declaración de créditos presupuestarios disponibles y que se no encuentre en el apartado anterior. c) Familia con una renta per cápita inferior a 8.400 euros, del ejercicio económico que se determine en la orden de declaración de créditos presupuestarios disponibles. [...] [Extracto de la Orden 1696/2026, apartado cuarto:] g. Familia numerosa con una renta per cápita a partir de 8.400 euros e inferior a 10.000 euros, 295 euros para el curso escolar."
+    plain_text: "Ingresos bajos: menos de 8.400 € al año por persona de la familia (renta de 2024), o cobrar el IMV o la RMI; si sois familia numerosa, hasta 10.000 € por persona (ayuda menor)"
+    changeable: false
+    citation: bocm-20240425-37-art-5
+    field: income.household_monthly_eur
+    oracle: "benefits.imv == True or income.household_monthly_eur * 12 / (household.adults + household.minors) < 8400 or (household.large_family == True and income.household_monthly_eur * 12 / (household.adults + household.minors) < 10000)"

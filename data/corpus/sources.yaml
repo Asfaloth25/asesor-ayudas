@@ -69,3 +69,32 @@
   boe: {id: BOE-A-2022-802, block: a8}
   licence: dominio-publico-art13-lpi
   grants: [es-bono-alquiler-joven]
+# Comunidad de Madrid. La Ley 15/2001 está consolidada en el BOE (se descarga con fetch_boe.py);
+# las becas de comedor están en el BOCM (PDF; disposiciones y acuerdos públicos, art. 13 LPI).
+- id: boe-ley15-2001-cam-art-4
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2002-4378#a4
+  boe: {id: BOE-A-2002-4378, block: a4}
+  licence: dominio-publico-art13-lpi
+  grants: [cam-renta-minima-insercion]
+- id: boe-ley15-2001-cam-art-6
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2002-4378#a6
+  boe: {id: BOE-A-2002-4378, block: a6}
+  licence: dominio-publico-art13-lpi
+  grants: [cam-renta-minima-insercion]
+- id: boe-ley15-2001-cam-art-8
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2002-4378#a8
+  boe: {id: BOE-A-2002-4378, block: a8}
+  licence: dominio-publico-art13-lpi
+  grants: [cam-renta-minima-insercion]
+- id: bocm-20240425-37-art-4
+  url: https://www.bocm.es/boletin/CM_Orden_BOCM/2024/04/25/BOCM-20240425-37.PDF
+  licence: dominio-publico-art13-lpi
+  grants: [cam-becas-comedor-escolar]
+- id: bocm-20240425-37-art-5
+  url: https://www.bocm.es/boletin/CM_Orden_BOCM/2024/04/25/BOCM-20240425-37.PDF
+  licence: dominio-publico-art13-lpi
+  grants: [cam-becas-comedor-escolar]
+- id: bocm-20260428-24
+  url: https://www.bocm.es/boletin/CM_Orden_BOCM/2026/04/28/BOCM-20260428-24.PDF
+  licence: dominio-publico-art13-lpi
+  grants: [cam-becas-comedor-escolar]

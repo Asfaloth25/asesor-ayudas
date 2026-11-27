@@ -13,6 +13,7 @@ Los `field` y `oracle` de las fichas solo pueden usar estos campos.
 | `municipality` | str | Municipio de empadronamiento |
 | `age` | int | Edad |
 | `residence.legal_years` | float | Años de residencia legal en España |
+| `residence.madrid_years` | float | Años viviendo (empadronado/a) en la Comunidad de Madrid |
 | `employment.status` | str | employed · unemployed · retired · inactive · self_employed |
 | `employment.registered_job_seeker` | bool | Inscrito/a como demandante de empleo |
 | `employment.involuntary_unemployment` | bool | Perdió el empleo sin dejarlo voluntariamente |
@@ -26,6 +27,8 @@ Los `field` y `oracle` de las fichas solo pueden usar estos campos.
 | `household.single_parent` | bool | Familia monoparental |
 | `household.large_family` | bool | Título de familia numerosa |
 | `household.child_disability` | bool | Hijo/a o menor a cargo con discapacidad ≥33 % |
+| `household.school_children` | int | Hijos/as en Infantil, Primaria o ESO en centro público o concertado |
+| `household.school_meal_place` | bool | Algún hijo/a tiene plaza de comedor escolar |
 | `wealth.net_eur` | float | Patrimonio neto sin la vivienda habitual |
 | `health.disability_pct` | int | Grado de discapacidad reconocido |
 | `benefits.imv` | bool | Cobra el Ingreso Mínimo Vital |

@@ -175,8 +175,21 @@ OFTEN_UNKNOWN = [
 ]
 
 
+def add_regional_fields(p: dict, r: random.Random) -> None:
+    """Fields the Comunidad de Madrid cards need (RMI, becas de comedor).
+
+    Drawn from their own generator so the fields above keep the values they had before these
+    cards existed (same seed -> same personas, plus these fields).
+    """
+    p["residence"]["madrid_years"] = min(p["residence"]["legal_years"], r.choice([0.5, 3, 12, 30]))
+    minors = p["household"]["minors"]
+    p["household"]["school_children"] = minors  # every minor in the household goes to school (0-16)
+    p["household"]["school_meal_place"] = minors > 0 and r.random() < 0.6
+
+
 def make_persona(i: int, kind: str, r: random.Random, grants) -> Persona:
     profile, say = archetype(kind, r)
+    add_regional_fields(profile, random.Random(f"regional-{i}"))
     knows = {f: r.random() > 0.35 for f in OFTEN_UNKNOWN}
     p = Persona(
         id=f"p{i:03d}",

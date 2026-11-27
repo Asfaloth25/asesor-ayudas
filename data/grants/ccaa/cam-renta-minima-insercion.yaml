@@ -1,0 +1,44 @@
+id: cam-renta-minima-insercion
+name: Renta Mínima de Inserción (RMI)
+jurisdiction: {level: ccaa, region: Comunidad de Madrid, city: null}
+official_url: https://www.comunidad.madrid/servicios/asuntos-sociales/renta-minima-insercion
+sources: [boe-ley15-2001-cam-art-4, boe-ley15-2001-cam-art-6, boe-ley15-2001-cam-art-8]
+convocatoria: null
+reviewed: false   # texto literal de la Ley 15/2001 de la Comunidad de Madrid (API de datos abiertos del BOE, versión de 29/12/2012, 27/11/2026); falta revisión humana
+# Simplificaciones del oráculo (no del texto legal):
+# - Edad: no modela las excepciones de 18-25 años y de mayores de 65 sin pensión, que remiten al
+#   Reglamento (Decreto 126/2014); solo la de tener menores a cargo.
+# - No incluye los requisitos de unidad de convivencia constituida hace 6 meses (art. 6.1.c),
+#   escolarización de los menores (6.1.f), programa individual de inserción (6.1.g) ni el límite
+#   de patrimonio, que fija el Reglamento: no hay campos del perfil para ellos.
+# - Umbral de ingresos: pensión no contributiva 2025 (7.905,80 €/año), revisar para 2026.
+requirements:
+  - id: residencia_comunidad_madrid
+    legal_text: "a) Residir de manera permanente en la Comunidad de Madrid y estar empadronadas en alguno de sus Municipios. Para el reconocimiento de la prestación, será necesario tener una residencia efectiva y continuada en la Comunidad de Madrid durante el tiempo que se determine reglamentariamente, que no podrá ser inferior al año inmediatamente anterior a la formulación de la solicitud."
+    plain_text: "Vivir y estar empadronado/a en un municipio de la Comunidad de Madrid, y llevar al menos un año viviendo en la Comunidad"
+    changeable: false
+    citation: boe-ley15-2001-cam-art-6
+    field: residence.madrid_years
+    oracle: "residence.madrid_years >= 1"
+  - id: edad
+    legal_text: "b) Ser mayor de veinticinco años y menor de sesenta y cinco en la fecha de formulación de la solicitud. También podrá reconocerse la prestación a las personas que, reuniendo el resto de los requisitos, se encuentren en alguna de las circunstancias siguientes: 1º Ser menor de veinticinco años o mayor de sesenta y cinco, y tener menores o personas con discapacidad a su cargo. 2.º Tener una edad comprendida entre dieciocho y veinticinco años, en los términos que se establezcan en las normas de desarrollo de la presente ley. 3.º Tener una edad superior a sesenta y cinco años y no ser titular de pensión u otra prestación análoga de ingresos mínimos, en las condiciones que reglamentariamente se determinen."
+    plain_text: "Tener entre 25 y 64 años; si eres más joven o mayor, tener menores o personas con discapacidad a tu cargo (hay otras excepciones que fija el reglamento)"
+    changeable: false
+    citation: boe-ley15-2001-cam-art-6
+    field: age
+    oracle: "25 <= age < 65 or household.minors > 0"
+  - id: carencia_recursos
+    legal_text: "2. Con carácter particular, se entiende que la persona solicitante de la prestación carece de recursos económicos, a efectos de poder ser beneficiario de la Renta Mínima, cuando los rendimientos mensuales que obtenga sean inferiores a la cuantía vigente de la pensión no contributiva de la Seguridad Social en cómputo anual prorrateado a doce meses. Dicha cuantía se incrementará en un 25 por 100 por la segunda persona que forme parte de la unidad de convivencia del solicitante, y en un 15 por 100 por cada miembro adicional, salvo cuando algunas de estas personas fueran titulares de pensiones públicas, en cuyo caso éstas se computarán por el 70 por 100 de la pensión no contributiva."
+    plain_text: "Que los ingresos de tu hogar sean muy bajos: menos de unos 660 € al mes si vives solo/a, un 25 % más con una segunda persona y un 15 % más por cada persona más"
+    changeable: false
+    citation: boe-ley15-2001-cam-art-8
+    field: income.household_monthly_eur
+    oracle: "income.household_monthly_eur < 7905.80 / 12 * (1 + (0.25 if household.adults + household.minors > 1 else 0) + 0.15 * max(0, household.adults + household.minors - 2))"
+  - id: pedir_antes_otras_prestaciones
+    legal_text: "e) Haber solicitado previamente de los organismos correspondientes las pensiones o prestaciones a que se refiere el artículo 4.1 cuando la persona solicitante titular o los miembros de su unidad de convivencia reúnan los requisitos para tener derecho a ellas."
+    plain_text: "Si tienes derecho a una pensión o al paro, haberlos pedido antes: la RMI solo llega cuando no te corresponde otra prestación"
+    changeable: true
+    how_to_change: "Pide primero la prestación por desempleo o la pensión que te pueda corresponder; si te la deniegan, ya puedes pedir la RMI"
+    citation: boe-ley15-2001-cam-art-4
+    field: employment.contributed_days_6y
+    oracle: "not (employment.involuntary_unemployment == True and employment.exhausted_benefit == False and employment.contributed_days_6y >= 360)"

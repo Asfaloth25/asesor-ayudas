@@ -35,3 +35,8 @@
   title: "Real Decreto 42/2022, título I (Bono Alquiler Joven)"
   articles: "1-16"
   grants: [es-bono-alquiler-joven]
+- id: boe-ley15-2001-cam
+  boe: BOE-A-2002-4378
+  title: "Ley 15/2001, de 27 de diciembre, de Renta Mínima de Inserción en la Comunidad de Madrid"
+  articles: "1-20"
+  grants: [cam-renta-minima-insercion]

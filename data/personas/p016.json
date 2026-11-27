@@ -8,7 +8,8 @@
     "municipality": "Madrid",
     "age": 34,
     "residence": {
-      "legal_years": 30
+      "legal_years": 30,
+      "madrid_years": 30
     },
     "employment": {
       "status": "employed",
@@ -28,7 +29,9 @@
       "minors": 3,
       "single_parent": false,
       "large_family": true,
-      "child_disability": false
+      "child_disability": false,
+      "school_children": 3,
+      "school_meal_place": false
     },
     "wealth": {
       "net_eur": 30000
@@ -59,6 +62,8 @@
     "income.household_monthly_eur": true
   },
   "gold": {
+    "cam-becas-comedor-escolar": "casi",
+    "cam-renta-minima-insercion": "no_aplica",
     "es-bono-alquiler-joven": "no_aplica",
     "es-bono-social-electrico": "puedes",
     "es-bono-social-termico": "no_aplica",
@@ -71,6 +76,17 @@
     "es-sepe-subsidio-desempleo": "no_aplica"
   },
   "gold_marks": {
+    "cam-becas-comedor-escolar": {
+      "alumno_centro_sostenido": "yes",
+      "plaza_comedor": "no",
+      "situacion_familiar": "yes"
+    },
+    "cam-renta-minima-insercion": {
+      "residencia_comunidad_madrid": "yes",
+      "edad": "yes",
+      "carencia_recursos": "no",
+      "pedir_antes_otras_prestaciones": "yes"
+    },
     "es-bono-alquiler-joven": {
       "edad_hasta_35": "yes",
       "contrato_alquiler": "yes",
