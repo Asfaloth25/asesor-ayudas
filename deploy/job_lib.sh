@@ -29,8 +29,10 @@ _local_ours() {  # true if our recorded vLLM process holds the port and answers 
     local pidf; pidf="$(_local_pidf)"
     [ -f "$pidf" ] && [ -f "$(_local_keyf)" ] || return 1
     ss -ltnpH "sport = :$LOCAL_PORT" 2>/dev/null | grep -q "pid=$(cat "$pidf")," || return 1
-    curl -sf -m 5 -H "Authorization: Bearer $(cat "$(_local_keyf)")" \
-        "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null
+    local key; key="$(<"$(_local_keyf)")"
+    # Header through stdin (printf is a builtin): the key never appears in any process's argv.
+    printf 'header = "Authorization: Bearer %s"\n' "$key" \
+        | curl -sf -m 5 -K - "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null
 }
 start_local_llm() {
     local venv="$ASESOR_WORK_DIR/.venvs/vllm" log="$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.log"
