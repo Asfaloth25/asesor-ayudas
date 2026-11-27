@@ -161,7 +161,9 @@ Community Cloud (share.streamlit.io → repo `Asfaloth25/asesor-ayudas`, rama `m
 2. **Rellenar resultados**:
    - `report/informe.tex`: tabla E1/E2, E3 con Qwen, análisis y los 5 fallos (buscar `pend{`).
    - `web/resultados.md` (la landing lo muestra si existe): la tabla de `analyze`.
-   - Diapositivas (borrador en Claude, privado de Javier: compartir o exportar a PPTX/PDF).
+   - Diapositivas: 17 escritas con notas del orador. El original es una presentación de Claude
+     privada de Javier (compartir o exportar a PPTX/PDF); copia legible en `slides/borrador/`
+     (ver `slides/README.md`).
 3. **Fichas del Ayuntamiento** (ninguna): bajar a mano estos PDF de madrid.es (bloquea bots) y
    hacer fichas como las de la Comunidad: la Ordenanza de prestaciones económicas, el Decreto de
    28/10/2024 de la Instrucción (Tarjeta Familias) y su Anexo I.
