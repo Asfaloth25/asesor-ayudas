@@ -1,0 +1,22 @@
+{
+  "id": "p000",
+  "register": "colloquial",
+  "preset_label": "Ejemplo: parado en Madrid",
+  "narrative": "pues me echaron en marzo del curro y vivo en madrid con mis dos crios, no se si me toca algo",
+  "hidden_profile": {
+    "municipality": "Madrid",
+    "employment": {"registered_job_seeker": false, "involuntary_unemployment": true},
+    "income": {"monthly_eur": 400},
+    "residence": {"registered_madrid": true},
+    "household": {"minor_children": 2}
+  },
+  "knows": {"income.monthly_eur": true},
+  "gold": {
+    "es-sepe-subsidio-desempleo": "casi",
+    "ayto-madrid-ejemplo-convocatoria": "puedes"
+  },
+  "gold_marks": {
+    "es-sepe-subsidio-desempleo": {"inscrito_demandante": "no", "desempleo_involuntario": "yes", "rentas_bajo_umbral": "yes"},
+    "ayto-madrid-ejemplo-convocatoria": {"empadronado_madrid": "yes", "hijos_menores": "yes"}
+  }
+}

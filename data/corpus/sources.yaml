@@ -1,0 +1,10 @@
+# Fuentes oficiales del corpus (W1). Una entrada por fuente: url, licencia y ayudas que la usan.
+# Las entradas "pendiente-*" son de las fichas de ejemplo del esqueleto: sustituirlas.
+- id: pendiente-fuente-sepe
+  url: https://www.sepe.es/
+  licence: PENDIENTE
+  grants: [es-sepe-subsidio-desempleo]
+- id: pendiente-fuente-ayto
+  url: https://sede.madrid.es/
+  licence: PENDIENTE
+  grants: [ayto-madrid-ejemplo-convocatoria]

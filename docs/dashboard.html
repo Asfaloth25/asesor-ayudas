@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asesor de ayudas — tablero del equipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column of sections (what -> how -> who -> blockers -> rules); the who/blockers sections widen to a grid. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #15202b;
+  --muted: #5a6776;
+  --line: #d8dee6;
+  --accent: #0e7c86;
+  --warn: #c2410c;
+  --datos: #3563c9;
+  --agente: #0b8a73;
+  --plataforma: #b86e12;
+  --resultados: #8447bd;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1318; --surface: #161d25; --ink: #e5eaf0; --muted: #94a2b1; --line: #29333f;
+    --accent: #3cc3cf; --warn: #fb8b4b;
+    --datos: #7ea2ff; --agente: #43d1b0; --plataforma: #f0a84a; --resultados: #c095f2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1318; --surface: #161d25; --ink: #e5eaf0; --muted: #94a2b1; --line: #29333f;
+  --accent: #3cc3cf; --warn: #fb8b4b;
+  --datos: #7ea2ff; --agente: #43d1b0; --plataforma: #f0a84a; --resultados: #c095f2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font: 600 0.72rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 10px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.section-head { display: flex; flex-direction: column; gap: 6px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+
+/* Header */
+header { display: flex; flex-direction: column; gap: 18px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fact .k { font: 600 0.7rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.fact .v { font: 700 1.25rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.fact .s { font-size: 0.85rem; color: var(--muted); }
+.fact.due .v { color: var(--warn); }
+
+/* What */
+.what { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 28px; align-items: start; }
+.question { font: 500 1.15rem/1.45 var(--font-display); border-left: 3px solid var(--accent); padding-left: 14px; }
+.barcode-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.barcode-box svg { width: 100%; height: auto; display: block; }
+.barcode-box .cap { font-size: 0.85rem; color: var(--muted); }
+.pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 0.88rem; white-space: nowrap; }
+.step.key { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.arrow { color: var(--muted); font-family: var(--font-mono); }
+
+/* How */
+.how { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 28px; align-items: start; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 460px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 0.9rem; }
+th { font: 600 0.72rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.none { color: var(--muted); font-style: italic; }
+tr.highlight td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.tag { display: inline-block; font: 600 0.72rem/1 var(--font-mono); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--line); margin: 1px 4px 1px 0; }
+.list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.note { font-size: 0.86rem; color: var(--muted); }
+
+/* Who */
+.roster { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; font-size: 0.86rem; font-weight: 500; background: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 40%, transparent); }
+.chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 5px; border-radius: 999px; }
+.chip button:hover, .chip button:focus-visible { color: var(--warn); }
+.empty { font-size: 0.85rem; color: var(--warn); font-weight: 500; }
+input[type="text"], select {
+  font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; min-width: 0;
+}
+input[type="text"] { flex: 1 1 140px; }
+select { flex: 0 1 170px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { font: 600 0.82rem/1 var(--font-body); padding: 8px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+
+.teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.team { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.team-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.team-head h3 { color: var(--c); }
+.team-head .mono { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card.unassigned { border-style: dashed; border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+.card-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wid { font: 600 0.8rem/1 var(--font-mono); color: var(--c); }
+.card .meta { font-size: 0.88rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; }
+.card .meta dt { color: var(--muted); font-size: 0.8rem; font-family: var(--font-mono); padding-top: 2px; }
+.card .meta dd { margin: 0; }
+details { font-size: 0.86rem; }
+summary { cursor: pointer; color: var(--muted); font-weight: 500; }
+details ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.risk { font: 600 0.68rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--warn); border: 1px solid currentColor; padding: 3px 6px; border-radius: 4px; }
+
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.person { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.person b { font-family: var(--font-display); }
+.person .load { font-size: 0.85rem; color: var(--muted); }
+.person.idle .load { color: var(--warn); }
+
+/* Blockers */
+.graph-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; }
+.graph-box svg { display: block; width: 100%; min-width: 780px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.84rem; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 22px; height: 0; border-top: 3px solid var(--accent); display: inline-block; }
+.sw.thin { border-top: 1.5px solid var(--muted); }
+.sw.dot { border-top: 2px dashed var(--muted); }
+.sw.box { width: 14px; height: 12px; border: 1.5px dashed var(--warn); border-radius: 3px; }
+.startnow { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.startnow > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+
+svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg .edge.crit { stroke: var(--accent); stroke-width: 3; }
+svg .edge.soft { stroke-dasharray: 5 5; }
+svg .arrowhead { fill: var(--muted); }
+svg .arrowhead.crit { fill: var(--accent); }
+svg .node rect { stroke-width: 1.5; }
+svg .node.unassigned rect { stroke: var(--warn); stroke-dasharray: 6 4; }
+svg .node .nid { font: 600 12px var(--font-mono); }
+svg .node .ntitle { font: 700 14px var(--font-display); fill: var(--ink); }
+svg .node .nnames { font: 500 12px var(--font-body); fill: var(--muted); }
+svg .node.unassigned .nnames { fill: var(--warn); }
+
+/* Rules & open decisions */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.rules { counter-reset: r; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rules li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+.rules li::before { counter-increment: r; content: counter(r); font: 600 0.8rem/1.6 var(--font-mono); color: var(--accent); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.status { font-size: 0.82rem; color: var(--muted); }
+footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 820px) {
+  .what, .how, .teams, .two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chip { transition: background-color .15s; }
+}
+
+.sections { display: flex; flex-direction: column; gap: 8px; }
+.sec { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.sec .ic { font: 700 1rem/1.4 var(--font-mono); text-align: center; }
+.sec b { display: block; }
+.sec span { font-size: 0.86rem; color: var(--muted); }
+.prio { font: 600 0.68rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; padding: 3px 6px; border-radius: 4px; }
+.extra { font: 600 0.68rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border: 1px dashed currentColor; padding: 3px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Modelos Generativos Profundos · MIA · proyecto final</div>
+    <h1>Asesor de ayudas — tablero del equipo</h1>
+    <p class="muted prose">Un sistema multi-agente que entiende cómo habla la gente, lee el BOE por ella y le dice a qué ayudas de Madrid podría acceder, qué le falta y qué podría cambiar. Asesor, no concesor.</p>
+    <div class="facts">
+      <div class="fact due"><span class="k">Entrega (Moodle)</span><span class="v">Dom 29 nov</span><span class="s" id="countdown"></span></div>
+      <div class="fact"><span class="k">Presentación</span><span class="v">1 – 2 dic</span><span class="s">~20 min · se enseña la landing</span></div>
+      <div class="fact"><span class="k">Ayudas</span><span class="v">~28</span><span class="s">estatal + Comunidad + Ayuntamiento</span></div>
+      <div class="fact"><span class="k">Workstreams cubiertos</span><span class="v" id="coverage">0 / 10</span><span class="s" id="coverage-note">nadie asignado todavía</span></div>
+    </div>
+  </header>
+
+  <!-- QUÉ -->
+  <section aria-labelledby="what-h">
+    <div class="section-head">
+      <span class="eyebrow">Qué</span>
+      <h2 id="what-h">Lo que construimos</h2>
+    </div>
+    <div class="what">
+      <div class="prose">
+        <p class="question">Un intérprete entre el castellano de la calle («me echaron en marzo») y el del BOE («situación legal de desempleo»), que marca cada requisito y lo explica con la cita.</p>
+        <p><b>Entrevista:</b> pregunta de una en una, la que más ayudas resuelve; máximo 10; «no sé» siempre vale. Produce los <em>hechos</em> en palabras de la persona.</p>
+        <p><b>Evaluadores:</b> un subagente por ayuda lee hechos + requisito legal + fragmentos del BOE y marca ✓ / ✗ / ? con su cita.</p>
+        <p><b>Clasificador:</b> código, no el modelo, decide la sección. Línea base para comparar: un <em>agente único</em> con las mismas herramientas.</p>
+      </div>
+      <div class="sections" aria-label="Secciones del informe">
+        <span class="eyebrow">Qué ve la persona</span>
+        <div class="sec"><span class="ic">✓</span><div><b>Puedes solicitar</b><span>todos los requisitos cumplidos</span></div></div>
+        <div class="sec"><span class="ic">?</span><div><b>Podrías tener derecho</b><span>ningún ✗, falta algún dato</span></div></div>
+        <div class="sec"><span class="ic">!</span><div><b>Casi</b><span>un solo ✗ y es cambiable · se dice cómo cambiarlo</span></div></div>
+        <div class="sec"><span class="ic">⏱</span><div><b>Plazo cerrado</b><span>se muestra igual, marcado, para prepararse</span></div></div>
+      </div>
+    </div>
+    <div class="pipeline" aria-label="Flujo">
+      <span class="step">web (raspi)</span><span class="arrow">→</span>
+      <span class="step">túnel</span><span class="arrow">→</span>
+      <span class="step">API en la DGX</span><span class="arrow">→</span>
+      <span class="step key">entrevista</span><span class="arrow">→</span>
+      <span class="step key">evaluadores × ayuda</span><span class="arrow">→</span>
+      <span class="step">clasificador</span><span class="arrow">→</span>
+      <span class="step">informe</span>
+    </div>
+  </section>
+
+  <!-- CÓMO -->
+  <section aria-labelledby="how-h">
+    <div class="section-head">
+      <span class="eyebrow">Cómo se evalúa</span>
+      <h2 id="how-h">Experimentos mínimos (lo que pide el enunciado)</h2>
+    </div>
+    <div class="how">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Criterio del enunciado</th><th>Experimento</th></tr></thead>
+          <tbody>
+            <tr class="highlight"><td><b>Comparar alternativas</b></td><td>Multi-agente (B) vs agente único (A)</td></tr>
+            <tr><td><b>Ablación</b></td><td>Presupuesto de preguntas <span class="tag">0</span><span class="tag">5</span><span class="tag">10</span></td></tr>
+            <tr><td><b>Trade-offs</b></td><td>Acierto vs tokens · llamadas · latencia</td></tr>
+            <tr><td><b>Métricas adecuadas</b></td><td>Acierto por sección · precisión de «puedes» · casos «casi» detectados</td></tr>
+            <tr><td><b>Entender el sistema</b></td><td>5 fallos concretos analizados</td></tr>
+            <tr><td class="none">Opcional</td><td class="none">fichas vs RAG · estilo de entrevista · filtro de ámbito · otra ciudad</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <h3>Datos</h3>
+        <ul class="list">
+          <li><b>~30 perfiles sintéticos</b> de Madrid, en registro coloquial, de baja alfabetización y de español no nativo.</li>
+          <li><b>Etiquetas por oráculo</b>: predicados de las fichas revisadas; el agente nunca los ve.</li>
+          <li><b>Ciudadano simulado</b>: un LLM responde desde el perfil oculto.</li>
+          <li><b>5 perfiles comunes</b> como botones en la web, editables.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIÉN -->
+  <section aria-labelledby="who-h">
+    <div class="section-head">
+      <span class="eyebrow">Quién</span>
+      <h2 id="who-h">Workstreams y responsables</h2>
+      <p class="muted prose">Apuntaos donde queráis. Lo que cambies aquí se guarda solo en este navegador: usad «Copiar asignaciones» y pegadlo en el grupo.</p>
+    </div>
+
+    <div class="roster">
+      <div class="row" style="justify-content: space-between;">
+        <h3>Equipo</h3>
+        <div class="toolbar">
+          <button class="btn" id="copy-btn" type="button">Copiar asignaciones</button>
+          <button class="btn" id="reset-btn" type="button">Borrar todos los nombres</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+      </div>
+      <div class="chips" id="roster-chips"></div>
+      <form class="row" id="roster-form" autocomplete="off">
+        <label class="mono muted" for="roster-input">Añadir persona</label>
+        <input type="text" id="roster-input" placeholder="Nombre e Intro">
+        <button class="btn primary" type="submit">Añadir</button>
+      </form>
+    </div>
+
+    <div class="teams" id="teams"></div>
+
+    <div class="section-head">
+      <h3>Quién está en qué</h3>
+    </div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <!-- BLOQUEOS -->
+  <section aria-labelledby="blk-h">
+    <div class="section-head">
+      <span class="eyebrow">Bloqueos</span>
+      <h2 id="blk-h">Quién espera a quién</h2>
+      <p class="muted prose">Una flecha significa «necesita lo que entrega». Los contratos de <code>docs/interfaces.md</code> y sus stubs permiten empezar todos hoy y enchufar la pieza real cuando llegue.</p>
+    </div>
+    <div class="graph-box">
+      <svg id="graph" viewBox="0 0 1050 430" role="img" aria-label="Grafo de dependencias de los diez workstreams"></svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw"></i>camino crítico</span>
+      <span><i class="sw thin"></i>dependencia</span>
+      <span><i class="sw box"></i>sin asignar</span>
+    </div>
+    <div class="startnow">
+      <div><span class="eyebrow">Empezar hoy</span><p><b>W1</b> fichas (riesgo máximo), <b>W7</b> web contra un backend falso, y <b>W3</b>, <b>W5</b>, <b>W6</b> contra stubs.</p></div>
+      <div><span class="eyebrow">Camino crítico</span><p><b>W1 → W2 → W3 → W4 → W8 → W9</b> y <b>W1 → W5 → W8</b>. Si las fichas llegan tarde, se retrasan todos los resultados.</p></div>
+      <div><span class="eyebrow">Selector de backend</span><p>Cuatro backends fijos: <b>main</b>, <b>dev/escobar</b>, <b>dev/javi</b> y <b>dev/marcos</b>. Cada uno levanta el suyo con <b>ngrok en su dominio fijo</b>, apuntado en <code>web/backends.json</code>. Sale en el desplegable si su <code>/health</code> responde.</p></div>
+    </div>
+  </section>
+
+  <!-- REGLAS Y PENDIENTE -->
+  <section aria-labelledby="rules-h">
+    <div class="two">
+      <div class="prose">
+        <span class="eyebrow">Reglas</span>
+        <h2 id="rules-h">Cómo trabajamos</h2>
+        <ol class="rules">
+          <li><span><b><code>main</code> siempre funciona</b>: rama, PR y merge solo con los tests en verde.</span></li>
+          <li><span>Cada workstream es dueño de su carpeta; se cruza solo a través de <code>docs/interfaces.md</code>.</span></li>
+          <li><span>Quien consume un contrato escribe su test y su stub.</span></li>
+          <li><span>Nada de secretos, corpus en bruto, índices ni modelos en git: los regeneran scripts.</span></li>
+          <li><span>Código en inglés; lo que lee una persona (web, informe, diapositivas), en castellano.</span></li>
+          <li><span>Usad las palabras de <code>CONTEXT.md</code>.</span></li>
+          <li><span>Nunca datos personales reales al modelo durante el desarrollo: solo perfiles sintéticos.</span></li>
+        </ol>
+      </div>
+      <div class="prose">
+        <span class="eyebrow">Pendiente</span>
+        <h2>A decidir en equipo</h2>
+        <ul class="list">
+          <li>Dueño y nombre del repositorio en GitHub.</li>
+          <li>Formato del informe y de las diapositivas.</li>
+          <li>Hosting de la web: raspi o gratis.</li>
+          <li>Tú o usted en la interfaz.</li>
+          <li>Quién mantiene el backend <b>main</b> y abre la sesión de 8 h cuando corrija el profesor.</li>
+        </ul>
+        <p class="note">Las preguntas de cada responsable (prompts, troceado, paralelismo…) están en su tarjeta.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Fuente: <code>docs/plan.md</code>, <code>docs/interfaces.md</code>, <code>CONTEXT.md</code> y el documento de diseño en <code>docs/superpowers/specs/</code>.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TEAMS = {
+    datos:       { name: "Datos",       folders: "data/ · asesor/rag/ · eval/personas", color: "var(--datos)" },
+    agente:      { name: "Agente",      folders: "asesor/agents/ · asesor/report",      color: "var(--agente)" },
+    plataforma:  { name: "Plataforma",  folders: "asesor/api/ · web/ · deploy/",        color: "var(--plataforma)" },
+    resultados:  { name: "Resultados",  folders: "eval/ · report/ · slides/",           color: "var(--resultados)" }
+  };
+
+  var WS = [
+    { id: "W1", title: "Fichas y corpus", team: "datos", risk: true,
+      output: "~28 fichas YAML revisadas (12 estatal, 8 CAM, 8 Ayto) + fuentes oficiales",
+      needs: "nada — empezar ya",
+      open: ["Lista final de ayudas", "Prompt de extracción con LLM y flujo de revisión", "Qué requisitos llevan oráculo", "Cómo citar páginas que no son BOE"] },
+    { id: "W2", title: "Recuperación (RAG)", team: "datos",
+      output: "retrieve(grant_id, query) · troceado · BM25 + híbrido",
+      needs: "fuentes de W1 (empezar con 2–3 ayudas)",
+      open: ["Troceador y tamaños", "Embeddings en CPU o en el slice", "λ del híbrido", "Índice al arrancar o versionado"] },
+    { id: "W3", title: "Evaluador e informe", team: "agente",
+      output: "assess_grant · compute_section · window_status · informe",
+      needs: "contratos 1–3 (stubs)",
+      open: ["Una llamada por ayuda o por requisito", "Salida estructurada con Qwen (tool call o JSON)", "Reintento ante salida inválida", "Estilo del lenguaje claro"] },
+    { id: "W4", title: "Entrevista y orquestador", team: "agente",
+      output: "Session para multi-agente (B) y agente único (A)",
+      needs: "contrato de W3 (stub)",
+      open: ["Cómo se elige la siguiente pregunta", "Qué ayudas se reevalúan tras cada respuesta", "Paralelismo", "Modo thinking sí/no"] },
+    { id: "W5", title: "Perfiles y oráculo", team: "datos",
+      output: "~30 perfiles de evaluación + 5 comunes · oráculo · ciudadano simulado",
+      needs: "esquema de ficha de W1 (stub)",
+      open: ["Generador de perfiles", "Forzar casos «casi»", "Variar registro (coloquial, baja alfabetización, no nativo)", "Cómo dice «no sé» el simulado", "~20 revisiones a mano"] },
+    { id: "W6", title: "API y despliegue DGX", team: "plataforma",
+      output: "FastAPI + SSE · /health · CORS · serve_ngrok.sh con dominio fijo",
+      needs: "Session de W4 (stub)",
+      open: ["Timeout de sesión", "Logs sin datos personales", "Quién mantiene main"] },
+    { id: "W7", title: "Web + selector de backend", team: "plataforma", prio: true,
+      output: "Landing + chat + perfiles + hechos editables + desplegable de 4 backends",
+      needs: "nada — empezar ya contra backend falso",
+      open: ["Tecnología del frontend", "Hosting: raspi o gratis", "Tú o usted en la interfaz"] },
+    { id: "W8", title: "Evaluación", team: "resultados",
+      output: "B vs A · presupuesto 0/5/10 · 5 fallos · coste",
+      needs: "W4 + W5",
+      open: ["Medir rendimiento del endpoint primero", "Número de perfiles", "Cómo contar tokens"] },
+    { id: "W9", title: "Informe y diapositivas", team: "resultados",
+      output: "Informe 3 págs · ~20 min · resultados en landing · vídeo de respaldo",
+      needs: "W8 (problema y arquitectura pueden empezar ya)",
+      open: ["Formato del informe", "Herramienta de diapositivas", "Quién hace la pasada final"] },
+    { id: "W10", title: "Cifrado extremo a extremo", team: "plataforma", extra: true,
+      output: "Cifrado navegador ⇄ backend · huella en la página · texto honesto",
+      needs: "W6 + W7 funcionando",
+      open: ["libsodium/tweetnacl ⇄ PyNaCl", "Una clave por backend del desplegable", "Rotación de claves"] }
+  ];
+
+  var KEY = "asesor-ayudas-dashboard-v1";
+  var DEFAULT = {
+    roster: ["Escobar", "Javi", "Marcos"],
+    assign: { W1: [], W2: [], W3: [], W4: [], W5: [], W6: [], W7: [], W8: [], W9: [], W10: [] }
+  };
+  var state = { roster: DEFAULT.roster.slice(), assign: {} };
+  WS.forEach(function (w) { state.assign[w.id] = (DEFAULT.assign[w.id] || []).slice(); });
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (Array.isArray(s.roster)) state.roster = s.roster.filter(isName);
+      if (s.assign && typeof s.assign === "object") {
+        WS.forEach(function (w) {
+          if (Array.isArray(s.assign[w.id])) state.assign[w.id] = s.assign[w.id].filter(isName);
+        });
+      }
+    } catch (e) { /* storage unavailable: start empty */ }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+  function isName(x) { return typeof x === "string" && x.trim().length > 0; }
+  function clean(x) { return String(x || "").replace(/\s+/g, " ").trim().slice(0, 40); }
+  function has(list, name) {
+    var n = name.toLowerCase();
+    return list.some(function (x) { return x.toLowerCase() === n; });
+  }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- actions ---------- */
+  function addToRoster(name) {
+    name = clean(name);
+    if (!name || has(state.roster, name)) return;
+    state.roster.push(name);
+  }
+  function assign(wid, name) {
+    name = clean(name);
+    if (!name) return;
+    addToRoster(name);
+    var canonical = state.roster.find(function (x) { return x.toLowerCase() === name.toLowerCase(); }) || name;
+    if (!has(state.assign[wid], canonical)) state.assign[wid].push(canonical);
+    commit();
+  }
+  function unassign(wid, name) {
+    state.assign[wid] = state.assign[wid].filter(function (x) { return x !== name; });
+    commit();
+  }
+  function removeFromRoster(name) {
+    state.roster = state.roster.filter(function (x) { return x !== name; });
+    WS.forEach(function (w) { state.assign[w.id] = state.assign[w.id].filter(function (x) { return x !== name; }); });
+    commit();
+  }
+  function commit() { save(); renderAll(); }
+
+  /* ---------- static build of the workstream cards ---------- */
+  function buildTeams() {
+    var host = document.getElementById("teams");
+    Object.keys(TEAMS).forEach(function (tk) {
+      var t = TEAMS[tk];
+      var box = el("div", { "class": "team" });
+      box.style.setProperty("--c", t.color);
+      var head = el("div", { "class": "team-head" });
+      head.appendChild(el("h3", null, t.name));
+      head.appendChild(el("span", { "class": "mono" }, t.folders));
+      box.appendChild(head);
+
+      WS.filter(function (w) { return w.team === tk; }).forEach(function (w) {
+        var card = el("article", { "class": "card", id: "card-" + w.id });
+        card.style.setProperty("--c", t.color);
+        var top = el("div", { "class": "card-top" });
+        top.appendChild(el("span", { "class": "wid" }, w.id));
+        top.appendChild(el("h3", null, w.title));
+        if (w.risk) top.appendChild(el("span", { "class": "risk" }, "riesgo máximo"));
+        if (w.prio) top.appendChild(el("span", { "class": "prio" }, "prioridad alta"));
+        if (w.extra) top.appendChild(el("span", { "class": "extra" }, "extra · al final"));
+        card.appendChild(top);
+
+        var dl = el("dl", { "class": "meta" });
+        dl.appendChild(el("dt", null, "entrega"));
+        dl.appendChild(el("dd", null, w.output));
+        dl.appendChild(el("dt", null, "necesita"));
+        dl.appendChild(el("dd", null, w.needs));
+        card.appendChild(dl);
+
+        card.appendChild(el("div", { "class": "chips", id: "chips-" + w.id }));
+
+        var form = el("form", { "class": "row", autocomplete: "off" });
+        var sel = el("select", { id: "sel-" + w.id, "aria-label": "Elige persona para " + w.id });
+        var inp = el("input", { type: "text", id: "in-" + w.id, placeholder: "o escribe un nombre", "aria-label": "Escribe un nombre para " + w.id });
+        var btn = el("button", { "class": "btn", type: "submit" }, "Añadir");
+        form.appendChild(sel); form.appendChild(inp); form.appendChild(btn);
+        sel.addEventListener("change", function () {
+          if (sel.value) { assign(w.id, sel.value); sel.value = ""; }
+        });
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (inp.value.trim()) { assign(w.id, inp.value); inp.value = ""; inp.focus(); }
+          else if (sel.value) { assign(w.id, sel.value); sel.value = ""; }
+        });
+        card.appendChild(form);
+
+        var det = el("details");
+        det.appendChild(el("summary", null, "Preguntas abiertas para el responsable (" + w.open.length + ")"));
+        var ul = el("ul");
+        w.open.forEach(function (q) { ul.appendChild(el("li", null, q)); });
+        det.appendChild(ul);
+        card.appendChild(det);
+
+        box.appendChild(card);
+      });
+      host.appendChild(box);
+    });
+  }
+
+  /* ---------- renders ---------- */
+  function chip(name, color, onRemove, label) {
+    var c = el("span", { "class": "chip" });
+    if (color) c.style.setProperty("--c", color);
+    c.appendChild(el("span", null, name));
+    var b = el("button", { type: "button", "aria-label": label }, "×");
+    b.addEventListener("click", onRemove);
+    c.appendChild(b);
+    return c;
+  }
+
+  function renderRoster() {
+    var host = document.getElementById("roster-chips");
+    host.replaceChildren();
+    if (!state.roster.length) {
+      host.appendChild(el("span", { "class": "muted" }, "Aún no hay equipo: añadidnos abajo."));
+      return;
+    }
+    state.roster.forEach(function (n) {
+      host.appendChild(chip(n, null, function () { removeFromRoster(n); }, "Quitar a " + n + " del equipo"));
+    });
+  }
+
+  function renderCards() {
+    WS.forEach(function (w) {
+      var color = TEAMS[w.team].color;
+      var host = document.getElementById("chips-" + w.id);
+      host.replaceChildren();
+      var names = state.assign[w.id];
+      if (!names.length) host.appendChild(el("span", { "class": "empty" }, "Sin asignar"));
+      names.forEach(function (n) {
+        host.appendChild(chip(n, color, function () { unassign(w.id, n); }, "Quitar a " + n + " de " + w.id));
+      });
+      document.getElementById("card-" + w.id).classList.toggle("unassigned", names.length === 0);
+
+      var sel = document.getElementById("sel-" + w.id);
+      sel.replaceChildren();
+      sel.appendChild(el("option", { value: "" }, state.roster.length ? "Elige persona…" : "Añade primero el equipo"));
+      state.roster.forEach(function (n) {
+        if (!has(names, n)) sel.appendChild(el("option", { value: n }, n));
+      });
+    });
+  }
+
+  function renderPeople() {
+    var host = document.getElementById("people");
+    host.replaceChildren();
+    if (!state.roster.length) {
+      host.appendChild(el("p", { "class": "muted" }, "Aparece cuando añadáis el equipo."));
+      return;
+    }
+    state.roster.forEach(function (n) {
+      var mine = WS.filter(function (w) { return state.assign[w.id].indexOf(n) !== -1; });
+      var p = el("div", { "class": "person" + (mine.length ? "" : " idle") });
+      p.appendChild(el("b", null, n));
+      p.appendChild(el("span", { "class": "load" },
+        mine.length ? mine.map(function (w) { return w.id + " " + w.title; }).join(" · ") : "Aún sin workstream"));
+      host.appendChild(p);
+    });
+  }
+
+  function renderStats() {
+    var covered = WS.filter(function (w) { return state.assign[w.id].length > 0; });
+    document.getElementById("coverage").textContent = covered.length + " / " + WS.length;
+    var missing = WS.filter(function (w) { return state.assign[w.id].length === 0; }).map(function (w) { return w.id; });
+    document.getElementById("coverage-note").textContent =
+      missing.length === WS.length ? "nadie asignado todavía" :
+      missing.length ? "sin asignar: " + missing.join(", ") : "todos los workstreams tienen responsable";
+  }
+
+  /* ---------- renders ---------- */
+  function chip(name, color, onRemove, label) {
+    var c = el("span", { "class": "chip" });
+    if (color) c.style.setProperty("--c", color);
+    c.appendChild(el("span", null, name));
+    var b = el("button", { type: "button", "aria-label": label }, "×");
+    b.addEventListener("click", onRemove);
+    c.appendChild(b);
+    return c;
+  }
+
+  function renderRoster() {
+    var host = document.getElementById("roster-chips");
+    host.replaceChildren();
+    if (!state.roster.length) {
+      host.appendChild(el("span", { "class": "muted" }, "Aún no hay equipo: añadidnos abajo."));
+      return;
+    }
+    state.roster.forEach(function (n) {
+      host.appendChild(chip(n, null, function () { removeFromRoster(n); }, "Quitar a " + n + " del equipo"));
+    });
+  }
+
+  function renderCards() {
+    WS.forEach(function (w) {
+      var color = TEAMS[w.team].color;
+      var host = document.getElementById("chips-" + w.id);
+      host.replaceChildren();
+      var names = state.assign[w.id];
+      if (!names.length) host.appendChild(el("span", { "class": "empty" }, "Sin asignar"));
+      names.forEach(function (n) {
+        host.appendChild(chip(n, color, function () { unassign(w.id, n); }, "Quitar a " + n + " de " + w.id));
+      });
+      document.getElementById("card-" + w.id).classList.toggle("unassigned", names.length === 0);
+
+      var sel = document.getElementById("sel-" + w.id);
+      sel.replaceChildren();
+      sel.appendChild(el("option", { value: "" }, state.roster.length ? "Elige persona…" : "Añade primero el equipo"));
+      state.roster.forEach(function (n) {
+        if (!has(names, n)) sel.appendChild(el("option", { value: n }, n));
+      });
+    });
+  }
+
+  function renderPeople() {
+    var host = document.getElementById("people");
+    host.replaceChildren();
+    if (!state.roster.length) {
+      host.appendChild(el("p", { "class": "muted" }, "Aparece cuando añadáis el equipo."));
+      return;
+    }
+    state.roster.forEach(function (n) {
+      var mine = WS.filter(function (w) { return state.assign[w.id].indexOf(n) !== -1; });
+      var p = el("div", { "class": "person" + (mine.length ? "" : " idle") });
+      p.appendChild(el("b", null, n));
+      p.appendChild(el("span", { "class": "load" },
+        mine.length ? mine.map(function (w) { return w.id + " " + w.title; }).join(" · ") : "Aún sin workstream"));
+      host.appendChild(p);
+    });
+  }
+
+  function renderStats() {
+    var covered = WS.filter(function (w) { return state.assign[w.id].length > 0; });
+    document.getElementById("coverage").textContent = covered.length + " / " + WS.length;
+    var missing = WS.filter(function (w) { return state.assign[w.id].length === 0; }).map(function (w) { return w.id; });
+    document.getElementById("coverage-note").textContent =
+      missing.length === WS.length ? "nadie asignado todavía" :
+      missing.length ? "sin asignar: " + missing.join(", ") : "todos los workstreams tienen responsable";
+  }
+
+
+  /* ---------- dependency graph (SVG) ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  var NW = 170, NH = 84;
+  var POS = {
+    W1: [20, 80],  W7: [20, 330],
+    W2: [230, 10], W5: [230, 160],
+    W3: [440, 10],
+    W4: [650, 10], W8: [650, 160],
+    W6: [860, 10], W9: [860, 160], W10: [860, 330]
+  };
+  function R(id) { return POS[id][0] + NW; }
+  function L(id) { return POS[id][0]; }
+  function CY(id) { return POS[id][1] + NH / 2; }
+  function CX(id) { return POS[id][0] + NW / 2; }
+  function curve(x1, y1, x2, y2) {
+    var dx = Math.max(24, (x2 - x1) / 2);
+    return "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2;
+  }
+  var EDGES = [
+    { d: function () { return curve(R("W1"), CY("W1") - 14, L("W2"), CY("W2")); }, crit: true },
+    { d: function () { return curve(R("W1"), CY("W1") + 14, L("W5"), CY("W5")); }, crit: true },
+    { d: function () { return "M" + R("W2") + "," + CY("W2") + " H" + L("W3"); }, crit: true },
+    { d: function () { return "M" + R("W3") + "," + CY("W3") + " H" + L("W4"); }, crit: true },
+    { d: function () { return "M" + CX("W4") + "," + (POS.W4[1] + NH) + " V" + POS.W8[1]; }, crit: true },
+    { d: function () { return "M" + R("W5") + "," + CY("W5") + " H" + L("W8"); }, crit: true },
+    { d: function () { return "M" + R("W8") + "," + CY("W8") + " H" + L("W9"); }, crit: true },
+    { d: function () { return "M" + R("W4") + "," + CY("W4") + " H" + L("W6"); } },
+    { d: function () { return "M" + R("W6") + "," + CY("W6") + " H1040 V" + CY("W10") + " H" + R("W10"); } },
+    { d: function () { return "M" + R("W7") + "," + CY("W7") + " H" + L("W10"); } }
+  ];
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return e;
+  }
+  function fit(text, max) { return text.length > max ? text.slice(0, max - 1) + "…" : text; }
+
+  function renderGraph() {
+    var svg = document.getElementById("graph");
+    svg.replaceChildren();
+    var defs = svgEl("defs");
+    [["arrow", "arrowhead"], ["arrow-crit", "arrowhead crit"]].forEach(function (m) {
+      var mk = svgEl("marker", { id: m[0], viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+      mk.appendChild(svgEl("path", { d: "M0,0 L10,5 L0,10 z", "class": m[1] }));
+      defs.appendChild(mk);
+    });
+    svg.appendChild(defs);
+
+    EDGES.forEach(function (e) {
+      svg.appendChild(svgEl("path", {
+        d: e.d(),
+        "class": "edge" + (e.crit ? " crit" : "") + (e.soft ? " soft" : ""),
+        "marker-end": "url(#" + (e.crit ? "arrow-crit" : "arrow") + ")"
+      }));
+    });
+
+    WS.forEach(function (w) {
+      var x = POS[w.id][0], y = POS[w.id][1];
+      var color = TEAMS[w.team].color;
+      var names = state.assign[w.id];
+      var g = svgEl("g", { "class": "node" + (names.length ? "" : " unassigned") });
+      var rect = svgEl("rect", { x: x, y: y, width: NW, height: NH, rx: 10 });
+      rect.style.fill = "color-mix(in srgb, " + color + " 12%, var(--surface))";
+      rect.style.stroke = names.length ? color : "";
+      g.appendChild(rect);
+      var id = svgEl("text", { x: x + 12, y: y + 22, "class": "nid" });
+      id.style.fill = color;
+      id.textContent = w.id + "  " + TEAMS[w.team].name.toUpperCase();
+      g.appendChild(id);
+      var t = svgEl("text", { x: x + 12, y: y + 42, "class": "ntitle" });
+      t.textContent = fit(w.title, 20);
+      g.appendChild(t);
+
+      var lines = [];
+      if (!names.length) lines = ["Sin asignar"];
+      else {
+        var joined = names.join(", ");
+        if (joined.length <= 24) lines = [joined];
+        else {
+          var first = [], second = [];
+          names.forEach(function (n) {
+            if ((first.concat(n)).join(", ").length <= 24 || !first.length) first.push(n); else second.push(n);
+          });
+          lines = [first.join(", "), fit(second.join(", "), 24)];
+        }
+      }
+      lines.forEach(function (ln, i) {
+        var tx = svgEl("text", { x: x + 12, y: y + 61 + i * 15, "class": "nnames" });
+        tx.textContent = fit(ln, 26);
+        g.appendChild(tx);
+      });
+      var title = svgEl("title");
+      title.textContent = w.id + " " + w.title + " — " + (names.length ? names.join(", ") : "sin asignar") + "\nNecesita: " + w.needs;
+      g.appendChild(title);
+      svg.appendChild(g);
+    });
+  }
+
+
+  function renderCountdown() {
+    var due = new Date(2026, 10, 29);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((due - today) / 86400000);
+    document.getElementById("countdown").textContent =
+      days > 1 ? "faltan " + days + " días" : days === 1 ? "mañana" : days === 0 ? "hoy" : "¿entregado?";
+  }
+  function renderAll() { renderRoster(); renderCards(); renderPeople(); renderStats(); renderGraph(); }
+
+  /* ---------- toolbar ---------- */
+  function flash(msg) {
+    var s = document.getElementById("status");
+    s.textContent = msg;
+    clearTimeout(flash.t);
+    flash.t = setTimeout(function () { s.textContent = ""; }, 2500);
+  }
+  function summaryText() {
+    return WS.map(function (w) {
+      var n = state.assign[w.id];
+      return w.id + " " + w.title + ": " + (n.length ? n.join(", ") : "SIN ASIGNAR");
+    }).join("\n");
+  }
+
+  document.getElementById("roster-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var inp = document.getElementById("roster-input");
+    inp.value.split(",").forEach(addToRoster);
+    inp.value = "";
+    commit();
+    inp.focus();
+  });
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    var b = this;
+    if (b.dataset.armed !== "1") {
+      b.dataset.armed = "1"; b.textContent = "Pulsa otra vez para borrar";
+      setTimeout(function () { b.dataset.armed = ""; b.textContent = "Borrar todos los nombres"; }, 3000);
+      return;
+    }
+    b.dataset.armed = ""; b.textContent = "Borrar todos los nombres";
+    state.roster = [];
+    WS.forEach(function (w) { state.assign[w.id] = []; });
+    commit();
+    flash("Borrado");
+  });
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    var text = summaryText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash("Copiado"); }, function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(text) {
+    var ta = el("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); flash("Copiado"); } catch (e) { flash("No se pudo copiar: selecciona las tarjetas"); }
+    ta.remove();
+  }
+
+  load();
+  buildTeams();
+  renderCountdown();
+  renderAll();
+})();
+</script>
+</body>
+</html>

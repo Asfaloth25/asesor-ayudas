@@ -1,0 +1,32 @@
+# EJEMPLO DEL ESQUELETO, no revisado: sirve para que los stubs y los tests tengan datos.
+# W1 debe sustituir legal_text, citation y sources por el texto literal y las fuentes reales.
+id: es-sepe-subsidio-desempleo
+name: Subsidio por desempleo
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.sepe.es/
+sources: [pendiente-fuente-sepe]
+convocatoria: null
+reviewed: false
+requirements:
+  - id: inscrito_demandante
+    legal_text: "PENDIENTE (W1): texto literal de la fuente"
+    plain_text: "Estar apuntado/a al paro en tu oficina de empleo"
+    changeable: true
+    how_to_change: "Inscríbete como demandante de empleo en tu oficina de empleo"
+    citation: pendiente-fuente-sepe
+    field: employment.registered_job_seeker
+    oracle: "employment.registered_job_seeker == True"
+  - id: desempleo_involuntario
+    legal_text: "PENDIENTE (W1): texto literal de la fuente"
+    plain_text: "Haberte quedado sin trabajo sin haberlo dejado tú voluntariamente"
+    changeable: false
+    citation: pendiente-fuente-sepe
+    field: employment.involuntary_unemployment
+    oracle: "employment.involuntary_unemployment == True"
+  - id: rentas_bajo_umbral
+    legal_text: "PENDIENTE (W1): texto literal de la fuente"
+    plain_text: "Que tus ingresos estén por debajo del límite que fija la ley"
+    changeable: false
+    citation: pendiente-fuente-sepe
+    field: income.monthly_eur
+    oracle: "income.monthly_eur < 900"

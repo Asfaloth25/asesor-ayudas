@@ -1,0 +1,47 @@
+# Secretos
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Corpus en bruto, índices y modelos: los regeneran los scripts
+# (data/corpus/sources.yaml sí va en git: lo pide docs/interfaces.md)
+data/raw/
+data/corpus/raw/
+data/corpus/chunks/
+*.index
+*.faiss
+indexes/
+models/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+
+# Datos personales reales: solo perfiles sintéticos en el repo
+data/real/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node / web
+node_modules/
+dist/
+.next/
+
+# Logs y resultados temporales
+*.log
+logs/
+runs/
+.ruff_cache/
+
+# Sistema
+.DS_Store
+Thumbs.db
