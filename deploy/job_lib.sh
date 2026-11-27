@@ -9,10 +9,17 @@ uv sync --frozen -q
 # Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough). Never guessed: on a
 # shared host a port on localhost may belong to someone else. Model: ASESOR_LLM_MODEL /
 # VLLM_MODEL, else the first Qwen the configured server lists.
+# The DGX session itself presets `base_url` (the central service, without /v1): use it if nothing
+# else is configured, with /v1 when that is where the OpenAI API answers.
+if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ] && [ -n "${base_url:-}" ]; then
+    for cand in "${base_url%/}/v1" "${base_url%/}"; do
+        if curl -sf -m 10 "$cand/models" >/dev/null; then VLLM_BASE_URL="$cand"; break; fi
+    done
+fi
 if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ]; then
     echo "FALTA ASESOR_LLM_BASE_URL en ~/asesor-runner/.env (endpoint del servicio central)"; exit 2
 fi
-ASESOR_LLM_BASE_URL="${ASESOR_LLM_BASE_URL:-$VLLM_BASE_URL}"
+export ASESOR_LLM_BASE_URL="${ASESOR_LLM_BASE_URL:-$VLLM_BASE_URL}"
 if [ -z "${ASESOR_LLM_MODEL:-${VLLM_MODEL:-}}" ]; then
     m="$(curl -sf -m 10 "$ASESOR_LLM_BASE_URL/models" | python3 -c 'import json,sys; ids=[m["id"] for m in json.load(sys.stdin)["data"]]; print(next((i for i in ids if "qwen" in i.lower()), ids[0]))' || true)"
     [ -n "$m" ] && export ASESOR_LLM_MODEL="$m"
