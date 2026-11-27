@@ -50,6 +50,7 @@ from asesor.grants import load_grants
 from asesor.jurisdiction import MUNICIPALITY_REGION, candidate_grants
 from asesor.llm import LLM, UsageMeter, llm_from_env
 from asesor.report.payload import build_report
+from asesor.report.sections import effective_marks
 
 NO_SE = "No sé"
 _STUB_QUESTIONS = [
@@ -150,6 +151,9 @@ class Session:
         self._meter = llm.meter if llm else UsageMeter()
         self._seconds = 0.0
         self._workers = int(os.environ.get("ASESOR_ASSESS_WORKERS", "8"))
+        # Orchestrator loop (design 7): when the interviewer stops early, assess once and, if
+        # unknown requirements could still change a section, ask about them. ASESOR_RECHECK=0 off.
+        self._rechecks_left = 0 if os.environ.get("ASESOR_RECHECK", "1") == "0" else 1
 
     @property
     def usage(self) -> Usage:
@@ -202,16 +206,39 @@ class Session:
         # Until the municipality is known, assume the deployment city for the interview topics.
         return candidate_grants(self.grants, self.sheet.municipality)
 
-    def _assess(self) -> Iterator[Event]:
-        yield StatusEvent(phase="assessing")
-        grants = self._candidates()
+    def _run_assessors(self, grants: list[Grant]) -> list[GrantAssessment]:
         if self.llm is None or not grants:
-            assessments = [assess_grant(self.sheet, g) for g in grants]
-        else:
-            with ThreadPoolExecutor(max_workers=max(1, self._workers)) as pool:
-                assessments = list(pool.map(lambda g: assess_grant(self.sheet, g, self.llm), grants))
+            return [assess_grant(self.sheet, g) for g in grants]
+        with ThreadPoolExecutor(max_workers=max(1, self._workers)) as pool:
+            return list(pool.map(lambda g: assess_grant(self.sheet, g, self.llm), grants))
+
+    def _assess(
+        self, grants: list[Grant] | None = None, assessments: list[GrantAssessment] | None = None
+    ) -> Iterator[Event]:
+        yield StatusEvent(phase="assessing")
+        if grants is None or assessments is None:
+            grants = self._candidates()
+            assessments = self._run_assessors(grants)
         yield build_report(grants, assessments, self.today)
         yield StatusEvent(phase="done")
+
+    @staticmethod
+    def pending_topics(grants: list[Grant], assessments: list[GrantAssessment], k: int = 8) -> list[str]:
+        """Unknown requirements that could still change a grant's section, most shared first.
+
+        A grant with two "no", or one "no" that cannot be changed, is out whatever else we learn.
+        """
+        counts: dict[str, int] = {}
+        for g, a in zip(grants, assessments, strict=True):
+            marks = effective_marks(g, a)
+            noes = [r for r in g.requirements if marks[r.id] == "no"]
+            if len(noes) > 1 or any(not r.changeable for r in noes):
+                continue
+            for r in g.requirements:
+                if marks[r.id] == "unknown":
+                    topic = f"[{g.name}] {r.plain_text}"
+                    counts[topic] = counts.get(topic, 0) + 1
+        return [t for t, _ in sorted(counts.items(), key=lambda x: -x[1])[:k]]
 
     # -- stub (offline) -------------------------------------------------------------------
 
@@ -233,31 +260,57 @@ class Session:
                 seen.setdefault(f"[{g.name}] {r.plain_text}", None)
         return list(seen)
 
-    def _send_multi(self) -> Iterator[Event]:
-        remaining = self.budget - self.questions_asked
+    def _intake(self, remaining: int, pending: list[str] | None = None) -> _Intake:
         user = {
             "conversacion": self.transcript,
             "hechos_actuales": facts_for_prompt(self.sheet),
-            "requisitos_a_decidir": self._topics(),
+            "requisitos_a_decidir": pending if pending is not None else self._topics(),
             "preguntas_restantes": remaining,
         }
-        try:
-            out = self.llm.chat_json(
-                [
-                    {"role": "system", "content": INTAKE_SYSTEM},
-                    {"role": "user", "content": json.dumps(user, ensure_ascii=False)},
-                ],
-                _Intake,
-                max_tokens=700,
+        if pending is not None:
+            user["instruccion"] = (
+                "Los evaluadores no pueden decidir estos requisitos con lo que sabemos. Si alguno se "
+                "puede preguntar, haz la pregunta que más de ellos resuelva; si no, done=true. "
+                "new_facts debe ir vacío."
             )
+        return self.llm.chat_json(
+            [
+                {"role": "system", "content": INTAKE_SYSTEM},
+                {"role": "user", "content": json.dumps(user, ensure_ascii=False)},
+            ],
+            _Intake,
+            max_tokens=700,
+        )
+
+    def _send_multi(self) -> Iterator[Event]:
+        remaining = self.budget - self.questions_asked
+        try:
+            out = self._intake(remaining)
         except Exception:  # noqa: BLE001 - keep the citizen's words and move on
             out = _Intake(new_facts=[self.transcript[-1]["text"]], done=True)
         self._add_facts(out.new_facts, out.municipality)
         yield FactsEvent(sheet=self.sheet.model_copy(deep=True))
         if remaining > 0 and not out.done and out.question:
             yield self._ask(out.question, out.options)
-        else:
-            yield from self._assess()
+            return
+        if remaining > 0 and self._rechecks_left > 0:
+            self._rechecks_left -= 1
+            yield StatusEvent(phase="assessing")
+            grants = self._candidates()
+            assessments = self._run_assessors(grants)
+            pending = self.pending_topics(grants, assessments)
+            if pending:
+                try:
+                    again = self._intake(remaining, pending)
+                except Exception:  # noqa: BLE001 - report with what we have
+                    again = _Intake(done=True)
+                if not again.done and again.question:
+                    yield StatusEvent(phase="interview")
+                    yield self._ask(again.question, again.options)
+                    return
+            yield from self._assess(grants, assessments)  # reuse: no second round of assessors
+            return
+        yield from self._assess()
 
     # -- single (A) -----------------------------------------------------------------------
 

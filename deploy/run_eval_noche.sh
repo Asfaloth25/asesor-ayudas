@@ -19,6 +19,8 @@ WORKERS="${WORKERS:-4}"
 LIMIT="${LIMIT:-0}"   # 0 = todas las personas; p. ej. LIMIT=15 para una noche más corta
 # Evidencia del evaluador: cards (solo fichas) | rag (solo BOE recuperado) | both (por defecto)
 EVIDENCE="${EVIDENCE:-both}"
+# Bucle del orquestador (repregunta una vez si quedan "?" que cambian una sección): 1 | 0 (ablación)
+export ASESOR_RECHECK="${ASESOR_RECHECK:-1}"
 mkdir -p runs results
 
 uv sync --frozen
