@@ -1,0 +1,37 @@
+id: es-sepe-prestacion-desempleo
+name: Prestación por desempleo (paro contributivo)
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.sepe.es/HomeSepe/Personas/distributiva-prestaciones/he-perdido-mi-trabajo/prestacion-contributiva.html
+sources: [boe-lgss-art-266]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+requirements:
+  - id: cotizacion_minima
+    legal_text: "b) Tener cubierto el período mínimo de cotización a que se refiere el artículo 269.1, dentro de los seis años anteriores a la situación legal de desempleo o al momento en que cesó la obligación de cotizar."
+    plain_text: "Haber trabajado cotizando al menos 360 días en los últimos 6 años"
+    changeable: false
+    citation: boe-lgss-art-266
+    field: employment.contributed_days_6y
+    oracle: "employment.contributed_days_6y >= 360"
+  - id: situacion_legal_desempleo
+    legal_text: "c) Encontrarse en situación legal de desempleo, acreditar disponibilidad para buscar activamente empleo y para aceptar colocación adecuada a través de la suscripción del acuerdo de actividad al que se refiere el artículo 3 de la Ley 3/2023, de 28 de febrero, de Empleo."
+    plain_text: "Haberte quedado sin trabajo sin dejarlo tú (despido, fin de contrato…) y estar dispuesto/a a buscar empleo"
+    changeable: false
+    citation: boe-lgss-art-266
+    field: employment.involuntary_unemployment
+    oracle: "employment.involuntary_unemployment == True"
+  - id: menor_edad_jubilacion
+    legal_text: "d) No haber cumplido la edad ordinaria que se exija en cada caso para causar derecho a la pensión contributiva de jubilación, salvo que el trabajador no tuviera acreditado el período de cotización requerido para ello o se trate de supuestos de suspensión de contrato o reducción de jornada."
+    plain_text: "No haber llegado todavía a la edad de jubilación (unos 66-67 años)"
+    changeable: false
+    citation: boe-lgss-art-266
+    field: age
+    oracle: "age < 67"
+  - id: inscrito_demandante
+    legal_text: "e) Estar inscrito como demandante de empleo en el servicio público de empleo competente."
+    plain_text: "Estar apuntado/a al paro como demandante de empleo"
+    changeable: true
+    how_to_change: "Inscríbete como demandante de empleo en tu oficina de empleo (en Madrid, en la web o en una oficina de empleo de la Comunidad)"
+    citation: boe-lgss-art-266
+    field: employment.registered_job_seeker
+    oracle: "employment.registered_job_seeker == True"

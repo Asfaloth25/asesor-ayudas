@@ -1,0 +1,51 @@
+# Personas sintéticas (W5)
+
+Generadas con `uv run python -m eval.gen_personas --n 30 --seed 7`. **Solo datos sintéticos.**
+Las etiquetas `gold` y `gold_marks` las calcula el oráculo (`eval/oracle.py`) a partir de los
+`oracle` de las fichas, así que si cambia una ficha hay que regenerar las personas.
+
+## Vocabulario del perfil oculto (`hidden_profile`)
+
+Los `field` y `oracle` de las fichas solo pueden usar estos campos.
+
+| Campo | Tipo | Significado |
+|---|---|---|
+| `municipality` | str | Municipio de empadronamiento |
+| `age` | int | Edad |
+| `residence.legal_years` | float | Años de residencia legal en España |
+| `employment.status` | str | employed · unemployed · retired · inactive · self_employed |
+| `employment.registered_job_seeker` | bool | Inscrito/a como demandante de empleo |
+| `employment.involuntary_unemployment` | bool | Perdió el empleo sin dejarlo voluntariamente |
+| `employment.exhausted_benefit` | bool | Ha agotado la prestación contributiva |
+| `employment.contributed_days_6y` | int | Días cotizados en los últimos 6 años |
+| `employment.company_director` | bool | Administrador/a de una sociedad mercantil en activo |
+| `income.own_monthly_eur` | float | Ingresos propios al mes |
+| `income.household_monthly_eur` | float | Ingresos de todo el hogar al mes |
+| `income.has_regular_income` | bool | Tiene una fuente regular de ingresos |
+| `household.adults` / `household.minors` | int | Adultos y menores en el hogar (incluida la persona) |
+| `household.single_parent` | bool | Familia monoparental |
+| `household.large_family` | bool | Título de familia numerosa |
+| `household.child_disability` | bool | Hijo/a o menor a cargo con discapacidad ≥33 % |
+| `wealth.net_eur` | float | Patrimonio neto sin la vivienda habitual |
+| `health.disability_pct` | int | Grado de discapacidad reconocido |
+| `benefits.imv` | bool | Cobra el Ingreso Mínimo Vital |
+| `benefits.bono_social_electrico` | bool | Tenía el bono social eléctrico a 31/12 del año anterior |
+| `benefits.other_child_benefit` | bool | Cobra otra prestación por hijo de la misma naturaleza |
+| `electricity.supply_holder` | bool | El contrato de la luz está a su nombre |
+| `electricity.pvpc` | bool | Tiene la tarifa PVPC |
+| `housing.tenure` | str | rent · own · family · other |
+| `housing.rent_contract` | bool | Tiene (o va a firmar) contrato de alquiler a su nombre |
+| `housing.rent_eur` | float | Alquiler mensual |
+| `housing.owns_home` | bool | Alguien del hogar es dueño de una vivienda en España |
+
+## Umbrales que usan los oráculos (valores de 2025, revisar para 2026)
+
+- SMI 2025: 1.184 €/mes (14 pagas); 75 % = 888 €.
+- IPREM 14 pagas: 8.400 €/año.
+- IMV, renta garantizada individual 2025: 658,81 €/mes; +30 % por miembro adicional, hasta 220 %.
+- PNC 2025: 7.905,80 €/año.
+
+Son aproximaciones para generar etiquetas coherentes; no se muestran como dato legal.
+
+`knows` marca los campos que la persona **no** sabe (`false`): el ciudadano simulado responde
+"No sé" a lo que dependa de ellos.

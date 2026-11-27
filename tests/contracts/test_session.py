@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from asesor.agents import assess_grant, new_session
-from asesor.contracts import FactSheet, QuestionEvent, ReportEvent, StatusEvent
+from asesor.contracts import FactSheet, Jurisdiction, QuestionEvent, ReportEvent, StatusEvent
 from asesor.grants import load_grants
 from asesor.jurisdiction import candidate_grants
 from asesor.rag import get_chunk, retrieve
@@ -22,10 +22,16 @@ def test_assess_grant_marks_every_requirement():
         assert {m.requirement_id for m in a.marks} == {r.id for r in g.requirements}
 
 
-def test_jurisdiction_filter():
-    grants = load_grants(only_reviewed=False)
+def test_jurisdiction_filter(grant):
+    def at(level, region=None, city=None):
+        return grant.model_copy(
+            update={"id": level, "jurisdiction": Jurisdiction(level=level, region=region, city=city)}
+        )
+
+    grants = [at("estatal"), at("ccaa", "Comunidad de Madrid"), at("municipal", city="Madrid")]
     assert {g.jurisdiction.level for g in candidate_grants(grants, None)} == {"estatal"}
-    assert "municipal" in {g.jurisdiction.level for g in candidate_grants(grants, "Madrid")}
+    assert len(candidate_grants(grants, "Madrid")) == 3
+    assert {g.jurisdiction.level for g in candidate_grants(grants, "Getafe")} == {"estatal"}
 
 
 def test_session_asks_within_budget_then_reports(today):

@@ -1,0 +1,45 @@
+id: es-inss-ingreso-minimo-vital
+name: Ingreso Mínimo Vital (IMV)
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/65850d68-8d06-4645-bde7-05374ee42ac7
+sources: [boe-imv-art-4, boe-imv-art-10, boe-imv-art-11]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+# Umbrales del oráculo: renta garantizada individual de 2025 (658,81 €/mes), +30 % por miembro
+# adicional hasta 220 %. Valores aproximados: revisar para 2026 (data/personas/README.md).
+requirements:
+  - id: edad_o_unidad_convivencia
+    legal_text: "b) Las personas de al menos veintitrés años que no se integren en una unidad de convivencia en los términos establecidos en esta ley, siempre que no estén unidas a otra por vínculo matrimonial o como pareja de hecho [...]"
+    plain_text: "Vivir con tu familia (unidad de convivencia) o, si vives solo/a, tener al menos 23 años"
+    changeable: false
+    citation: boe-imv-art-4
+    field: age
+    oracle: "household.adults + household.minors > 1 or age >= 23"
+  - id: residencia_un_ano
+    legal_text: "a) Tener residencia legal y efectiva en España y haberla tenido de forma continuada e ininterrumpida durante al menos el año inmediatamente anterior a la fecha de presentación de la solicitud."
+    plain_text: "Llevar al menos un año viviendo legalmente en España"
+    changeable: false
+    citation: boe-imv-art-10
+    field: residence.legal_years
+    oracle: "residence.legal_years >= 1"
+  - id: vulnerabilidad_ingresos
+    legal_text: "2. Se apreciará que concurre este requisito cuando el promedio mensual del conjunto de ingresos y rentas anuales computables de la persona beneficiaria individual o del conjunto de miembros de la unidad de convivencia, correspondientes al ejercicio anterior, [...] sea inferior, al menos en 10 euros, a la cuantía mensual de la renta garantizada con esta prestación que corresponda en función de la modalidad y del número de miembros de la unidad de convivencia en los términos del artículo 13."
+    plain_text: "Que los ingresos de tu hogar sean bajos: menos de unos 650 € al mes si vives solo/a, y algo más por cada persona que viva contigo"
+    changeable: false
+    citation: boe-imv-art-11
+    field: income.household_monthly_eur
+    oracle: "income.household_monthly_eur < 658.81 * min(1 + 0.3 * (household.adults + household.minors - 1), 2.2) - 10"
+  - id: patrimonio
+    legal_text: "3. No se apreciará que concurre este requisito cuando la persona beneficiaria individual sea titular de un patrimonio neto valorado [...] en un importe igual o superior a tres veces la cuantía correspondiente de renta garantizada por el ingreso mínimo vital para una persona beneficiaria individual."
+    plain_text: "No tener ahorros ni bienes (sin contar tu vivienda) por valor de unos 23.700 € o más"
+    changeable: false
+    citation: boe-imv-art-11
+    field: wealth.net_eur
+    oracle: "wealth.net_eur < 23700"
+  - id: no_administrador_sociedad
+    legal_text: "Igualmente quedarán excluidos del acceso al ingreso mínimo vital [...] las personas beneficiarias individuales o las personas que se integren en una unidad de convivencia en la que cualquiera de sus miembros sea administrador de derecho de una sociedad mercantil que no haya cesado en su actividad."
+    plain_text: "Que nadie de tu hogar sea administrador de una empresa (sociedad) en activo"
+    changeable: false
+    citation: boe-imv-art-11
+    field: employment.company_director
+    oracle: "employment.company_director == False"

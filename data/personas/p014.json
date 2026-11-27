@@ -1,0 +1,129 @@
+{
+  "id": "p014",
+  "register": "colloquial",
+  "preset_label": null,
+  "narrative": "tengo reconocida una discapacidad, vivo en madrid. ¿me toca alguna ayuda?",
+  "hidden_profile": {
+    "archetype": "discapacidad",
+    "municipality": "Madrid",
+    "age": 59,
+    "residence": {
+      "legal_years": 8
+    },
+    "employment": {
+      "status": "inactive",
+      "registered_job_seeker": false,
+      "involuntary_unemployment": false,
+      "exhausted_benefit": false,
+      "contributed_days_6y": 0,
+      "company_director": false
+    },
+    "income": {
+      "own_monthly_eur": 400,
+      "household_monthly_eur": 1600,
+      "has_regular_income": true
+    },
+    "household": {
+      "adults": 2,
+      "minors": 0,
+      "single_parent": false,
+      "large_family": false,
+      "child_disability": false
+    },
+    "wealth": {
+      "net_eur": 0
+    },
+    "health": {
+      "disability_pct": 65
+    },
+    "benefits": {
+      "imv": false,
+      "bono_social_electrico": false,
+      "other_child_benefit": false
+    },
+    "electricity": {
+      "supply_holder": true,
+      "pvpc": true
+    },
+    "housing": {
+      "tenure": "rent",
+      "rent_contract": true,
+      "rent_eur": 450,
+      "owns_home": false
+    }
+  },
+  "knows": {
+    "wealth.net_eur": true,
+    "employment.contributed_days_6y": false,
+    "electricity.pvpc": true,
+    "income.household_monthly_eur": true
+  },
+  "gold": {
+    "es-bono-alquiler-joven": "no_aplica",
+    "es-bono-social-electrico": "puedes",
+    "es-bono-social-termico": "no_aplica",
+    "es-imserso-pnc-incapacidad": "puedes",
+    "es-imserso-pnc-jubilacion": "no_aplica",
+    "es-inss-asignacion-hijo-discapacidad": "no_aplica",
+    "es-inss-complemento-ayuda-infancia": "no_aplica",
+    "es-inss-ingreso-minimo-vital": "no_aplica",
+    "es-sepe-prestacion-desempleo": "no_aplica",
+    "es-sepe-subsidio-desempleo": "no_aplica"
+  },
+  "gold_marks": {
+    "es-bono-alquiler-joven": {
+      "edad_hasta_35": "no",
+      "contrato_alquiler": "yes",
+      "ingresos_regulares_hasta_3_iprem": "yes",
+      "alquiler_maximo": "yes",
+      "no_propietario": "yes"
+    },
+    "es-bono-social-electrico": {
+      "titular_suministro": "yes",
+      "tarifa_pvpc": "yes",
+      "requisito_economico_o_social": "yes"
+    },
+    "es-bono-social-termico": {
+      "beneficiario_bono_electrico": "no"
+    },
+    "es-imserso-pnc-incapacidad": {
+      "edad_18_65": "yes",
+      "residencia_5_anos": "yes",
+      "discapacidad_65": "yes",
+      "carencia_rentas": "yes"
+    },
+    "es-imserso-pnc-jubilacion": {
+      "edad_65": "no",
+      "carencia_rentas": "yes",
+      "residencia_10_anos": "no"
+    },
+    "es-inss-asignacion-hijo-discapacidad": {
+      "residencia_legal": "yes",
+      "hijo_con_discapacidad_a_cargo": "no",
+      "sin_otra_prestacion_igual": "yes"
+    },
+    "es-inss-complemento-ayuda-infancia": {
+      "menores_en_hogar": "no",
+      "ingresos_300": "yes",
+      "patrimonio_150": "yes"
+    },
+    "es-inss-ingreso-minimo-vital": {
+      "edad_o_unidad_convivencia": "yes",
+      "residencia_un_ano": "yes",
+      "vulnerabilidad_ingresos": "no",
+      "patrimonio": "yes",
+      "no_administrador_sociedad": "yes"
+    },
+    "es-sepe-prestacion-desempleo": {
+      "cotizacion_minima": "no",
+      "situacion_legal_desempleo": "no",
+      "menor_edad_jubilacion": "yes",
+      "inscrito_demandante": "no"
+    },
+    "es-sepe-subsidio-desempleo": {
+      "situacion_de_acceso": "no",
+      "carencia_rentas": "yes",
+      "inscrito_demandante": "no"
+    }
+  }
+}

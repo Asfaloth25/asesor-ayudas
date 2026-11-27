@@ -1,0 +1,31 @@
+id: es-imserso-pnc-jubilacion
+name: Pensión no contributiva de jubilación
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://imserso.es/espacio-mayores/prestaciones-economicas/pensiones-no-contributivas/jubilacion
+sources: [boe-lgss-art-369, boe-lgss-art-363]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+# Oráculo simplificado: límite de rentas individual (PNC 2025: 7.905,80 €/año); no modela la
+# unidad económica de convivencia (art. 363.2-3).
+requirements:
+  - id: edad_65
+    legal_text: "1. Tendrán derecho a la pensión de jubilación en su modalidad no contributiva las personas que, habiendo cumplido sesenta y cinco años de edad, [...]"
+    plain_text: "Tener 65 años o más"
+    changeable: false
+    citation: boe-lgss-art-369
+    field: age
+    oracle: "age >= 65"
+  - id: carencia_rentas
+    legal_text: "[...] carezcan de rentas o ingresos en cuantía superior a los límites establecidos en el artículo 363, [...]"
+    plain_text: "Tener ingresos muy bajos: menos de unos 7.900 € al año (unos 660 € al mes)"
+    changeable: false
+    citation: boe-lgss-art-369
+    field: income.own_monthly_eur
+    oracle: "income.own_monthly_eur * 12 < 7905.80"
+  - id: residencia_10_anos
+    legal_text: "[...] residan legalmente en territorio español y lo hayan hecho durante diez años entre la edad de dieciséis años y la edad de devengo de la pensión, de los cuales dos deberán ser consecutivos e inmediatamente anteriores a la solicitud de la prestación."
+    plain_text: "Haber vivido legalmente en España al menos 10 años desde los 16, los 2 últimos seguidos"
+    changeable: false
+    citation: boe-lgss-art-369
+    field: residence.legal_years
+    oracle: "residence.legal_years >= 10"

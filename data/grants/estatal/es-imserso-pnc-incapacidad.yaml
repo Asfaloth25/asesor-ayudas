@@ -1,0 +1,37 @@
+id: es-imserso-pnc-incapacidad
+name: Pensión no contributiva de incapacidad
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://imserso.es/espacio-mayores/prestaciones-economicas/pensiones-no-contributivas/invalidez
+sources: [boe-lgss-art-363]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+# Oráculo simplificado: límite de rentas individual (PNC 2025: 7.905,80 €/año).
+requirements:
+  - id: edad_18_65
+    legal_text: "a) Ser mayor de dieciocho y menor de sesenta y cinco años de edad."
+    plain_text: "Tener entre 18 y 64 años"
+    changeable: false
+    citation: boe-lgss-art-363
+    field: age
+    oracle: "18 <= age < 65"
+  - id: residencia_5_anos
+    legal_text: "b) Residir legalmente en territorio español y haberlo hecho durante cinco años, de los cuales dos deberán ser inmediatamente anteriores a la fecha de solicitud de la pensión."
+    plain_text: "Llevar al menos 5 años viviendo legalmente en España, los 2 últimos seguidos"
+    changeable: false
+    citation: boe-lgss-art-363
+    field: residence.legal_years
+    oracle: "residence.legal_years >= 5"
+  - id: discapacidad_65
+    legal_text: "c) Estar afectadas por una discapacidad o por una enfermedad crónica, en un grado igual o superior al 65 por ciento."
+    plain_text: "Tener reconocida una discapacidad o enfermedad crónica del 65 % o más"
+    changeable: false
+    citation: boe-lgss-art-363
+    field: health.disability_pct
+    oracle: "health.disability_pct >= 65"
+  - id: carencia_rentas
+    legal_text: "d) Carecer de rentas o ingresos suficientes. Se considerará que existen rentas o ingresos insuficientes cuando la suma, en cómputo anual, de los mismos sea inferior al importe, también en cómputo anual, de la prestación a que se refiere el apartado 1 del artículo siguiente."
+    plain_text: "Tener ingresos muy bajos: menos de unos 7.900 € al año (unos 660 € al mes)"
+    changeable: false
+    citation: boe-lgss-art-363
+    field: income.own_monthly_eur
+    oracle: "income.own_monthly_eur * 12 < 7905.80"

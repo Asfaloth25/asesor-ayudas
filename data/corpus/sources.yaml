@@ -1,10 +1,71 @@
 # Fuentes oficiales del corpus (W1). Una entrada por fuente: url, licencia y ayudas que la usan.
-# Las entradas "pendiente-*" son de las fichas de ejemplo del esqueleto: sustituirlas.
-- id: pendiente-fuente-sepe
-  url: https://www.sepe.es/
-  licence: PENDIENTE
+# Las que tienen `boe` se descargan con `uv run python scripts/fetch_boe.py` (API de datos
+# abiertos del BOE, texto consolidado vigente) a data/corpus/raw/ (no se versiona).
+# Licencia: la legislación no está sujeta a derechos de autor (art. 13 del texto refundido de
+# la Ley de Propiedad Intelectual); el BOE permite reutilizarla citando la fuente.
+
+- id: boe-lgss-art-266
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a266
+  boe: {id: BOE-A-2015-11724, block: a266}
+  licence: dominio-publico-art13-lpi
+  grants: [es-sepe-prestacion-desempleo]
+- id: boe-lgss-art-274
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a274
+  boe: {id: BOE-A-2015-11724, block: a274}
+  licence: dominio-publico-art13-lpi
   grants: [es-sepe-subsidio-desempleo]
-- id: pendiente-fuente-ayto
-  url: https://sede.madrid.es/
-  licence: PENDIENTE
-  grants: [ayto-madrid-ejemplo-convocatoria]
+- id: boe-lgss-art-275
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a275
+  boe: {id: BOE-A-2015-11724, block: a275}
+  licence: dominio-publico-art13-lpi
+  grants: [es-sepe-subsidio-desempleo]
+- id: boe-lgss-art-352
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a352
+  boe: {id: BOE-A-2015-11724, block: a352}
+  licence: dominio-publico-art13-lpi
+  grants: [es-inss-asignacion-hijo-discapacidad]
+- id: boe-lgss-art-363
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a363
+  boe: {id: BOE-A-2015-11724, block: a363}
+  licence: dominio-publico-art13-lpi
+  grants: [es-imserso-pnc-incapacidad, es-imserso-pnc-jubilacion]
+- id: boe-lgss-art-369
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#a369
+  boe: {id: BOE-A-2015-11724, block: a369}
+  licence: dominio-publico-art13-lpi
+  grants: [es-imserso-pnc-jubilacion]
+- id: boe-imv-art-4
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007#a4
+  boe: {id: BOE-A-2021-21007, block: a4}
+  licence: dominio-publico-art13-lpi
+  grants: [es-inss-ingreso-minimo-vital]
+- id: boe-imv-art-10
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007#a1-2
+  boe: {id: BOE-A-2021-21007, block: a1-2}
+  licence: dominio-publico-art13-lpi
+  grants: [es-inss-ingreso-minimo-vital]
+- id: boe-imv-art-11
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007#a1-3
+  boe: {id: BOE-A-2021-21007, block: a1-3}
+  licence: dominio-publico-art13-lpi
+  grants: [es-inss-ingreso-minimo-vital, es-inss-complemento-ayuda-infancia]
+- id: boe-rd897-2017-art-3
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2017-11505#a3
+  boe: {id: BOE-A-2017-11505, block: a3}
+  licence: dominio-publico-art13-lpi
+  grants: [es-bono-social-electrico]
+- id: boe-rdl15-2018-art-8
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2018-13593#a8
+  boe: {id: BOE-A-2018-13593, block: a8}
+  licence: dominio-publico-art13-lpi
+  grants: [es-bono-social-termico]
+- id: boe-rd42-2022-art-6
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2022-802#a6
+  boe: {id: BOE-A-2022-802, block: a6}
+  licence: dominio-publico-art13-lpi
+  grants: [es-bono-alquiler-joven]
+- id: boe-rd42-2022-art-8
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2022-802#a8
+  boe: {id: BOE-A-2022-802, block: a8}
+  licence: dominio-publico-art13-lpi
+  grants: [es-bono-alquiler-joven]

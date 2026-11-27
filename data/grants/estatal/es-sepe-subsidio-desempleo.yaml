@@ -1,32 +1,32 @@
-# EJEMPLO DEL ESQUELETO, no revisado: sirve para que los stubs y los tests tengan datos.
-# W1 debe sustituir legal_text, citation y sources por el texto literal y las fuentes reales.
 id: es-sepe-subsidio-desempleo
 name: Subsidio por desempleo
 jurisdiction: {level: estatal, region: null, city: null}
-official_url: https://www.sepe.es/
-sources: [pendiente-fuente-sepe]
+official_url: https://www.sepe.es/HomeSepe/Personas/distributiva-prestaciones/he-perdido-mi-trabajo/subsidio-desempleo.html
+sources: [boe-lgss-art-274, boe-lgss-art-275]
 convocatoria: null
-reviewed: false
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+# Simplificación: el oráculo no modela el subsidio de mayores de 52 (art. 280) ni la exigencia
+# de 360 días de prestación agotada para menores de 45 sin responsabilidades familiares.
 requirements:
+  - id: situacion_de_acceso
+    legal_text: "a) Haber agotado la prestación por desempleo. [...] b) Encontrarse en situación legal de desempleo sin tener cubierto el periodo mínimo de cotización para tener derecho a la prestación contributiva, siempre que hayan cotizado al menos noventa días."
+    plain_text: "Haber agotado el paro, o haberte quedado sin trabajo habiendo cotizado entre 90 días y menos de un año"
+    changeable: false
+    citation: boe-lgss-art-274
+    field: employment.exhausted_benefit
+    oracle: "employment.exhausted_benefit == True or (employment.involuntary_unemployment == True and 90 <= employment.contributed_days_6y < 360)"
+  - id: carencia_rentas
+    legal_text: "2. Además, en la fecha de la solicitud del subsidio se exigirá no tener derecho a la prestación contributiva por desempleo, no encontrase en supuesto de incompatibilidad y carecer de rentas propias, o bien, alternativamente, acreditar responsabilidades familiares."
+    plain_text: "Ganar menos de unos 888 € al mes (75 % del salario mínimo de 2025), o que en tu familia los ingresos por persona no pasen de esa cifra"
+    changeable: false
+    citation: boe-lgss-art-275
+    field: income.own_monthly_eur
+    oracle: "income.own_monthly_eur <= 888 or income.household_monthly_eur / (household.adults + household.minors) <= 888"
   - id: inscrito_demandante
-    legal_text: "PENDIENTE (W1): texto literal de la fuente"
-    plain_text: "Estar apuntado/a al paro en tu oficina de empleo"
+    legal_text: "4. En todos los casos, el reconocimiento del derecho al subsidio exigirá la inscripción como demandante de empleo, así como la suscripción del acuerdo de actividad regulado en el artículo 3 de la Ley 3/2023, de 28 de febrero."
+    plain_text: "Estar apuntado/a al paro como demandante de empleo y firmar el acuerdo de actividad"
     changeable: true
-    how_to_change: "Inscríbete como demandante de empleo en tu oficina de empleo"
-    citation: pendiente-fuente-sepe
+    how_to_change: "Inscríbete como demandante de empleo en tu oficina de empleo y firma allí el acuerdo de actividad"
+    citation: boe-lgss-art-274
     field: employment.registered_job_seeker
     oracle: "employment.registered_job_seeker == True"
-  - id: desempleo_involuntario
-    legal_text: "PENDIENTE (W1): texto literal de la fuente"
-    plain_text: "Haberte quedado sin trabajo sin haberlo dejado tú voluntariamente"
-    changeable: false
-    citation: pendiente-fuente-sepe
-    field: employment.involuntary_unemployment
-    oracle: "employment.involuntary_unemployment == True"
-  - id: rentas_bajo_umbral
-    legal_text: "PENDIENTE (W1): texto literal de la fuente"
-    plain_text: "Que tus ingresos estén por debajo del límite que fija la ley"
-    changeable: false
-    citation: pendiente-fuente-sepe
-    field: income.monthly_eur
-    oracle: "income.monthly_eur < 900"

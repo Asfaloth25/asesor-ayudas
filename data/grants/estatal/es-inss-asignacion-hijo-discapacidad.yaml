@@ -1,0 +1,29 @@
+id: es-inss-asignacion-hijo-discapacidad
+name: Asignación por hijo o menor a cargo con discapacidad
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10967/28609
+sources: [boe-lgss-art-352]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+requirements:
+  - id: residencia_legal
+    legal_text: "a) Residan legalmente en territorio español."
+    plain_text: "Vivir legalmente en España"
+    changeable: false
+    citation: boe-lgss-art-352
+    field: residence.legal_years
+    oracle: "residence.legal_years > 0"
+  - id: hijo_con_discapacidad_a_cargo
+    legal_text: "b) Tengan a su cargo hijos o menores en régimen de acogimiento familiar permanente o guarda con fines de adopción en quienes concurran las circunstancias señaladas en la letra a) del artículo anterior y que residan en territorio español."
+    plain_text: "Tener a tu cargo un hijo o menor con una discapacidad reconocida del 33 % o más"
+    changeable: false
+    citation: boe-lgss-art-352
+    field: household.child_disability
+    oracle: "household.child_disability == True"
+  - id: sin_otra_prestacion_igual
+    legal_text: "c) No tengan derecho, ni el padre ni la madre, a prestaciones de esta misma naturaleza en cualquier otro régimen público de protección social."
+    plain_text: "Que ni el padre ni la madre cobren ya otra ayuda pública del mismo tipo por ese hijo"
+    changeable: false
+    citation: boe-lgss-art-352
+    field: benefits.other_child_benefit
+    oracle: "benefits.other_child_benefit == False"

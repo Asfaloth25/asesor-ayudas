@@ -25,11 +25,32 @@ bash deploy/serve_ngrok.sh        # backend + túnel ngrok en tu dominio fijo
 
 Ambos scripts están adaptados del proyecto anterior del equipo (ARCA).
 
-## Estado del esqueleto
+## Evaluación desatendida en la DGX
 
-Implementado de verdad: tipos de los contratos (`asesor/contracts.py`), carga de fichas (`asesor/grants.py`), clasificador y plazos (`asesor/report/sections.py`), informe (`asesor/report/payload.py`), filtro por jurisdicción, oráculo (`eval/oracle.py`) y API.
+```bash
+cp .env.example .env        # y rellena ASESOR_LLM_BASE_URL con la URL del documento guía de la GPU
+bash deploy/run_eval_noche.sh   # comprueba el modelo, hace un humo y lanza todo con nohup
+tail -f runs/noche-*.log
+```
 
-Stubs a sustituir por cada workstream: `asesor/rag/retrieve.py` (W2), `asesor/agents/evaluator.py` (W3), `asesor/agents/session.py` (W4), ciudadano simulado (W5), `eval/run_eval.py` (W8). Las fichas de `data/grants/` y la persona `data/personas/p000.json` son ejemplos no revisados.
+Ejecuta B (multi) y A (single) con presupuesto 0/5/10 sobre las 30 personas, escribe
+`results/<run>.jsonl` y al final `results/<run>.md` con la tabla de métricas. Si se corta,
+`RUN=<mismo nombre> bash deploy/run_eval_noche.sh` reanuda lo que falte. Muere si termina la
+sesión de la DGX, así que conviene pedir una sesión larga.
+
+## Estado
+
+Implementado: contratos, carga de fichas, clasificador y plazos, informe, filtro por
+jurisdicción, oráculo, API, **evaluador LLM** (W3), **entrevista multiagente y agente único**
+(W4), **personas sintéticas y ciudadano simulado** (W5), **`run_eval` paralelo y reanudable
+y `eval/analyze.py`** (W8). Sin LLM configurado todo funciona en modo stub, y así corren los tests.
+
+Fichas (W1): 10 estatales con el texto legal literal del BOE (`scripts/fetch_boe.py`, API de
+datos abiertos). Llevan `reviewed: false` hasta que una persona las revise, y la evaluación
+las usa con `--include-unreviewed`. Faltan las de la Comunidad y el Ayuntamiento de Madrid.
+Los umbrales de los oráculos son de 2025 (ver `data/personas/README.md`).
+
+Pendiente: RAG (W2, opcional, porque las fichas ya llevan el texto legal), web (W7), informe (W9).
 
 ## Documentación
 

@@ -1,0 +1,32 @@
+id: es-bono-social-electrico
+name: Bono Social Eléctrico
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.bonosocial.gob.es/
+sources: [boe-rd897-2017-art-3]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+# Oráculo: IPREM 14 pagas 2025 = 8.400 €/año. No modela el caso de pensionistas (art. 3.2.c).
+requirements:
+  - id: titular_suministro
+    legal_text: "1. [...] tendrá la consideración de consumidor vulnerable la persona titular de un punto de suministro de electricidad en su vivienda habitual que, siendo persona física, [...]"
+    plain_text: "Que el contrato de la luz de tu casa esté a tu nombre"
+    changeable: true
+    how_to_change: "Pide a tu comercializadora un cambio de titular del contrato de la luz a tu nombre"
+    citation: boe-rd897-2017-art-3
+    field: electricity.supply_holder
+    oracle: "electricity.supply_holder == True"
+  - id: tarifa_pvpc
+    legal_text: "[...] esté acogida al precio voluntario para el pequeño consumidor (PVPC) y cumpla los restantes requisitos del presente artículo."
+    plain_text: "Tener la tarifa regulada de la luz (PVPC), no una tarifa de mercado libre"
+    changeable: true
+    how_to_change: "Cámbiate a la tarifa PVPC con una comercializadora de referencia (se puede pedir junto con el bono social)"
+    citation: boe-rd897-2017-art-3
+    field: electricity.pvpc
+    oracle: "electricity.pvpc == True"
+  - id: requisito_economico_o_social
+    legal_text: "2. Para que un consumidor de energía eléctrica pueda ser considerado consumidor vulnerable, deberá cumplir alguno de los requisitos siguientes: a) Que su renta o, en caso de formar parte de una unidad de convivencia, la renta conjunta anual de la unidad de convivencia a la que pertenezca sea igual o inferior a 1,5 veces el Indicador Público de Renta de Efectos Múltiples (IPREM) de 14 pagas. [...] b) Estar en posesión del título de familia numerosa. [...] d) Que el consumidor o algún miembro de su unidad de convivencia sea beneficiario del Ingreso Mínimo Vital [...]"
+    plain_text: "Tener ingresos bajos (menos de 12.600 € al año si vives solo/a, más si sois varios), o ser familia numerosa, o cobrar el IMV"
+    changeable: false
+    citation: boe-rd897-2017-art-3
+    field: income.household_monthly_eur
+    oracle: "income.household_monthly_eur * 12 <= 8400 * (1.5 + 0.3 * (household.adults - 1) + 0.5 * household.minors + (1 if (health.disability_pct >= 33 or household.single_parent) else 0)) or household.large_family == True or benefits.imv == True"

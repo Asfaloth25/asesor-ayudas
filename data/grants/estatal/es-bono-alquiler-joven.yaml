@@ -1,0 +1,46 @@
+id: es-bono-alquiler-joven
+name: Bono Alquiler Joven
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.mivau.gob.es/vivienda/bono-alquiler-joven
+sources: [boe-rd42-2022-art-6, boe-rd42-2022-art-8]
+# Regulado por el Estado y convocado por cada comunidad autónoma. Falta la fecha de la
+# convocatoria de la Comunidad de Madrid: mientras tanto se trata como permanente.
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+requirements:
+  - id: edad_hasta_35
+    legal_text: "a) Ser persona física y tener hasta treinta y cinco años, incluida la edad de treinta y cinco años, en el momento de solicitar la ayuda."
+    plain_text: "Tener entre 18 y 35 años (incluidos)"
+    changeable: false
+    citation: boe-rd42-2022-art-6
+    field: age
+    oracle: "18 <= age <= 35"
+  - id: contrato_alquiler
+    legal_text: "c) Ser titular o estar en condiciones de suscribir, en calidad de persona arrendataria, un contrato de arrendamiento de vivienda formalizado en los términos de la Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos [...]"
+    plain_text: "Vivir de alquiler con contrato a tu nombre (o estar a punto de firmarlo)"
+    changeable: true
+    how_to_change: "Firma un contrato de alquiler a tu nombre; también vale si estás a punto de firmarlo"
+    citation: boe-rd42-2022-art-6
+    field: housing.rent_contract
+    oracle: "housing.rent_contract == True"
+  - id: ingresos_regulares_hasta_3_iprem
+    legal_text: "d) Disponer al menos de una fuente regular de ingresos que le reporte unas rentas anuales, incluidos los de las personas que tengan su domicilio habitual y permanente en la vivienda arrendada [...], iguales o inferiores a 3 veces el Indicador Público de Renta de Efectos Múltiples (IPREM)."
+    plain_text: "Tener ingresos regulares (trabajo, prestación…) y que en tu casa no se superen unos 25.200 € al año"
+    changeable: false
+    citation: boe-rd42-2022-art-6
+    field: income.household_monthly_eur
+    oracle: "income.has_regular_income == True and income.household_monthly_eur * 12 <= 25200"
+  - id: alquiler_maximo
+    legal_text: "La renta arrendaticia o precio de cesión de la vivienda objeto del contrato de arrendamiento o cesión deberá ser igual o inferior a 600 euros mensuales. [...] Las comunidades autónomas y las ciudades de Ceuta y Melilla podrán incrementar este límite máximo de la renta arrendaticia o precio de cesión hasta 900 euros mensuales [...]"
+    plain_text: "Que el alquiler no pase de 600 € al mes (la Comunidad puede subir el límite hasta 900 €)"
+    changeable: false
+    citation: boe-rd42-2022-art-8
+    field: housing.rent_eur
+    oracle: "housing.rent_eur <= 600"
+  - id: no_propietario
+    legal_text: "2. No podrá concederse la ayuda cuando la persona solicitante o alguna de las que tengan su residencia habitual y permanente en la vivienda objeto del contrato de arrendamiento o de cesión de uso se encuentre en alguna de las situaciones que a continuación se indican: a) Ser persona propietaria o usufructuaria de alguna vivienda en España. [...]"
+    plain_text: "Que ni tú ni quien vive contigo seáis dueños de una vivienda en España"
+    changeable: false
+    citation: boe-rd42-2022-art-6
+    field: housing.owns_home
+    oracle: "housing.owns_home == False"

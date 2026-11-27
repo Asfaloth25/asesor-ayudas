@@ -29,7 +29,7 @@ def _ns(value):
 
 def gold_marks(grant: Grant, persona: Persona) -> dict[str, Mark]:
     """Needs a grant loaded with eval_fields=True."""
-    env = {k: _ns(v) for k, v in persona.hidden_profile.items()}
+    env = {"min": min, "max": max, **{k: _ns(v) for k, v in persona.hidden_profile.items()}}
     out: dict[str, Mark] = {}
     for r in grant.requirements:
         if not r.oracle:

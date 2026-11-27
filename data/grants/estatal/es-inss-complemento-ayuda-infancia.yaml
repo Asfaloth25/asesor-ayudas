@@ -1,0 +1,31 @@
+id: es-inss-complemento-ayuda-infancia
+name: Complemento de ayuda para la infancia (CAPI)
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/65850d68-8d06-4645-bde7-05374ee42ac7
+sources: [boe-imv-art-11]
+convocatoria: null
+reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+# Umbrales del oráculo aproximados (300 % de la escala de renta garantizada de 2025; 150 % del
+# límite de patrimonio individual). Revisar con los anexos I-III de la Ley 19/2021.
+requirements:
+  - id: menores_en_hogar
+    legal_text: "6. Se establece un complemento de ayuda para la infancia para aquellas unidades de convivencia que incluyan menores de edad entre sus miembros [...]"
+    plain_text: "Tener hijos o menores de 18 años viviendo contigo"
+    changeable: false
+    citation: boe-imv-art-11
+    field: household.minors
+    oracle: "household.minors >= 1"
+  - id: ingresos_300
+    legal_text: "[...] siempre que en el ejercicio inmediatamente anterior al de la solicitud los ingresos computables, de acuerdo con lo dispuesto en el artículo 20 de la presente Ley, sean inferiores al 300% de los umbrales del anexo I [...]"
+    plain_text: "Que los ingresos de tu hogar el año pasado no fueran altos (menos del triple del umbral del IMV para tu tamaño de familia)"
+    changeable: false
+    citation: boe-imv-art-11
+    field: income.household_monthly_eur
+    oracle: "income.household_monthly_eur < 3 * 658.81 * min(1 + 0.3 * (household.adults + household.minors - 1), 2.2)"
+  - id: patrimonio_150
+    legal_text: "[...] y el patrimonio neto sea inferior al 150% de los límites fijados en el anexo II, cumpliendo el test de activos definido en el anexo III."
+    plain_text: "No tener ahorros ni bienes (sin contar tu vivienda) muy altos, de unos 35.000 € o más"
+    changeable: false
+    citation: boe-imv-art-11
+    field: wealth.net_eur
+    oracle: "wealth.net_eur < 35500"
