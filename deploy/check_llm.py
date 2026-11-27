@@ -17,7 +17,7 @@ import httpx
 from asesor.agents.evaluator import assess_grant
 from asesor.contracts import Fact, FactSheet
 from asesor.grants import load_grants
-from asesor.llm import LLM, extract_json
+from asesor.llm import LLM, extract_json, load_dotenv
 
 
 def fail(msg: str) -> None:
@@ -26,6 +26,7 @@ def fail(msg: str) -> None:
 
 
 def main() -> None:
+    load_dotenv()
     llm = LLM()
     if not llm.base_url:
         fail("ASESOR_LLM_BASE_URL no está definida. Cópiala del documento guía de la GPU a .env")

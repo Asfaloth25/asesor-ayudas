@@ -27,7 +27,7 @@ from pathlib import Path
 from asesor.agents.session import Session
 from asesor.contracts import Grant, Persona, QuestionEvent, ReportEvent, ResultRow
 from asesor.grants import load_grants
-from asesor.llm import LLM, llm_from_env
+from asesor.llm import LLM, llm_from_env, load_dotenv
 from eval.citizen import SimulatedCitizen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -122,6 +122,7 @@ def main() -> None:
     ap.add_argument("--include-unreviewed", action="store_true", help="also use cards with reviewed: false")
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     args = ap.parse_args()
+    load_dotenv(str(ROOT / ".env"))
 
     archs = [a.strip() for a in args.arch.split(",") if a.strip()]
     budgets = [int(b) for b in args.budget.split(",") if b.strip()]
