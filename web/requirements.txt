@@ -1,0 +1,6 @@
+# Streamlit Community Cloud (entrypoint web/app.py) reads this file. Only what the web imports:
+# it talks HTTP to the backends and uses asesor.contracts for the event types.
+streamlit>=1.67
+httpx>=0.27
+pydantic>=2.7
+pyyaml>=6.0
