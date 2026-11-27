@@ -7,13 +7,19 @@
 # carpeta de trabajo (/home/<usuario>/clusters/dgx), la única que se conserva entre sesiones,
 # instala uv ahí si falta y carga el .env del repo.
 
-WORK_DIR="${ASESOR_WORK_DIR:-$HOME/clusters/dgx}"
+if [ -n "${ASESOR_WORK_DIR:-}" ]; then
+    WORK_DIR="$ASESOR_WORK_DIR"
+elif [ -d "$HOME/clusters/dgx" ]; then
+    WORK_DIR="$HOME/clusters/dgx"
+else
+    WORK_DIR="$HOME"   # en algunas DGX el home ya es persistente
+fi
 
 if [ ! -d "$WORK_DIR" ]; then
-    echo "No encuentro $WORK_DIR. ¿Estás en la DGX? Si tu carpeta de trabajo es otra,"
-    echo "exporta ASESOR_WORK_DIR antes de hacer source de este script."
+    echo "No encuentro $WORK_DIR. Exporta ASESOR_WORK_DIR con tu carpeta de trabajo."
     return 1 2>/dev/null || exit 1
 fi
+echo "Carpeta de trabajo: $WORK_DIR"
 
 export UV_INSTALL_DIR="$WORK_DIR/.uv/bin"
 export UV_CACHE_DIR="$WORK_DIR/.uv/cache"
