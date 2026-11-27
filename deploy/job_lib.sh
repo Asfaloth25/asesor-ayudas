@@ -19,39 +19,57 @@ uv sync --frozen -q
 
 # Fallback when the course service is unreachable: a job that sets LOCAL_LLM=<HF model id> before
 # sourcing this file gets its own vLLM on this session's GPU (MIG slice), on 127.0.0.1:8001, in a
-# separate venv. Reused by later jobs while it answers; deploy/job_lib.sh stop_local_llm ends it.
+# separate venv. Reused by later jobs only if the port is held by OUR vLLM (PID file + ss) and it
+# answers with OUR random key (0600 file): on a shared host, never trust whatever is on a port.
 LOCAL_PORT=8001
 LOCAL_NAME="${LOCAL_LLM_NAME:-local-llm}"
+_local_pidf() { echo "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid"; }
+_local_keyf() { echo "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.key"; }
+_local_ours() {  # true if our recorded vLLM process holds the port and answers with our key
+    local pidf; pidf="$(_local_pidf)"
+    [ -f "$pidf" ] && [ -f "$(_local_keyf)" ] || return 1
+    ss -ltnpH "sport = :$LOCAL_PORT" 2>/dev/null | grep -q "pid=$(cat "$pidf")," || return 1
+    curl -sf -m 5 -H "Authorization: Bearer $(cat "$(_local_keyf)")" \
+        "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null
+}
 start_local_llm() {
     local venv="$ASESOR_WORK_DIR/.venvs/vllm" log="$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.log"
-    if ! curl -sf -m 5 "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null; then
+    if ! _local_ours; then
+        if ss -ltnH "sport = :$LOCAL_PORT" 2>/dev/null | grep -q .; then
+            echo "El puerto $LOCAL_PORT está ocupado por otro proceso: no lo uso"; exit 3
+        fi
         if [ ! -x "$venv/bin/vllm" ]; then
             echo "== Instalando vLLM en $venv (una vez)"
             uv venv -q --python 3.12 "$venv"
             uv pip install -q --python "$venv/bin/python" "vllm>=0.9"
         fi
+        (umask 077; python3 -c 'import secrets; print(secrets.token_hex(24))' > "$(_local_keyf)")
         echo "== Arrancando vLLM con $LOCAL_LLM (log en $log)"
-        setsid nohup "$venv/bin/vllm" serve "$LOCAL_LLM" --host 127.0.0.1 --port "$LOCAL_PORT" \
-            --served-model-name "$LOCAL_NAME" --max-model-len 20480 --gpu-memory-utilization 0.85 --kv-cache-dtype fp8 \
+        VLLM_API_KEY="$(cat "$(_local_keyf)")" setsid nohup "$venv/bin/vllm" serve "$LOCAL_LLM" \
+            --host 127.0.0.1 --port "$LOCAL_PORT" --served-model-name "$LOCAL_NAME" \
+            --max-model-len 20480 --gpu-memory-utilization 0.85 --kv-cache-dtype fp8 \
             --enable-prefix-caching > "$log" 2>&1 < /dev/null &
-        echo $! > "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid"
+        echo $! > "$(_local_pidf)"
         for _ in $(seq 120); do  # up to 20 min: download + load + compile
-            curl -sf -m 5 "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null && break
-            kill -0 "$(cat "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid")" 2>/dev/null || { tail -40 "$log"; exit 3; }
+            _local_ours && break
+            kill -0 "$(cat "$(_local_pidf)")" 2>/dev/null || { tail -40 "$log"; exit 3; }
             sleep 10
         done
     fi
-    curl -sf -m 5 "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null || { tail -40 "$log"; exit 3; }
+    _local_ours || { tail -40 "$log"; exit 3; }
     export ASESOR_LLM_BASE_URL="http://127.0.0.1:$LOCAL_PORT/v1" ASESOR_LLM_MODEL="$LOCAL_NAME"
-    export ASESOR_LLM_API_KEY=EMPTY
+    ASESOR_LLM_API_KEY="$(cat "$(_local_keyf)")"; export ASESOR_LLM_API_KEY
     echo "== vLLM local listo: $LOCAL_LLM como $LOCAL_NAME"
 }
 stop_local_llm() {
-    local pidf="$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid"
+    local pidf; pidf="$(_local_pidf)"
     [ -f "$pidf" ] && kill -TERM -- "-$(cat "$pidf")" 2>/dev/null
-    sleep 10; pkill -f "vllm serve" 2>/dev/null; pkill -f "VLLM::EngineCore" 2>/dev/null; rm -f "$pidf"
+    sleep 10; pkill -u "$(id -u)" -f "vllm serve" 2>/dev/null; pkill -u "$(id -u)" -f "VLLM::EngineCore" 2>/dev/null
+    rm -f "$pidf" "$(_local_keyf)"
     echo "vLLM local parado"
 }
+
+
 if [ -n "${LOCAL_LLM:-}" ]; then
     start_local_llm
 fi

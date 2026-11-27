@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 
@@ -19,18 +20,31 @@ from asesor.contracts import Fact, FactSheet
 from asesor.grants import load_grants
 from asesor.llm import LLM, extract_json, load_dotenv
 
+_SECRETS: list[str] = []
+
+
+def redact(text: object) -> str:
+    """This output ends up in logs pushed to GitHub: no userinfo, query strings or key values."""
+    s = re.sub(r"(https?://)[^/\s@]*@", r"\1***@", str(text))
+    s = re.sub(r"(https?://[^\s?#]*)[?#]\S*", r"\1", s)
+    for secret in _SECRETS:
+        if secret and secret != "EMPTY":
+            s = s.replace(secret, "***")
+    return s
+
 
 def fail(msg: str) -> None:
-    print(f"FALLO: {msg}")
+    print(f"FALLO: {redact(msg)}")
     sys.exit(1)
 
 
 def main() -> None:
     load_dotenv()
     llm = LLM()
+    _SECRETS.append(llm.api_key)
     if not llm.base_url:
         fail("ASESOR_LLM_BASE_URL no está definida. Cópiala del documento guía de la GPU a .env")
-    print(f"endpoint: {llm.base_url}  modelo: {llm.model}")
+    print(f"endpoint: {redact(llm.base_url)}  modelo: {llm.model}")
     try:
         r = httpx.get(
             f"{llm.base_url.rstrip('/')}/models",
@@ -39,7 +53,9 @@ def main() -> None:
         )
         r.raise_for_status()
     except httpx.HTTPError as e:
-        fail(f"/models no responde ({e}). ¿Estás dentro de una sesión de la DGX?")
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        detail = f"{type(e).__name__} {status}" if status else type(e).__name__
+        fail(f"/models no responde ({detail}). ¿Estás dentro de una sesión de la DGX?")
     ids = [m.get("id") for m in r.json().get("data", [])]
     print(f"modelos servidos: {ids}")
     if llm.model not in ids:
