@@ -6,9 +6,21 @@ OUT="$(realpath "${OUT:?run me from deploy/dgx_runner.sh}")"
 mkdir -p "$OUT" results runs
 export ASESOR_INCLUDE_UNREVIEWED=1
 uv sync --frozen -q
-if [ -z "${ASESOR_LLM_BASE_URL:-}" ]; then
+# Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough), else the walkthrough's
+# default if something answers there. Model: ASESOR_LLM_MODEL / VLLM_MODEL, else the first Qwen
+# the server lists.
+export ASESOR_LLM_BASE_URL="${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}"
+if [ -z "$ASESOR_LLM_BASE_URL" ] && curl -sf -m 5 http://localhost:8000/v1/models >/dev/null; then
+    export ASESOR_LLM_BASE_URL=http://localhost:8000/v1
+fi
+if [ -z "$ASESOR_LLM_BASE_URL" ]; then
     echo "FALTA ASESOR_LLM_BASE_URL en ~/asesor-runner/.env (endpoint del servicio central)"; exit 2
 fi
+if [ -z "${ASESOR_LLM_MODEL:-${VLLM_MODEL:-}}" ]; then
+    m="$(curl -sf -m 10 "$ASESOR_LLM_BASE_URL/models" | python3 -c 'import json,sys; ids=[m["id"] for m in json.load(sys.stdin)["data"]]; print(next((i for i in ids if "qwen" in i.lower()), ids[0]))' || true)"
+    [ -n "$m" ] && export ASESOR_LLM_MODEL="$m"
+fi
+echo "LLM: $ASESOR_LLM_BASE_URL modelo=${ASESOR_LLM_MODEL:-${VLLM_MODEL:-Qwen3.8-27B-FP8}}"
 uv run python deploy/check_llm.py
 if [ ! -f data/corpus/chunks/chunks.jsonl ]; then
     echo "== Construyendo el corpus del RAG (BOE + embeddings MiniLM)"
