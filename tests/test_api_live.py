@@ -89,6 +89,16 @@ def test_a_full_registry_evicts_the_least_used_session_instead_of_refusing(clien
     assert hoarded not in api._sessions and used in api._sessions
 
 
+def test_a_live_conversation_is_never_evicted(client, monkeypatch):
+    monkeypatch.setattr(api, "MAX_SESSIONS", 1)
+    live = client.post("/session", json={}).json()["session_id"]
+    assert client.post(f"/session/{live}/message", json={"text": "hola"}).status_code == 200
+    assert client.post("/session", json={}).status_code == 503  # recent conversation keeps its slot
+    session, _ = api._sessions[live]
+    api._sessions[live] = (session, 0.0)  # quiet for a long time
+    assert client.post("/session", json={}).status_code == 200
+
+
 def test_a_session_that_is_streaming_is_never_evicted(client, monkeypatch):
     monkeypatch.setattr(api, "MAX_SESSIONS", 1)
     sid = client.post("/session", json={}).json()["session_id"]
