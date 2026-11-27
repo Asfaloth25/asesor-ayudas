@@ -1,0 +1,3 @@
+commit cbfe2ec start 2026-11-27T22:05:03+01:00
+FALTA ASESOR_LLM_BASE_URL en ~/asesor-runner/.env (endpoint del servicio central)
+exit=2 end 2026-11-27T22:05:03+01:00
