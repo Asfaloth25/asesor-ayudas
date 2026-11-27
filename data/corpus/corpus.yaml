@@ -40,3 +40,8 @@
   title: "Ley 15/2001, de 27 de diciembre, de Renta Mínima de Inserción en la Comunidad de Madrid"
   articles: "1-20"
   grants: [cam-renta-minima-insercion]
+- id: boe-lirpf-maternidad
+  boe: BOE-A-2006-20764
+  title: "Ley 35/2006 del IRPF, art. 81 (deducción por maternidad)"
+  articles: "81-81"
+  grants: [es-aeat-deduccion-maternidad]

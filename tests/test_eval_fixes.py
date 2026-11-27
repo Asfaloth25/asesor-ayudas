@@ -33,6 +33,23 @@ def test_a_field_the_persona_does_not_know_makes_the_gold_podrias():
     assert gold_section(IMV, p, full_information=True) == "puedes"
 
 
+def test_every_oracle_evaluates_on_every_persona_with_full_information():
+    """A typo in a predicate or a field the generator forgot would silently give `unknown`."""
+    import json
+    from pathlib import Path
+
+    personas = [
+        Persona.model_validate(json.loads(p.read_text(encoding="utf-8")))
+        for p in sorted((Path(__file__).resolve().parents[1] / "data" / "personas").glob("p*.json"))
+    ]
+    for g in GRANTS.values():
+        for r in g.requirements:
+            assert r.oracle, (g.id, r.id)
+        for p in personas:
+            marks = gold_marks(g, p, full_information=True)
+            assert "unknown" not in marks.values(), (g.id, p.id, marks)
+
+
 def row(pred: dict, gold: dict, **kw) -> ResultRow:
     base = dict(
         run="t", persona_id="p", arch="multi", budget=10, model="m", commit="c", pred=pred, gold=gold,
