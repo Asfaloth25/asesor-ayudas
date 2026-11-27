@@ -1,8 +1,17 @@
 """HTTP API (interfaces 6 and 7). Owner: W6.
 
 Run locally:  uv run uvicorn asesor.api.app:app --port 8000
-Sessions live in memory only and are dropped after ASESOR_SESSION_IDLE_MIN minutes idle.
-To do (W6): rate limit per visitor, logs without PII, real model check in /health.
+
+- Sessions live in memory only and are dropped after ASESOR_SESSION_IDLE_MIN minutes idle.
+- /simulate runs the whole interview with the simulated citizen (eval.citizen): it answers
+  every question from the persona's hidden profile, so a preset shows the real system end to
+  end. The citizen uses its own LLM client, so its tokens are not the system's cost.
+- /health is honest: "down" if the model does not answer, `demo: true` when no model is
+  configured (stub answers), and `catalog` with the number of grants in use.
+- Limits for the shared endpoint. Behind the web (Streamlit) every visitor arrives from the
+  same IP, so limits are per session, not per IP: at most ASESOR_MAX_SESSIONS live sessions,
+  one stream at a time per session (409 otherwise) and messages up to ASESOR_MAX_MESSAGE_CHARS.
+- Logs: uvicorn's access log has paths only; message text is never logged here.
 """
 
 from __future__ import annotations
@@ -10,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import threading
 import time
 import uuid
 from collections.abc import Iterator
@@ -21,12 +31,19 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from asesor.agents.session import Session, new_session
-from asesor.contracts import Arch, ErrorEvent, Event, FactSheet, MessageEvent, Persona
-from asesor.llm import LLM
+from asesor.contracts import Arch, ErrorEvent, Event, FactSheet, MessageEvent, Persona, QuestionEvent
+from asesor.grants import load_grants
+from asesor.llm import LLM, llm_from_env
+from eval.citizen import SimulatedCitizen
 
 ROOT = Path(__file__).resolve().parents[2]
 PERSONAS_DIR = ROOT / "data" / "personas"
 IDLE_SECONDS = int(os.environ.get("ASESOR_SESSION_IDLE_MIN", "30")) * 60
+MAX_SESSIONS = int(os.environ.get("ASESOR_MAX_SESSIONS", "100"))
+MAX_MESSAGE_CHARS = int(os.environ.get("ASESOR_MAX_MESSAGE_CHARS", "2000"))
+MAX_FACTS = 60  # an interview of 10 questions produces far fewer
+MAX_SHEET_CHARS = 8000
+HEALTH_TTL = 15.0  # seconds; the web polls every backend every 30 s
 
 app = FastAPI(title="Asesor de ayudas")
 app.add_middleware(
@@ -36,7 +53,12 @@ app.add_middleware(
     allow_headers=["Content-Type", "ngrok-skip-browser-warning"],
 )
 
+STREAM_STALE = 15 * 60  # a stream mark older than this is treated as dead (client gone early)
+
 _sessions: dict[str, tuple[Session, float]] = {}
+_busy: dict[str, float] = {}  # session id -> when its current stream started
+_health_cache: dict[str, tuple[float, bool]] = {}
+_registry_lock = threading.Lock()
 
 
 def _commit() -> str:
@@ -48,18 +70,53 @@ def _commit() -> str:
         return "unknown"
 
 
-def _get(session_id: str) -> Session:
+def _streaming(sid: str, now: float) -> bool:
+    started = _busy.get(sid)
+    return started is not None and now - started < STREAM_STALE
+
+
+def _drop_idle() -> None:
     now = time.monotonic()
     for sid in [s for s, (_, t) in _sessions.items() if now - t > IDLE_SECONDS]:
-        del _sessions[sid]
-    if session_id not in _sessions:
-        raise HTTPException(404, "session not found")
-    session, _ = _sessions[session_id]
-    _sessions[session_id] = (session, now)
-    return session
+        if not _streaming(sid, now):  # never drop a session that is answering
+            _sessions.pop(sid, None)
+            _busy.pop(sid, None)
 
 
-def _sse(events: Iterator[Event]) -> StreamingResponse:
+def _get(session_id: str) -> Session:
+    with _registry_lock:
+        _drop_idle()
+        if session_id not in _sessions:
+            raise HTTPException(404, "session not found")
+        session, _ = _sessions[session_id]
+        _sessions[session_id] = (session, time.monotonic())
+        return session
+
+
+def _claim(session_id: str) -> bool:
+    """Mark the session as streaming; False if another stream is already running."""
+    with _registry_lock:
+        now = time.monotonic()
+        if _streaming(session_id, now):
+            return False
+        _busy[session_id] = now
+        return True
+
+
+def _release(session_id: str) -> None:
+    with _registry_lock:
+        _busy.pop(session_id, None)
+
+
+def _sse(session_id: str, events: Iterator[Event]) -> StreamingResponse:
+    """Stream events, one stream per session at a time (409 otherwise).
+
+    The mark is released when the stream ends or the client disconnects mid-stream. If the client
+    leaves before the stream even starts, the mark goes stale after STREAM_STALE seconds.
+    """
+    if not _claim(session_id):
+        raise HTTPException(409, "this session is already answering; wait for it to finish")
+
     def gen():
         try:
             for e in events:
@@ -67,6 +124,8 @@ def _sse(events: Iterator[Event]) -> StreamingResponse:
         except Exception:
             err = ErrorEvent(code="internal", message="Ha ocurrido un error. Inténtalo de nuevo.")
             yield f"data: {err.model_dump_json()}\n\n"
+        finally:
+            _release(session_id)  # also on client disconnect (GeneratorExit)
 
     return StreamingResponse(gen(), media_type="text/event-stream")
 
@@ -77,6 +136,23 @@ def _personas() -> dict[str, Persona]:
         persona = Persona.model_validate(json.loads(p.read_text(encoding="utf-8")))
         out[persona.id] = persona
     return out
+
+
+def _model_up(llm: LLM) -> bool:
+    now = time.monotonic()
+    hit = _health_cache.get(llm.base_url)
+    if hit and now - hit[0] < HEALTH_TTL:
+        return hit[1]
+    up = llm.health()
+    _health_cache[llm.base_url] = (now, up)
+    return up
+
+
+def _catalog(live: bool) -> dict:
+    """Grants a new session would use (same rule as Session: reviewed only, unless overridden)."""
+    include_all = not live or os.environ.get("ASESOR_INCLUDE_UNREVIEWED") == "1"
+    grants = load_grants(only_reviewed=not include_all)
+    return {"grants": len(grants), "reviewed": sum(g.reviewed for g in grants)}
 
 
 class NewSession(BaseModel):
@@ -94,47 +170,84 @@ class Simulate(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    llm = LLM()
+    llm = llm_from_env()
+    model = llm.model if llm else LLM().model
+    up = True if llm is None else _model_up(llm)
     return {
-        "status": "ok",  # To do (W6): "down" when llm.health() fails, once the endpoint is configured
+        "status": "ok" if up else "down",
         "owner": os.environ.get("ASESOR_OWNER", "unknown"),
-        "model": llm.model,
+        "model": model,
         "archs": ["multi", "single"],
         "commit": _commit(),
+        "demo": llm is None,  # no model configured: deterministic stub answers
+        "catalog": _catalog(live=llm is not None),
     }
 
 
 @app.post("/session")
 def create_session(body: NewSession) -> dict:
-    sid = uuid.uuid4().hex
-    _sessions[sid] = (new_session(arch=body.arch, budget=body.budget), time.monotonic())
+    with _registry_lock:
+        _drop_idle()
+        if len(_sessions) >= MAX_SESSIONS:
+            raise HTTPException(503, "too many open sessions; try again in a few minutes")
+        sid = uuid.uuid4().hex
+        _sessions[sid] = (new_session(arch=body.arch, budget=max(0, min(body.budget, 10))), time.monotonic())
     return {"session_id": sid}
+
+
+def _check_length(text: str) -> None:
+    if len(text) > MAX_MESSAGE_CHARS:
+        raise HTTPException(413, f"message longer than {MAX_MESSAGE_CHARS} characters")
+
+
+def _check_sheet(sheet: FactSheet) -> None:
+    """An edited fact sheet goes whole into every assessor prompt: cap it as a whole."""
+    if len(sheet.facts) > MAX_FACTS:
+        raise HTTPException(413, f"more than {MAX_FACTS} facts")
+    total = len(sheet.municipality or "") + sum(len(f.id) + len(f.text) for f in sheet.facts)
+    if len(sheet.municipality or "") > 100 or total > MAX_SHEET_CHARS:
+        raise HTTPException(413, f"fact sheet longer than {MAX_SHEET_CHARS} characters")
 
 
 @app.post("/session/{session_id}/message")
 def message(session_id: str, body: Message) -> StreamingResponse:
-    return _sse(_get(session_id).send(body.text))
+    _check_length(body.text)
+    return _sse(session_id, _get(session_id).send(body.text))
 
 
 @app.post("/session/{session_id}/simulate")
 def simulate(session_id: str, body: Simulate) -> StreamingResponse:
-    """STUB: the simulated citizen only sends the persona's opening narrative.
-    To do (W5/W6): simulated-citizen agent that keeps answering the questions."""
+    """The simulated citizen tells its story and answers every question until the report.
+
+    "Tomar el control" = the client stops reading this stream (the server stops at the next
+    event) and continues with /message.
+    """
     session = _get(session_id)
     persona = _personas().get(body.persona_id)
     if persona is None:
         raise HTTPException(404, "persona not found")
+    citizen = SimulatedCitizen(persona, llm_from_env())
 
     def events() -> Iterator[Event]:
-        yield MessageEvent(role="citizen", text=persona.narrative, id=uuid.uuid4().hex)
-        yield from session.send(persona.narrative)
+        text = persona.narrative
+        for _ in range(session.budget + 3):  # the session ends with a report; this is a guard
+            yield MessageEvent(role="citizen", text=text, id=uuid.uuid4().hex)
+            question: QuestionEvent | None = None
+            for e in session.send(text):
+                yield e
+                if isinstance(e, QuestionEvent):
+                    question = e
+            if question is None:
+                return
+            text = citizen.answer(question.text, question.options)
 
-    return _sse(events())
+    return _sse(session_id, events())
 
 
 @app.put("/session/{session_id}/facts")
 def facts(session_id: str, sheet: FactSheet) -> StreamingResponse:
-    return _sse(_get(session_id).edit_facts(sheet))
+    _check_sheet(sheet)
+    return _sse(session_id, _get(session_id).edit_facts(sheet))
 
 
 @app.get("/presets")
