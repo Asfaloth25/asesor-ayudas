@@ -187,6 +187,9 @@ def add_regional_fields(p: dict, r: random.Random) -> None:
     p["household"]["school_meal_place"] = minors > 0 and r.random() < 0.6
     # Drawn last so the draws above keep their values. Pregnant (week 21+) or a child under 2.
     p["household"]["pregnancy_or_baby"] = p["age"] <= 40 and r.random() < 0.3
+    under3 = 1 if minors > 0 and r.random() < 0.35 else 0
+    p["household"]["children_under3"] = under3
+    p["household"]["under3_private_nursery"] = under3 > 0 and r.random() < 0.4
 
 
 def make_persona(i: int, kind: str, r: random.Random, grants) -> Persona:

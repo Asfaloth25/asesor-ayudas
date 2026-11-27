@@ -1,0 +1,35 @@
+id: cam-becas-infantil-primer-ciclo
+name: Becas para el primer ciclo de Educación Infantil (0-3 años) en escuelas privadas
+jurisdiction: {level: ccaa, region: Comunidad de Madrid, city: null}
+official_url: https://www.comunidad.madrid/servicios/educacion/becas-educacion-infantil
+sources: [bocm-20260518-39]
+# Curso 2026-2027: extracto de la Orden 1644/2026, de 27 de abril (BOCM de 18/05/2026); bases en la
+# Orden 763/2025 (BOCM de 31/03/2025). Plazo: 15 días hábiles desde el 19/05/2026, cierre el
+# 08/06/2026 (calculado; coincide con la prensa). Se convoca cada año.
+convocatoria: {opens: 2026-05-19, closes: 2026-06-08, recurring: annual}
+reviewed: false   # texto literal del extracto BOCM-20260518-39, descargado el 27/11/2026; falta revisión humana
+# Simplificaciones del oráculo: no modela la excepción de mayores de 3 años con necesidades
+# educativas especiales; renta per cápita con los ingresos actuales del hogar.
+requirements:
+  - id: hijo_menor_tres_anos
+    legal_text: "Niños menores de tres años matriculados en centros de titularidad privada autorizados por la Administración educativa para impartir el primer ciclo de Educación Infantil, siempre que no ocupen plazas sostenidas con fondos públicos."
+    plain_text: "Tener un hijo o hija menor de 3 años"
+    changeable: false
+    citation: bocm-20260518-39
+    field: household.children_under3
+    oracle: "household.children_under3 > 0"
+  - id: escuela_infantil_privada
+    legal_text: "Niños menores de tres años matriculados en centros de titularidad privada autorizados por la Administración educativa para impartir el primer ciclo de Educación Infantil, siempre que no ocupen plazas sostenidas con fondos públicos."
+    plain_text: "Que esté matriculado/a (o con plaza reservada) en una escuela infantil privada autorizada, en una plaza que no sea pública ni concertada"
+    changeable: true
+    how_to_change: "Matricúlale o reserva plaza en una escuela infantil privada autorizada por la Comunidad de Madrid"
+    citation: bocm-20260518-39
+    field: household.under3_private_nursery
+    oracle: "household.under3_private_nursery == True"
+  - id: renta_per_capita
+    legal_text: "Para ser beneficiario de estas becas la renta per cápita familiar no podrá superar el límite de 35.913 euros, cualquiera que sea la puntuación total obtenida."
+    plain_text: "Que la renta de tu familia, dividida entre todos los miembros, no pase de 35.913 € al año"
+    changeable: false
+    citation: bocm-20260518-39
+    field: income.household_monthly_eur
+    oracle: "income.household_monthly_eur * 12 / (household.adults + household.minors) <= 35913"

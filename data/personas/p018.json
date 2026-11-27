@@ -32,7 +32,9 @@
       "child_disability": false,
       "school_children": 2,
       "school_meal_place": true,
-      "pregnancy_or_baby": false
+      "pregnancy_or_baby": false,
+      "children_under3": 1,
+      "under3_private_nursery": true
     },
     "wealth": {
       "net_eur": 2000
@@ -65,6 +67,7 @@
   "gold": {
     "cam-ayuda-natalidad-menores-30": "no_aplica",
     "cam-becas-comedor-escolar": "puedes",
+    "cam-becas-infantil-primer-ciclo": "puedes",
     "cam-renta-minima-insercion": "puedes",
     "es-bono-alquiler-joven": "no_aplica",
     "es-bono-social-electrico": "puedes",
@@ -89,6 +92,11 @@
       "alumno_centro_sostenido": "yes",
       "plaza_comedor": "yes",
       "situacion_familiar": "yes"
+    },
+    "cam-becas-infantil-primer-ciclo": {
+      "hijo_menor_tres_anos": "yes",
+      "escuela_infantil_privada": "yes",
+      "renta_per_capita": "yes"
     },
     "cam-renta-minima-insercion": {
       "residencia_comunidad_madrid": "yes",

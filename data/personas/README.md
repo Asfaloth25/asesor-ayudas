@@ -29,6 +29,8 @@ Los `field` y `oracle` de las fichas solo pueden usar estos campos.
 | `household.child_disability` | bool | Hijo/a o menor a cargo con discapacidad ≥33 % |
 | `household.school_children` | int | Hijos/as en Infantil, Primaria o ESO en centro público o concertado |
 | `household.school_meal_place` | bool | Algún hijo/a tiene plaza de comedor escolar |
+| `household.children_under3` | int | Hijos/as menores de 3 años |
+| `household.under3_private_nursery` | bool | El menor de 3 años va (o tiene plaza) a una escuela infantil privada no sostenida con fondos públicos |
 | `household.pregnancy_or_baby` | bool | Embarazo de 21 semanas o más, o hijo/a nacido o adoptado hace menos de 2 años |
 | `wealth.net_eur` | float | Patrimonio neto sin la vivienda habitual |
 | `health.disability_pct` | int | Grado de discapacidad reconocido |
@@ -56,6 +58,6 @@ Son aproximaciones para generar etiquetas coherentes; no se muestran como dato l
 
 Las etiquetas `gold` y `gold_marks` son las que alcanzaría una entrevista perfecta: el oráculo
 evalúa sin los campos que la persona no sabe, así que un requisito que dependa de ellos queda
-`unknown` y la ayuda puede salir como `podrias`. Con 13 fichas: 34 `puedes`, 41 `podrias`,
-17 `casi` y 298 `no_aplica` (con información completa serían 66 / 0 / 21 / 303).
+`unknown` y la ayuda puede salir como `podrias`. Con 14 fichas: 35 `puedes`, 42 `podrias`,
+20 `casi` y 323 `no_aplica` (con información completa serían 68 / 0 / 24 / 328).
 `eval.oracle.gold_section(..., full_information=True)` da la versión con el perfil completo.
