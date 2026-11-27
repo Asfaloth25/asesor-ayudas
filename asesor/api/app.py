@@ -44,6 +44,7 @@ MAX_MESSAGE_CHARS = int(os.environ.get("ASESOR_MAX_MESSAGE_CHARS", "2000"))
 MAX_FACTS = 60  # an interview of 10 questions produces far fewer
 MAX_SHEET_CHARS = 8000
 MAX_TURNS = 20  # citizen messages per session: 10 questions max plus corrections
+EVICT_GRACE = 5 * 60  # a session quiet this long may be dropped when the registry is full
 HEALTH_TTL = 15.0  # seconds; the web polls every backend every 30 s
 
 app = FastAPI(title="Asesor de ayudas")
@@ -88,7 +89,13 @@ def _evict_one() -> bool:
     """Make room under the cap: drop the least recently used session that is not answering,
     preferring sessions that never received a message (abandoned or hoarded ones)."""
     now = time.monotonic()
-    idle = [(sid, t, s) for sid, (s, t) in _sessions.items() if not _streaming(sid, now)]
+    # Only sessions nobody is using: never answered, or quiet for EVICT_GRACE seconds. A live
+    # conversation is never dropped to make room for a newcomer (then the newcomer gets 503).
+    idle = [
+        (sid, t, s)
+        for sid, (s, t) in _sessions.items()
+        if not _streaming(sid, now) and (not s.transcript or now - t > EVICT_GRACE)
+    ]
     if not idle:
         return False
     sid, _, _ = min(idle, key=lambda x: (bool(x[2].transcript), x[1]))
