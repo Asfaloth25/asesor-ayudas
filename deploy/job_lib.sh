@@ -22,7 +22,9 @@ if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ]; then
 fi
 export ASESOR_LLM_BASE_URL="${ASESOR_LLM_BASE_URL:-$VLLM_BASE_URL}"
 if [ -z "${ASESOR_LLM_MODEL:-${VLLM_MODEL:-}}" ]; then
-    m="$(curl -sf -m 10 "$ASESOR_LLM_BASE_URL/models" | python3 -c 'import json,sys; ids=[m["id"] for m in json.load(sys.stdin)["data"]]; print(next((i for i in ids if "qwen" in i.lower()), ids[0]))' || true)"
+    models_json="$(curl -sf -m 10 "$ASESOR_LLM_BASE_URL/models" || true)"
+    m=""
+    [ -n "$models_json" ] && m="$(printf '%s' "$models_json" | python3 -c 'import json,sys; ids=[m["id"] for m in json.load(sys.stdin)["data"]]; print(next((i for i in ids if "qwen" in i.lower()), ids[0]))' 2>/dev/null || true)"
     [ -n "$m" ] && export ASESOR_LLM_MODEL="$m"
 fi
 echo "LLM: $(printf %s "$ASESOR_LLM_BASE_URL" | sed -E 's#//[^/]*@#//***@#; s#[?#].*##') modelo=${ASESOR_LLM_MODEL:-${VLLM_MODEL:-qwen3.8-27b-fp8}}"
