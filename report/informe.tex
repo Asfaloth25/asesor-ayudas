@@ -1,0 +1,200 @@
+% Informe técnico (3 páginas) — Asesor de ayudas. Compilar: tectonic report/informe.tex  (o pdflatex)
+% Todo lo que falta por medir o decidir sale en rojo como [PENDIENTE: ...]: grep PENDIENTE.
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec} % tectonic / XeLaTeX / LuaLaTeX: Latin Modern via fontspec
+\fi
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[margin=1.6cm,top=1.5cm,bottom=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{microtype,booktabs,tabularx,xcolor,enumitem,tikz,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{0.25em}
+\newcommand{\pend}[1]{\textcolor{red}{[PENDIENTE: #1]}}
+\newcommand{\si}{\ensuremath{\checkmark}}
+\newcommand{\no}{\ensuremath{\times}}
+\renewcommand{\arraystretch}{1.05}
+
+\title{\vspace{-1.2em}\textbf{Asesor de ayudas}: un sistema multi-agente que traduce\\
+entre el castellano de la calle y el del BOE\vspace{-0.4em}}
+\author{Javier Escobar · Javier Ahumada · Marcos \pend{apellido}\\
+\small Modelos Generativos Profundos · Máster en IA (ICAI) · noviembre de 2026\\
+\small Repositorio: \pend{URL} · Landing: \pend{URL}}
+\date{\vspace{-2.2em}}
+
+\begin{document}
+\maketitle
+
+\section{Problema}
+Muchas personas no piden ayudas a las que tienen derecho \pend{cifra de no solicitud con fuente,
+p.\,ej. evaluación del IMV por la AIReF}. Tres causas: cada ayuda vive en una sede distinta
+(BOE, Seguridad Social, SEPE, Comunidad y Ayuntamiento de Madrid); los requisitos están en
+lenguaje jurídico; y nadie avisa de los casos «casi», en los que falla un solo requisito que se
+puede cambiar (apuntarse al paro, empadronarse).
+
+\textbf{Tarea.} Una persona cuenta su situación en castellano coloquial («me echaron del super y
+estoy sola con dos críos»). El sistema la entrevista y, para cada ayuda $g$ que le corresponde
+por municipio, marca cada requisito $r\in R_g$ como \si\ (cumple), \no\ (no cumple) o ? (falta
+dato), citando el \emph{hecho} que dijo la persona y la fuente legal. La sección sale de las
+marcas por código: \emph{Puedes solicitar} si todo es \si; \emph{Podrías} si no hay \no\ y hay
+algún ?; \emph{Casi} si hay un único \no\ y es cambiable; si no, no se muestra. Es un asesor: no
+calcula cuantías ni sustituye a la resolución. El error más caro es un falso \emph{Puedes
+solicitar}: crea una expectativa falsa en una persona vulnerable.
+
+\section{Diseño del sistema}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=3.2mm and 2.6mm,
+  b/.style={draw,rounded corners=2pt,align=center,inner sep=2.5pt,fill=blue!4},
+  c/.style={b,fill=green!6},a/.style={-{Stealth[length=1.6mm]}}]
+\node[b] (ciu) {Ciudadano};
+\node[b,right=6mm of ciu] (int) {Entrevista\\(hechos, pregunta)};
+\node[b,right=of int] (orq) {Orquestador\\(filtro por municipio)};
+\node[b,below=of orq] (ev) {Evaluador $\times$ ayuda\\(en paralelo)};
+\node[b,left=of ev] (rag) {RAG híbrido\\sobre el BOE};
+\node[c,below=of ev] (cls) {Clasificador\\(código)};
+\node[c,left=of cls] (inf) {Informe\\con citas};
+\draw[a] (ciu.15) -- node[above,font=\tiny]{mensaje} (int.165);
+\draw[a] (int.195) -- node[below,font=\tiny]{pregunta} (ciu.345);
+\draw[a] (int) -- (orq); \draw[a] (orq) -- (ev);
+\draw[a] (rag) -- (ev); \draw[a] (ev) -- (cls); \draw[a] (cls) -- (inf);
+\end{tikzpicture}
+\vspace{-0.6em}\caption{Arquitectura B (multi-agente). Verde: código determinista.}\vspace{-0.8em}
+\end{figure}
+
+\textbf{Entrevista.} Un agente pregunta de una en una (patrón \emph{grill}), con presupuesto
+máximo (10) y «No sé» siempre válido. Guarda una hoja de \emph{hechos} breves en palabras de la
+persona («Trabajó unos 8 meses en el súper»). Los agentes nunca ven campos tipados: interpretar
+es el valor del sistema; los campos tipados solo existen para el oráculo de evaluación.
+
+\textbf{Orquestador y evaluadores.} Se filtran las ayudas por ámbito (estatal + Comunidad +
+Ayuntamiento) y se lanza un evaluador por ayuda en paralelo. Cada uno recibe los hechos, la
+\emph{ficha} de su ayuda y fragmentos del BOE recuperados para cada requisito, y devuelve JSON con
+marca, hechos citados, fragmento citado y una explicación llana. El JSON se valida (Pydantic),
+con un reintento de reparación; si falla, todos sus requisitos quedan en ?, nunca en \si. El
+código descarta ids de hechos o fragmentos que no existan, y solo cita fragmentos que se
+recuperaron de verdad: \emph{el modelo propone, el código verifica}.
+
+\textbf{Fichas.} Una por ayuda (YAML): requisitos con el texto legal literal (API de datos
+abiertos del BOE, con fecha), una versión en palabras claras, si es cambiable y cómo. Llevan un
+predicado \texttt{oracle} que se elimina antes de llegar a cualquier agente. Hoy hay 10 fichas
+estatales \pend{n.º final: objetivo 12 estatales + 8 Comunidad + 8 Ayuntamiento; estado de la
+revisión humana}.
+
+\textbf{RAG.} ${\sim}600$ fragmentos de las normas completas, troceadas por apartado
+($\le$1400 caracteres). BM25 con normalización del castellano y coseno con
+\texttt{paraphrase-multilingual-MiniLM-L12-v2} (CPU), fusionados por RRF ($k{=}60$) y
+restringidos a los documentos de cada ayuda. El LLM reescribe la consulta coloquial en términos
+jurídicos y se fusionan original y reescritura, de modo que una mala reescritura no pierde lo que
+ya encontraba la original.
+
+\textbf{Plataforma.} Qwen3.8-27B-FP8 en el servicio central vLLM, sin re-entrenar y con
+\emph{thinking} desactivado. API FastAPI con eventos SSE en la DGX, expuesta con ngrok; web en
+Streamlit fuera de la DGX. La misma clase \texttt{Session} sirve a la web y a la evaluación, así
+que los números son del sistema real.
+
+\section{Decisiones y alternativas}
+\begin{table}[h]\centering\scriptsize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.62cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Decisión & Alternativas & Elegida y por qué\\\midrule
+Arquitectura & A: agente único · B: multi-agente · C: \emph{pipeline} fijo & B: contexto aislado por ayuda, paralelo, escala añadiendo fichas. A es la línea base; C, la vía de endurecimiento.\\
+Sección & la decide el LLM · código & Código: auditable, con tests, sin secciones inventadas.\\
+Perfil & campos tipados · hechos en texto & Hechos: el LLM interpreta «me echaron» como despido; los campos tipados harían innecesario el LLM.\\
+Evidencia & fichas · RAG · ambas & Ambas por defecto; se compara (E4).\\
+Recuperación & BM25 · denso · híbrido; con o sin reescritura & Híbrido + reescritura fusionada (E3).\\
+Salida & \emph{tool calling} · JSON & JSON validado + 1 reparación: menos dependencia del servidor compartido.\\
+\emph{Thinking} & sí · no & No: latencia y tokens \pend{medir}.\\
+Marco & LangGraph · código propio & Propio (pocas centenas de líneas): control total del coste contado por sesión.\\
+Web & estática · Streamlit & Streamlit: rápido en Python. Coste: el servidor web ve el texto (sin cifrado extremo a extremo).\\
+\bottomrule
+\end{tabularx}\vspace{-0.8em}
+\end{table}
+
+\section{Experimentos y métricas}
+\textbf{Datos.} 30 personas sintéticas de Madrid de 10 arquetipos (madre sola, parado mayor de
+52, joven de alquiler…), con valores cerca de los umbrales para forzar casos difíciles, y tres
+registros: coloquial (15), español no nativo (8) y baja alfabetización (7). Cada una tiene un
+perfil oculto tipado; un \emph{oráculo} aplica los predicados de las fichas y da la marca y la
+sección correctas sin intervención del modelo. Con 10 fichas: 300 pares persona-ayuda (236
+\emph{no aplica}, 47 \emph{puedes}, 17 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
+$T{=}0{,}3$) contesta desde el perfil y dice «No sé» a lo que esa persona no sabría; sus tokens
+no cuentan como coste del sistema.
+
+\textbf{Métricas.} Acierto de sección (4 clases) y macro-F1, frente a la línea base trivial
+«siempre \emph{no aplica}» (79\,\%); precisión y \emph{recall} de \emph{Puedes} (falsos
+\emph{Puedes} aparte); \emph{recall} de \emph{Casi}; acierto por requisito; coste: preguntas,
+llamadas al LLM, tokens y segundos por consulta. Recuperación: hit@3 y MRR@5.
+
+\textbf{Experimentos.} E1: B frente a A (presupuesto 10). E2: ablación del presupuesto de
+preguntas 0/5/10 en B y A. E3: reescritura de consultas en el RAG. E4 (opcional): evidencia
+fichas / RAG / ambas.
+
+\section{Resultados y análisis}
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Config. & Secc. & F1 & Prec.\ P & Rec.\ Casi & Llam. & Tokens\\\midrule
+B, 10 preg. & \textcolor{red}{?} & & & & & \\
+B, 5 & & & & & & \\
+B, 0 & & & & & & \\
+A, 10 & & & & & & \\
+A, 5 / 0 & & & & & & \\
+Trivial & 79\,\% & -- & -- & 0\,\% & 0 & 0\\
+\bottomrule
+\end{tabular}
+\vspace{-0.4em}\caption{E1 y E2 sobre 30 personas \pend{rellenar con results/<run>.md}.}\vspace{-0.6em}
+\end{table}
+
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{hit@3} & \multicolumn{3}{c}{MRR@5}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Consulta & BM25 & Denso & Híbr. & BM25 & Denso & Híbr.\\\midrule
+Original & 25\,\% & 31\,\% & 31\,\% & 0,20 & 0,38 & 0,31\\
+Solo reescrita & 100\,\% & 81\,\% & 81\,\% & 0,90 & 0,57 & 0,77\\
+Orig.\,+\,reescr. & 81\,\% & 75\,\% & 81\,\% & 0,78 & 0,53 & 0,66\\
+\bottomrule
+\end{tabular}
+\vspace{-0.4em}\caption{E3: 16 consultas coloquiales con su artículo correcto; reescritura
+manual (cota superior) \pend{repetir con la reescritura de Qwen}.}\vspace{-0.8em}
+\end{table}
+
+\textbf{E3 (recuperación).} La brecha léxica es el problema dominante: con las palabras de la
+persona («he currado como dos años») BM25 solo encuentra el artículo correcto entre los tres
+primeros en el 25\,\% de los casos, y un modelo denso pequeño apenas ayuda (31\,\%): no traduce
+la jerga. Reescrita en términos jurídicos, BM25 llega al 100\,\%. Fusionar original y reescritura
+baja algo el MRR (0,66 frente a 0,77 en híbrido) pero protege frente a reescrituras malas.
+Un caso no se resuelve con ninguna variante («la luz está a nombre de mi casero»): el requisito
+de titularidad está implícito en una definición, no en un artículo propio.
+
+\textbf{E1 y E2.} \pend{lectura de la tabla: ¿compensa B su coste en llamadas frente a A?;
+curva acierto–preguntas; dónde se satura.} \textbf{Fallos.} \pend{5 sesiones analizadas: qué
+hecho se extrajo mal, qué requisito se marcó sin evidencia, si la causa es la entrevista, la
+evidencia o el evaluador.}
+
+\section{Escalabilidad y limitaciones}
+\textbf{Hacia producción.} (1) Fichas como dato versionado: revisión humana obligatoria,
+fecha de la norma y actualización anual de umbrales (IPREM, SMI); un \emph{pipeline} que avise
+cuando el BOE consolide una nueva versión de un artículo citado. (2) Más territorio: el filtro
+por ámbito hace que el coste por consulta crezca con las ayudas \emph{de ese municipio}, no con
+el catálogo nacional; cubrir las 17 comunidades es sobre todo trabajo de fichas. (3) Coste: una
+consulta B cuesta unas $q{+}1$ llamadas de entrevista más una por ayuda candidata y
+reevaluación; se reduce reevaluando solo las ayudas afectadas por un hecho nuevo y cacheando por
+hoja de hechos. (4) Servicio: vLLM dedicado con \emph{batching}, sesiones en Redis en lugar de
+memoria, autenticación y límite por usuario, registros sin datos personales, RGPD.
+(5) Seguridad del resultado: auditar con casos reales anonimizados, y exigir \si\ solo con hecho
+citado también en el código \pend{hoy lo pide el prompt}.
+
+\textbf{Limitaciones.} Evaluación sintética: personas y etiquetas salen de las mismas fichas,
+así que miden el razonamiento sobre ellas, no su fidelidad a la ley. El oráculo ve el perfil
+completo y nunca da \emph{Podrías}, aunque la persona no sepa un dato decisivo \pend{corregido o
+no}. Un solo modelo, sin variar temperatura ni semillas. Umbrales de 2025. Solo Madrid y solo
+castellano. Sesiones en memoria y túnel ngrok: un reinicio pierde la conversación.
+
+\end{document}
