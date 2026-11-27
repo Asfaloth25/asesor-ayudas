@@ -1,0 +1,11 @@
+commit 31e85d6 start 2026-11-27T22:02:58+01:00
+== variables de entorno relacionadas (solo nombres)
+base_url
+== URLs en esas variables
+http://10.245.0.12:30865
+== URLs con /v1 en ficheros de configuración del shell y del sistema
+== URLs bajo claves *URL* en .env de ARCA y del curso
+-- /home/202200872/arca-runner/.env
+== hosts con llm/vllm/infer en /etc/hosts
+== ficheros de la guía del curso en el home (nombres)
+exit=0 end 2026-11-27T22:02:58+01:00
