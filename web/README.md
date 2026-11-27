@@ -45,7 +45,8 @@ La interfaz 6 no cambia; estos campos son opcionales y la web funciona sin ellos
 
 | Campo | Efecto en la página |
 |---|---|
-| `"demo": true` | Cabecera «Demo con respuestas simuladas» en lugar de «Asistente disponible», aviso en «Pruébalo» y chat de texto libre desactivado. |
+| `"demo": true` | Cabecera «Demo con respuestas simuladas» en lugar de «Asistente disponible» y aviso en «Pruébalo». La API lo pone cuando no tiene modelo configurado. |
+| `"free_text": false` | Solo reproduce un ejemplo (la maqueta): se desactiva el chat de texto libre y «Tomar el control». |
 | `"catalog": {"grants": 10, "as_of": "2026-11-27"}` | Línea «10 ayudas en el catálogo · texto legal a 27/11/2026». **Pendiente W6:** que la API real lo calcule a partir de las fichas cargadas. |
 
 ## Qué cambia respecto al diseño (página estática)

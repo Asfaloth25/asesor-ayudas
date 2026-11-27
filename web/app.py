@@ -126,7 +126,8 @@ if available and ss.get("backend") not in names:
     ss.backend = names[0]  # main first in backends.json: visitors default to it
 backend: Backend | None = next((b for b in live if b.name == ss.get("backend")), None)
 info = health.get(backend.name, {}) if backend else {}
-demo = bool(info.get("demo"))
+demo = bool(info.get("demo"))  # no model behind: label it, never "Asistente disponible"
+scripted = info.get("free_text") is False  # replays an example only: free text is pointless
 
 st.html(render.header(available, demo))
 st.html(render.HERO)
@@ -163,7 +164,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
 if not available:
     st.html(render.MAINTENANCE)
 elif demo:
-    st.html(render.DEMO)
+    st.html(render.DEMO if scripted else render.DEMO_STUB)
 
 busy = ss.pending is not None
 locked = not available or busy
@@ -189,7 +190,7 @@ with col_presets, st.container(border=True, key="presets"):
 with col_chat, st.container(border=True):
     with st.container(horizontal=True, vertical_alignment="center"):
         st.html(render.chat_bar(ss.mode, ss.preset, chat.asked, chat.budget, available, done))
-        if ss.mode == "auto" and not demo:
+        if ss.mode == "auto" and not scripted:
             st.button("Tomar el control", on_click=take_control, width="content")
     chat_box = st.empty()
     chat_box.html(render.chat(chat.messages, typing=busy, error=chat.error))
@@ -198,10 +199,10 @@ with col_chat, st.container(border=True):
             for i, opt in enumerate(chat.question.options):
                 st.button(opt, key=f"opt_{chat.question.n}_{i}", on_click=send, args=(opt,), disabled=locked)
     st.chat_input(
-        "En la demo solo se puede ver el perfil de ejemplo" if demo else "Escribe aquí con tus palabras…",
+        "En la demo solo se puede ver el perfil de ejemplo" if scripted else "Escribe aquí con tus palabras…",
         key="chat_in",
         on_submit=send_input,
-        disabled=locked or demo or ss.mode == "auto",
+        disabled=locked or scripted or ss.mode == "auto",
     )
 
 with col_facts, st.container(border=True):

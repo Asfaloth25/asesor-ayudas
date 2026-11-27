@@ -82,8 +82,10 @@ def test_demo_backend_is_labelled_and_replays_the_example(open_page):
 
 
 def test_real_api_typing_options_and_adding_facts(open_page):
-    page = open_page(real_app)  # skeleton API: stub session with two fixed questions
-    assert "Asistente disponible" in html_text(page)
+    page = open_page(real_app)  # API without a model: stub session with two fixed questions
+    text = html_text(page)
+    assert "Demo con respuestas simuladas" in text and "dos preguntas fijas" in text
+    assert not page.chat_input(key="chat_in").disabled  # the stub does answer typed messages
     page.chat_input(key="chat_in").set_value("vivo en madrid con mis dos crios").run()
     chat = page.session_state["chat"]
     assert chat.question is not None and chat.question.n == 1

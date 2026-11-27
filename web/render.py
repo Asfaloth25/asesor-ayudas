@@ -247,6 +247,10 @@ tokens y segundos por consulta.</li>
 MAINTENANCE = """<div class="aa-maint"><b>En mantenimiento.</b> Ahora mismo no hay ningún asesor encendido.
 El asistente se enciende para las demostraciones; mientras tanto puedes leer cómo funciona y ver los resultados.</div>"""
 
+DEMO_STUB = """<div class="aa-maint"><b>Demo con respuestas simuladas.</b> Este asesor funciona sin modelo
+de lenguaje: hace dos preguntas fijas y no evalúa de verdad (todo sale como «falta dato»). Sirve para
+probar la página; el asesor real se enciende en la DGX.</div>"""
+
 DEMO = """<div class="aa-maint"><b>Demo con respuestas simuladas.</b> El asesor real no está encendido ahora.
 Esta demo reproduce una entrevista de ejemplo con el texto legal real de tres ayudas estatales; las
 respuestas del asesor están escritas de antemano. Pulsa el perfil para verla, y luego cambia o quita

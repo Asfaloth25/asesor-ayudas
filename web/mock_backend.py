@@ -264,7 +264,7 @@ class Simulate(BaseModel):
 def health() -> dict:
     return {
         "status": "ok", "owner": "maqueta", "model": "respuestas simuladas", "archs": ["multi"],
-        "commit": "mock", "demo": True, "catalog": {"grants": len(GRANTS), "as_of": CORPUS_DATE},
+        "commit": "mock", "demo": True, "free_text": False, "catalog": {"grants": len(GRANTS), "as_of": CORPUS_DATE},
     }  # fmt: skip
 
 
