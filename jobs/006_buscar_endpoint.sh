@@ -3,7 +3,14 @@
 # est-minutes: 2
 set -u
 OUT="$(realpath "$OUT")"
-urls_only() { grep -oE 'https?://[A-Za-z0-9._:/-]+' | sort -u; }
+# scheme://host[:port]/path only: userinfo (user:pass@), query and fragment removed, and any
+# path segment that looks like a token (16+ letters/digits) replaced by <redacted>.
+urls_only() {
+    grep -oE 'https?://[^[:space:]"'"'"'<>]+' \
+        | sed -E 's#^(https?://)[^/]*@#\1#; s#[?#].*$##' \
+        | grep -oE '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._/-]*)?' \
+        | sed -E 's#/[A-Za-z0-9_-]{16,}#/<redacted>#g' | sort -u
+}
 {
   echo "== variables de entorno relacionadas (solo nombres)"
   env | cut -d= -f1 | grep -iE 'VLLM|OPENAI|LLM|INFER|ENDPOINT|QWEN|MODEL|BASE_URL' | sort
