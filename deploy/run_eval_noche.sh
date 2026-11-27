@@ -16,6 +16,7 @@ RUN="${RUN:-noche-$(date +%Y%m%d-%H%M)}"
 ARCHS="${ARCHS:-multi,single}"
 BUDGETS="${BUDGETS:-0,5,10}"
 WORKERS="${WORKERS:-4}"
+LIMIT="${LIMIT:-0}"   # 0 = todas las personas; p. ej. LIMIT=15 para una noche más corta
 mkdir -p runs results
 
 uv sync --frozen
@@ -33,7 +34,7 @@ fi
 echo "== Lanzando la evaluación completa en segundo plano: runs/${RUN}.log"
 nohup bash -c "
   uv run python -m eval.run_eval --run '$RUN' --arch '$ARCHS' --budget '$BUDGETS' \
-      --workers '$WORKERS' --include-unreviewed &&
+      --workers '$WORKERS' --limit '$LIMIT' --include-unreviewed &&
   uv run python -m eval.analyze 'results/$RUN.jsonl' --out 'results/$RUN.md'
 " > "runs/${RUN}.log" 2>&1 &
 echo "PID $!  ->  tail -f runs/${RUN}.log"
