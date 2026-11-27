@@ -92,7 +92,7 @@ class LLM:
     base_url: str = field(default_factory=lambda: _base_url())
     model: str = field(
         default_factory=lambda: (
-            os.environ.get("ASESOR_LLM_MODEL") or os.environ.get("VLLM_MODEL") or "Qwen3.8-27B-FP8"
+            os.environ.get("ASESOR_LLM_MODEL") or os.environ.get("VLLM_MODEL") or "qwen3.8-27b-fp8"
         )
     )
     api_key: str = field(default_factory=lambda: _api_key())

@@ -5,17 +5,18 @@ set -euo pipefail
 OUT="$(realpath "${OUT:?run me from deploy/dgx_runner.sh}")"
 mkdir -p "$OUT" results runs
 export ASESOR_INCLUDE_UNREVIEWED=1
+# Re-read the clone's .env on every job, so a line added after the runner started counts. With no
+# endpoint yet, wait up to an hour for someone to add it instead of failing (a failed job never
+# re-runs).
+for _ in $(seq 60); do
+    if [ -f .env ]; then set -a; . ./.env; set +a; fi
+    [ -n "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ] && break
+    echo "esperando ASESOR_LLM_BASE_URL en $(pwd)/.env ..."; sleep 60
+done
 uv sync --frozen -q
-# Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough). Never guessed: on a
-# shared host a port on localhost may belong to someone else. Model: ASESOR_LLM_MODEL /
-# VLLM_MODEL, else the first Qwen the configured server lists.
-# The DGX session itself presets `base_url` (the central service, without /v1): use it if nothing
-# else is configured, with /v1 when that is where the OpenAI API answers.
-if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ] && [ -n "${base_url:-}" ]; then
-    for cand in "${base_url%/}/v1" "${base_url%/}"; do
-        if curl -sf -m 10 "$cand/models" >/dev/null; then VLLM_BASE_URL="$cand"; break; fi
-    done
-fi
+# Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough). Never guessed: set it in
+# .env (the course documents http://localhost:8000/v1 on the DGX, model qwen3.8-27b-fp8).
+# Model: ASESOR_LLM_MODEL / VLLM_MODEL, else the first Qwen the configured server lists.
 if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ]; then
     echo "FALTA ASESOR_LLM_BASE_URL en ~/asesor-runner/.env (endpoint del servicio central)"; exit 2
 fi
@@ -24,7 +25,7 @@ if [ -z "${ASESOR_LLM_MODEL:-${VLLM_MODEL:-}}" ]; then
     m="$(curl -sf -m 10 "$ASESOR_LLM_BASE_URL/models" | python3 -c 'import json,sys; ids=[m["id"] for m in json.load(sys.stdin)["data"]]; print(next((i for i in ids if "qwen" in i.lower()), ids[0]))' || true)"
     [ -n "$m" ] && export ASESOR_LLM_MODEL="$m"
 fi
-echo "LLM: $(printf %s "$ASESOR_LLM_BASE_URL" | sed -E 's#//[^/]*@#//***@#; s#[?#].*##') modelo=${ASESOR_LLM_MODEL:-${VLLM_MODEL:-Qwen3.8-27B-FP8}}"
+echo "LLM: $(printf %s "$ASESOR_LLM_BASE_URL" | sed -E 's#//[^/]*@#//***@#; s#[?#].*##') modelo=${ASESOR_LLM_MODEL:-${VLLM_MODEL:-qwen3.8-27b-fp8}}"
 uv run python deploy/check_llm.py
 if [ ! -f data/corpus/chunks/chunks.jsonl ]; then
     echo "== Construyendo el corpus del RAG (BOE + embeddings MiniLM)"
