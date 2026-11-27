@@ -41,6 +41,8 @@ PERSONAS_DIR = ROOT / "data" / "personas"
 IDLE_SECONDS = int(os.environ.get("ASESOR_SESSION_IDLE_MIN", "30")) * 60
 MAX_SESSIONS = int(os.environ.get("ASESOR_MAX_SESSIONS", "100"))
 MAX_MESSAGE_CHARS = int(os.environ.get("ASESOR_MAX_MESSAGE_CHARS", "2000"))
+MAX_FACTS = 60  # an interview of 10 questions produces far fewer
+MAX_SHEET_CHARS = 8000
 HEALTH_TTL = 15.0  # seconds; the web polls every backend every 30 s
 
 app = FastAPI(title="Asesor de ayudas")
@@ -198,6 +200,15 @@ def _check_length(text: str) -> None:
         raise HTTPException(413, f"message longer than {MAX_MESSAGE_CHARS} characters")
 
 
+def _check_sheet(sheet: FactSheet) -> None:
+    """An edited fact sheet goes whole into every assessor prompt: cap it as a whole."""
+    if len(sheet.facts) > MAX_FACTS:
+        raise HTTPException(413, f"more than {MAX_FACTS} facts")
+    total = len(sheet.municipality or "") + sum(len(f.id) + len(f.text) for f in sheet.facts)
+    if len(sheet.municipality or "") > 100 or total > MAX_SHEET_CHARS:
+        raise HTTPException(413, f"fact sheet longer than {MAX_SHEET_CHARS} characters")
+
+
 @app.post("/session/{session_id}/message")
 def message(session_id: str, body: Message) -> StreamingResponse:
     _check_length(body.text)
@@ -235,8 +246,7 @@ def simulate(session_id: str, body: Simulate) -> StreamingResponse:
 
 @app.put("/session/{session_id}/facts")
 def facts(session_id: str, sheet: FactSheet) -> StreamingResponse:
-    for f in sheet.facts:
-        _check_length(f.text)
+    _check_sheet(sheet)
     return _sse(session_id, _get(session_id).edit_facts(sheet))
 
 

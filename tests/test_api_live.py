@@ -85,3 +85,17 @@ def test_limits_protect_the_shared_endpoint(client, monkeypatch):
     assert client.post("/session", json={}).status_code == 503
     long = "a" * (api.MAX_MESSAGE_CHARS + 1)
     assert client.post(f"/session/{sid}/message", json={"text": long}).status_code == 413
+
+
+def test_an_edited_fact_sheet_is_capped_as_a_whole(client):
+    sid = client.post("/session", json={}).json()["session_id"]
+
+    def put(facts, municipality="Madrid"):
+        sheet = {"municipality": municipality, "facts": facts}
+        return client.put(f"/session/{sid}/facts", json=sheet).status_code
+
+    fact = {"id": "e1", "text": "x" * 100, "origin": "edited"}
+    assert put([fact]) == 200
+    assert put([fact] * (api.MAX_FACTS + 1)) == 413  # many facts, each one short
+    assert put([{**fact, "text": "x" * 1900}] * 5) == 413  # each under the cap, too long together
+    assert put([fact], municipality="M" * 101) == 413
