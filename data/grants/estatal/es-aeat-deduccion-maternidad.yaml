@@ -1,0 +1,27 @@
+id: es-aeat-deduccion-maternidad
+name: Deducción por maternidad (hasta 100 € al mes por hijo menor de 3 años)
+jurisdiction: {level: estatal, region: null, city: null}
+official_url: https://sede.agenciatributaria.gob.es/Sede/irpf/deducciones-cuota/deducciones-familiares/deduccion-maternidad.html
+sources: [boe-lirpf-art-81]
+convocatoria: null
+reviewed: false   # texto literal del art. 81 de la Ley 35/2006 del IRPF (API de datos abiertos del BOE, versión de 24/12/2022, 27/11/2026); falta revisión humana
+# Simplificaciones del oráculo: no modela la adopción ni el acogimiento, ni el incremento por
+# guardería (art. 81.2). "Cotizar o haber cobrado el paro" se aproxima con estar trabajando,
+# cobrar desempleo o haber cotizado algo en los últimos 6 años. La incompatibilidad con el CAPI
+# (art. 81.3) solo reduce los meses, no impide la deducción.
+requirements:
+  - id: hijo_menor_tres_anos
+    legal_text: "1. Las mujeres con hijos menores de tres años con derecho a la aplicación del mínimo por descendientes previsto en el artículo 58 de esta ley [...] podrán minorar la cuota diferencial de este Impuesto hasta en 1.200 euros anuales por cada hijo menor de tres años hasta que el menor alcance los tres años de edad."
+    plain_text: "Ser madre (o, en algunos casos, el padre o tutor) de un hijo o hija menor de 3 años que viva contigo"
+    changeable: false
+    citation: boe-lirpf-art-81
+    field: household.children_under3
+    oracle: "household.children_under3 > 0"
+  - id: alta_o_desempleo
+    legal_text: "[...] que en el momento del nacimiento del menor perciban prestaciones contributivas o asistenciales del sistema de protección de desempleo, o que en dicho momento o en cualquier momento posterior estén dadas de alta en el régimen correspondiente de la Seguridad Social o mutualidad con un período mínimo, en este último caso, de 30 días cotizados [...]"
+    plain_text: "Haber cobrado el paro cuando nació, o estar o haber estado dada de alta en la Seguridad Social al menos 30 días desde entonces"
+    changeable: true
+    how_to_change: "Si encuentras un trabajo y cotizas al menos 30 días, empiezas a tener derecho a la deducción desde ese mes"
+    citation: boe-lirpf-art-81
+    field: employment.status
+    oracle: "employment.status in ('employed', 'self_employed') or employment.contributed_days_6y >= 30"

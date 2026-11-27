@@ -69,6 +69,7 @@
     "cam-becas-comedor-escolar": "podrias",
     "cam-becas-infantil-primer-ciclo": "casi",
     "cam-renta-minima-insercion": "podrias",
+    "es-aeat-deduccion-maternidad": "puedes",
     "es-bono-alquiler-joven": "no_aplica",
     "es-bono-social-electrico": "casi",
     "es-bono-social-termico": "no_aplica",
@@ -103,6 +104,10 @@
       "edad": "yes",
       "carencia_recursos": "unknown",
       "pedir_antes_otras_prestaciones": "yes"
+    },
+    "es-aeat-deduccion-maternidad": {
+      "hijo_menor_tres_anos": "yes",
+      "alta_o_desempleo": "yes"
     },
     "es-bono-alquiler-joven": {
       "edad_hasta_35": "no",

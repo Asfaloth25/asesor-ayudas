@@ -114,3 +114,8 @@
   url: https://bocm.es/boletin/CM_Orden_BOCM/2026/05/18/BOCM-20260518-39.PDF
   licence: dominio-publico-art13-lpi
   grants: [cam-becas-infantil-primer-ciclo]
+- id: boe-lirpf-art-81
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a81
+  boe: {id: BOE-A-2006-20764, block: a81}
+  licence: dominio-publico-art13-lpi
+  grants: [es-aeat-deduccion-maternidad]

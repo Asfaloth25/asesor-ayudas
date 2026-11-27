@@ -58,6 +58,6 @@ Son aproximaciones para generar etiquetas coherentes; no se muestran como dato l
 
 Las etiquetas `gold` y `gold_marks` son las que alcanzaría una entrevista perfecta: el oráculo
 evalúa sin los campos que la persona no sabe, así que un requisito que dependa de ellos queda
-`unknown` y la ayuda puede salir como `podrias`. Con 14 fichas: 35 `puedes`, 42 `podrias`,
-20 `casi` y 323 `no_aplica` (con información completa serían 68 / 0 / 24 / 328).
+`unknown` y la ayuda puede salir como `podrias`. Con 15 fichas: 39 `puedes`, 42 `podrias`,
+21 `casi` y 348 `no_aplica` (con información completa serían 72 / 0 / 25 / 353).
 `eval.oracle.gold_section(..., full_information=True)` da la versión con el perfil completo.
