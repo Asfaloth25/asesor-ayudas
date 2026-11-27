@@ -8,12 +8,54 @@ export ASESOR_INCLUDE_UNREVIEWED=1
 # Re-read the clone's .env on every job, so a line added after the runner started counts. With no
 # endpoint yet, wait up to an hour for someone to add it instead of failing (a failed job never
 # re-runs).
+export ASESOR_WORK_DIR="${ASESOR_WORK_DIR:-$HOME}"
 for _ in $(seq 60); do
     if [ -f .env ]; then set -a; . ./.env; set +a; fi
+    [ -n "${LOCAL_LLM:-}" ] && break  # serves its own model below
     [ -n "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ] && break
     echo "esperando ASESOR_LLM_BASE_URL en $(pwd)/.env ..."; sleep 60
 done
 uv sync --frozen -q
+
+# Fallback when the course service is unreachable: a job that sets LOCAL_LLM=<HF model id> before
+# sourcing this file gets its own vLLM on this session's GPU (MIG slice), on 127.0.0.1:8001, in a
+# separate venv. Reused by later jobs while it answers; deploy/job_lib.sh stop_local_llm ends it.
+LOCAL_PORT=8001
+LOCAL_NAME="${LOCAL_LLM_NAME:-local-llm}"
+start_local_llm() {
+    local venv="$ASESOR_WORK_DIR/.venvs/vllm" log="$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.log"
+    if ! curl -sf -m 5 "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null; then
+        if [ ! -x "$venv/bin/vllm" ]; then
+            echo "== Instalando vLLM en $venv (una vez)"
+            uv venv -q --python 3.12 "$venv"
+            uv pip install -q --python "$venv/bin/python" "vllm>=0.9"
+        fi
+        echo "== Arrancando vLLM con $LOCAL_LLM (log en $log)"
+        setsid nohup "$venv/bin/vllm" serve "$LOCAL_LLM" --host 127.0.0.1 --port "$LOCAL_PORT" \
+            --served-model-name "$LOCAL_NAME" --max-model-len 20480 --gpu-memory-utilization 0.85 --kv-cache-dtype fp8 \
+            --enable-prefix-caching > "$log" 2>&1 < /dev/null &
+        echo $! > "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid"
+        for _ in $(seq 120); do  # up to 20 min: download + load + compile
+            curl -sf -m 5 "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null && break
+            kill -0 "$(cat "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid")" 2>/dev/null || { tail -40 "$log"; exit 3; }
+            sleep 10
+        done
+    fi
+    curl -sf -m 5 "http://127.0.0.1:$LOCAL_PORT/v1/models" >/dev/null || { tail -40 "$log"; exit 3; }
+    export ASESOR_LLM_BASE_URL="http://127.0.0.1:$LOCAL_PORT/v1" ASESOR_LLM_MODEL="$LOCAL_NAME"
+    export ASESOR_LLM_API_KEY=EMPTY
+    echo "== vLLM local listo: $LOCAL_LLM como $LOCAL_NAME"
+}
+stop_local_llm() {
+    local pidf="$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid"
+    [ -f "$pidf" ] && kill -TERM -- "-$(cat "$pidf")" 2>/dev/null
+    sleep 10; pkill -f "vllm serve" 2>/dev/null; pkill -f "VLLM::EngineCore" 2>/dev/null; rm -f "$pidf"
+    echo "vLLM local parado"
+}
+if [ -n "${LOCAL_LLM:-}" ]; then
+    start_local_llm
+fi
+
 # Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough). Never guessed: set it in
 # .env (the course documents http://localhost:8000/v1 on the DGX, model qwen3.8-27b-fp8).
 # Model: ASESOR_LLM_MODEL / VLLM_MODEL, else the first Qwen the configured server lists.
