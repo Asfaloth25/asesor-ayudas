@@ -4,3 +4,4 @@
 # est-minutes: 180
 source deploy/job_lib.sh
 ASESOR_RECHECK=1 run_eval_job noche multi,single 0,5,10 --evidence both
+uv run python -m eval.failures results/noche.jsonl --arch multi --budget 10 --out "$OUT/fallos.md" > /dev/null
