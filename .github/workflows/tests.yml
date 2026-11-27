@@ -15,7 +15,7 @@ jobs:
       - name: Verify uv.lock matches pyproject.toml
         run: uv lock --check
       - name: Install
-        run: uv sync
+        run: uv sync --all-groups
       - name: Lint
         run: uv run ruff check .
       - name: Unit and contract tests (no DGX, no model)
