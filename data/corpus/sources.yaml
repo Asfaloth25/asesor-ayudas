@@ -98,3 +98,15 @@
   url: https://www.bocm.es/boletin/CM_Orden_BOCM/2026/04/28/BOCM-20260428-24.PDF
   licence: dominio-publico-art13-lpi
   grants: [cam-becas-comedor-escolar]
+- id: bocm-20211227-25-art-5
+  url: https://www.bocm.es/boletin/CM_Orden_BOCM/2021/12/27/BOCM-20211227-25.PDF
+  licence: dominio-publico-art13-lpi
+  grants: [cam-ayuda-natalidad-menores-30]
+- id: bocm-20211227-25-art-6
+  url: https://www.bocm.es/boletin/CM_Orden_BOCM/2021/12/27/BOCM-20211227-25.PDF
+  licence: dominio-publico-art13-lpi
+  grants: [cam-ayuda-natalidad-menores-30]
+- id: bocm-20220223-13
+  url: https://www.bocm.es/boletin/CM_Orden_BOCM/2022/02/23/BOCM-20220223-13.PDF
+  licence: dominio-publico-art13-lpi
+  grants: [cam-ayuda-natalidad-menores-30]

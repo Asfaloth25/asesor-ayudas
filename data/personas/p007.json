@@ -31,7 +31,8 @@
       "large_family": false,
       "child_disability": false,
       "school_children": 0,
-      "school_meal_place": false
+      "school_meal_place": false,
+      "pregnancy_or_baby": false
     },
     "wealth": {
       "net_eur": 30000
@@ -62,6 +63,7 @@
     "income.household_monthly_eur": true
   },
   "gold": {
+    "cam-ayuda-natalidad-menores-30": "no_aplica",
     "cam-becas-comedor-escolar": "no_aplica",
     "cam-renta-minima-insercion": "no_aplica",
     "es-bono-alquiler-joven": "no_aplica",
@@ -76,6 +78,13 @@
     "es-sepe-subsidio-desempleo": "no_aplica"
   },
   "gold_marks": {
+    "cam-ayuda-natalidad-menores-30": {
+      "gestacion_nacimiento_adopcion": "no",
+      "residencia_legal": "yes",
+      "edad_hasta_30": "yes",
+      "empadronamiento_cinco_anos": "no",
+      "limite_renta": "yes"
+    },
     "cam-becas-comedor-escolar": {
       "alumno_centro_sostenido": "no",
       "plaza_comedor": "no",

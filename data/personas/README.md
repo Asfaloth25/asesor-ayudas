@@ -29,6 +29,7 @@ Los `field` y `oracle` de las fichas solo pueden usar estos campos.
 | `household.child_disability` | bool | Hijo/a o menor a cargo con discapacidad ≥33 % |
 | `household.school_children` | int | Hijos/as en Infantil, Primaria o ESO en centro público o concertado |
 | `household.school_meal_place` | bool | Algún hijo/a tiene plaza de comedor escolar |
+| `household.pregnancy_or_baby` | bool | Embarazo de 21 semanas o más, o hijo/a nacido o adoptado hace menos de 2 años |
 | `wealth.net_eur` | float | Patrimonio neto sin la vivienda habitual |
 | `health.disability_pct` | int | Grado de discapacidad reconocido |
 | `benefits.imv` | bool | Cobra el Ingreso Mínimo Vital |

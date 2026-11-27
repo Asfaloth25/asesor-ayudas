@@ -1,0 +1,48 @@
+id: cam-ayuda-natalidad-menores-30
+name: Ayuda de 500 € al mes por gestación, nacimiento o adopción (menores de 30 años)
+jurisdiction: {level: ccaa, region: Comunidad de Madrid, city: null}
+official_url: https://sede.comunidad.madrid/ayudas-becas-subvenciones/ayudas-economicas-natalidad
+sources: [bocm-20211227-25-art-5, bocm-20211227-25-art-6, bocm-20220223-13]
+convocatoria: null   # solicitud abierta todo el año mientras haya crédito (art. 2)
+reviewed: false   # texto literal del Acuerdo de 9/12/2021 (BOCM-20211227-25) y de su modificación de 16/02/2022 (BOCM-20220223-13), descargados el 27/11/2026; falta revisión humana
+# PENDIENTE de revisión: hay otra modificación (Acuerdo de 21/12/2022) que no hemos leído. La web
+# oficial habla ahora de "5 años dentro de los últimos 10" de empadronamiento; con el campo
+# residence.madrid_years (años seguidos) ambas redacciones dan la misma marca.
+# Simplificaciones del oráculo: renta en tributación individual (30.000 €) con los ingresos
+# propios actuales; no modela la tributación conjunta (36.200 €) ni el art. 6.e.
+requirements:
+  - id: gestacion_nacimiento_adopcion
+    legal_text: "1. Podrán ser beneficiarios de estas ayudas las personas que a la fecha de presentación de la solicitud se hallen en alguna de las siguientes situaciones: a) Gestantes desde la semana 21 de gestación, a partir de 1 de enero de 2022. b) Madres que hayan tenido un hijo o más hijos en caso de parto múltiple, a partir de 1 de enero de 2022. c) Personas que hayan adoptado un menor, a partir de 1 de enero de 2022."
+    plain_text: "Estar embarazada de al menos 21 semanas, o haber tenido o adoptado un hijo (la ayuda se cobra hasta que cumple 2 años)"
+    changeable: false
+    citation: bocm-20211227-25-art-5
+    field: household.pregnancy_or_baby
+    oracle: "household.pregnancy_or_baby == True"
+  - id: residencia_legal
+    legal_text: "a) Ser español/a o extranjera/o con residencia legal en España. Las personas extranjeras que residan en la Comunidad de Madrid podrán beneficiarse de esta prestación siempre que cumplan los requisitos establecidos en la presente norma."
+    plain_text: "Tener nacionalidad española o residencia legal en España"
+    changeable: false
+    citation: bocm-20211227-25-art-6
+    field: residence.legal_years
+    oracle: "residence.legal_years > 0"
+  - id: edad_hasta_30
+    legal_text: "b) Tener treinta años o menos."
+    plain_text: "Tener 30 años o menos al pedirla"
+    changeable: false
+    citation: bocm-20211227-25-art-6
+    field: age
+    oracle: "age <= 30"
+  - id: empadronamiento_cinco_anos
+    legal_text: "c) Residir y estar empadronado de forma ininterrumpida en la Comunidad de Madrid durante al menos los cinco años inmediatamente anteriores a la fecha de presentación de la solicitud y mantener su residencia en la Comunidad de Madrid durante la percepción de las ayudas. A efectos del cómputo del plazo exigido se tendrán en cuenta todos los municipios de la Comunidad de Madrid en los que la persona solicitante hubiera estado empadronada."
+    plain_text: "Llevar al menos 5 años empadronada en uno o varios municipios de la Comunidad de Madrid"
+    changeable: false
+    citation: bocm-20220223-13
+    field: residence.madrid_years
+    oracle: "residence.madrid_years >= 5"
+  - id: limite_renta
+    legal_text: "d) No superar los 30.000 euros anuales de renta en tributación individual o los 36.200 euros anuales de renta en tributación conjunta para toda la unidad familiar en la declaración del IRPF del último período impositivo con plazo de presentación vencido en el momento de presentación de la solicitud de la ayuda. A estos efectos, el concepto de unidad familiar es el que define la normativa aplicable al Impuesto sobre la Renta de las Personas Físicas."
+    plain_text: "No haber ganado más de 30.000 € al año en tu última declaración de la renta (36.200 € si la hacéis conjunta en familia)"
+    changeable: false
+    citation: bocm-20211227-25-art-6
+    field: income.own_monthly_eur
+    oracle: "income.own_monthly_eur * 12 <= 30000"
