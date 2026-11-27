@@ -71,15 +71,28 @@ def load_dotenv(path: str = ".env") -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
+def _base_url() -> str:
+    return os.environ.get("ASESOR_LLM_BASE_URL") or os.environ.get("VLLM_BASE_URL") or ""
+
+
 def _env_bool(name: str, default: bool) -> bool:
     return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes")
 
 
 @dataclass
 class LLM:
-    base_url: str = field(default_factory=lambda: os.environ.get("ASESOR_LLM_BASE_URL", ""))
-    model: str = field(default_factory=lambda: os.environ.get("ASESOR_LLM_MODEL", "Qwen3.8-27B-FP8"))
-    api_key: str = field(default_factory=lambda: os.environ.get("ASESOR_LLM_API_KEY", "EMPTY"))
+    # ASESOR_LLM_* first; VLLM_* is what the course walkthrough uses for the central service.
+    base_url: str = field(default_factory=lambda: _base_url())
+    model: str = field(
+        default_factory=lambda: (
+            os.environ.get("ASESOR_LLM_MODEL") or os.environ.get("VLLM_MODEL") or "Qwen3.8-27B-FP8"
+        )
+    )
+    api_key: str = field(
+        default_factory=lambda: (
+            os.environ.get("ASESOR_LLM_API_KEY") or os.environ.get("VLLM_API_KEY") or "EMPTY"
+        )
+    )
     # Qwen3 "thinking" is slow and long; off by default (ASESOR_LLM_THINKING=1 to enable).
     thinking: bool = field(default_factory=lambda: _env_bool("ASESOR_LLM_THINKING", False))
     timeout: float = field(default_factory=lambda: float(os.environ.get("ASESOR_LLM_TIMEOUT", "180")))
@@ -173,5 +186,5 @@ class FakeLLM(LLM):
 
 
 def llm_from_env() -> LLM | None:
-    """Real client when ASESOR_LLM_BASE_URL is set, else None (offline stub mode)."""
-    return LLM() if os.environ.get("ASESOR_LLM_BASE_URL") else None
+    """Real client when ASESOR_LLM_BASE_URL (or VLLM_BASE_URL) is set, else None (offline stub)."""
+    return LLM() if _base_url() else None
