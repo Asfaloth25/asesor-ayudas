@@ -9,7 +9,7 @@ urls_only() {
     grep -oE 'https?://[^[:space:]"'"'"'<>]+' \
         | sed -E 's#^(https?://)[^/]*@#\1#; s#[?#].*$##' \
         | grep -oE '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._/-]*)?' \
-        | sed -E 's#/[A-Za-z0-9_-]{16,}#/<redacted>#g' | sort -u
+        | sed -E 's#/[^/]{16,}#/<redacted>#g' | sort -u
 }
 {
   echo "== variables de entorno relacionadas (solo nombres)"

@@ -24,7 +24,7 @@ if [ -z "${ASESOR_LLM_MODEL:-${VLLM_MODEL:-}}" ]; then
     m="$(curl -sf -m 10 "$ASESOR_LLM_BASE_URL/models" | python3 -c 'import json,sys; ids=[m["id"] for m in json.load(sys.stdin)["data"]]; print(next((i for i in ids if "qwen" in i.lower()), ids[0]))' || true)"
     [ -n "$m" ] && export ASESOR_LLM_MODEL="$m"
 fi
-echo "LLM: $ASESOR_LLM_BASE_URL modelo=${ASESOR_LLM_MODEL:-${VLLM_MODEL:-Qwen3.8-27B-FP8}}"
+echo "LLM: $(printf %s "$ASESOR_LLM_BASE_URL" | sed -E 's#//[^/]*@#//***@#; s#[?#].*##') modelo=${ASESOR_LLM_MODEL:-${VLLM_MODEL:-Qwen3.8-27B-FP8}}"
 uv run python deploy/check_llm.py
 if [ ! -f data/corpus/chunks/chunks.jsonl ]; then
     echo "== Construyendo el corpus del RAG (BOE + embeddings MiniLM)"
