@@ -75,6 +75,13 @@ def _base_url() -> str:
     return os.environ.get("ASESOR_LLM_BASE_URL") or os.environ.get("VLLM_BASE_URL") or ""
 
 
+def _api_key() -> str:
+    """Each key only goes with its own URL: VLLM_API_KEY never travels to ASESOR_LLM_BASE_URL."""
+    if os.environ.get("ASESOR_LLM_BASE_URL"):
+        return os.environ.get("ASESOR_LLM_API_KEY") or "EMPTY"
+    return os.environ.get("VLLM_API_KEY") or "EMPTY"
+
+
 def _env_bool(name: str, default: bool) -> bool:
     return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes")
 
@@ -88,11 +95,7 @@ class LLM:
             os.environ.get("ASESOR_LLM_MODEL") or os.environ.get("VLLM_MODEL") or "Qwen3.8-27B-FP8"
         )
     )
-    api_key: str = field(
-        default_factory=lambda: (
-            os.environ.get("ASESOR_LLM_API_KEY") or os.environ.get("VLLM_API_KEY") or "EMPTY"
-        )
-    )
+    api_key: str = field(default_factory=lambda: _api_key())
     # Qwen3 "thinking" is slow and long; off by default (ASESOR_LLM_THINKING=1 to enable).
     thinking: bool = field(default_factory=lambda: _env_bool("ASESOR_LLM_THINKING", False))
     timeout: float = field(default_factory=lambda: float(os.environ.get("ASESOR_LLM_TIMEOUT", "180")))
