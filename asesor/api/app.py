@@ -43,6 +43,7 @@ MAX_SESSIONS = int(os.environ.get("ASESOR_MAX_SESSIONS", "100"))
 MAX_MESSAGE_CHARS = int(os.environ.get("ASESOR_MAX_MESSAGE_CHARS", "2000"))
 MAX_FACTS = 60  # an interview of 10 questions produces far fewer
 MAX_SHEET_CHARS = 8000
+MAX_TURNS = 20  # citizen messages per session: 10 questions max plus corrections
 HEALTH_TTL = 15.0  # seconds; the web polls every backend every 30 s
 
 app = FastAPI(title="Asesor de ayudas")
@@ -81,6 +82,31 @@ def _drop_idle() -> None:
         if not _streaming(sid, now):  # never drop a session that is answering
             _sessions.pop(sid, None)
             _busy.pop(sid, None)
+
+
+def _evict_one() -> bool:
+    """Make room under the cap: drop the least recently used session that is not answering,
+    preferring sessions that never received a message (abandoned or hoarded ones)."""
+    now = time.monotonic()
+    idle = [(sid, t, s) for sid, (s, t) in _sessions.items() if not _streaming(sid, now)]
+    if not idle:
+        return False
+    sid, _, _ = min(idle, key=lambda x: (bool(x[2].transcript), x[1]))
+    _sessions.pop(sid, None)
+    _busy.pop(sid, None)
+    return True
+
+
+def _check_session_size(session: Session) -> None:
+    """The whole history goes into every prompt: cap turns and total size per session."""
+    citizen_turns = sum(1 for t in session.transcript if t.get("role") == "citizen")
+    if citizen_turns >= MAX_TURNS:
+        raise HTTPException(413, "this conversation is too long; start a new one")
+    total = sum(len(t.get("text", "")) for t in session.transcript) + sum(
+        len(f.text) for f in session.sheet.facts
+    )
+    if total > MAX_SHEET_CHARS * 2 or len(session.sheet.facts) > MAX_FACTS:
+        raise HTTPException(413, "this conversation is too long; start a new one")
 
 
 def _get(session_id: str) -> Session:
@@ -188,7 +214,7 @@ def health() -> dict:
 def create_session(body: NewSession) -> dict:
     with _registry_lock:
         _drop_idle()
-        if len(_sessions) >= MAX_SESSIONS:
+        if len(_sessions) >= MAX_SESSIONS and not _evict_one():
             raise HTTPException(503, "too many open sessions; try again in a few minutes")
         sid = uuid.uuid4().hex
         _sessions[sid] = (new_session(arch=body.arch, budget=max(0, min(body.budget, 10))), time.monotonic())
@@ -212,7 +238,9 @@ def _check_sheet(sheet: FactSheet) -> None:
 @app.post("/session/{session_id}/message")
 def message(session_id: str, body: Message) -> StreamingResponse:
     _check_length(body.text)
-    return _sse(session_id, _get(session_id).send(body.text))
+    session = _get(session_id)
+    _check_session_size(session)
+    return _sse(session_id, session.send(body.text))
 
 
 @app.post("/session/{session_id}/simulate")

@@ -79,10 +79,35 @@ def test_a_stream_mark_left_by_a_vanished_client_goes_stale(client, monkeypatch)
     assert client.post(f"/session/{sid}/message", json={"text": "hola"}).status_code == 200
 
 
+def test_a_full_registry_evicts_the_least_used_session_instead_of_refusing(client, monkeypatch):
+    monkeypatch.setattr(api, "MAX_SESSIONS", 2)
+    used = client.post("/session", json={}).json()["session_id"]
+    assert client.post(f"/session/{used}/message", json={"text": "hola"}).status_code == 200
+    hoarded = client.post("/session", json={}).json()["session_id"]
+    newcomer = client.post("/session", json={})
+    assert newcomer.status_code == 200  # an empty (hoarded) session made room
+    assert hoarded not in api._sessions and used in api._sessions
+
+
+def test_a_session_that_is_streaming_is_never_evicted(client, monkeypatch):
+    monkeypatch.setattr(api, "MAX_SESSIONS", 1)
+    sid = client.post("/session", json={}).json()["session_id"]
+    assert api._claim(sid)
+    assert client.post("/session", json={}).status_code == 503
+    api._release(sid)
+
+
+def test_a_conversation_is_capped_in_turns(client, monkeypatch):
+    monkeypatch.setattr(api, "MAX_TURNS", 2)
+    sid = client.post("/session", json={"budget": 10}).json()["session_id"]
+    assert client.post(f"/session/{sid}/message", json={"text": "uno"}).status_code == 200
+    assert client.post(f"/session/{sid}/message", json={"text": "dos"}).status_code == 200
+    assert client.post(f"/session/{sid}/message", json={"text": "tres"}).status_code == 413
+
+
 def test_limits_protect_the_shared_endpoint(client, monkeypatch):
     monkeypatch.setattr(api, "MAX_SESSIONS", 1)
     sid = client.post("/session", json={}).json()["session_id"]
-    assert client.post("/session", json={}).status_code == 503
     long = "a" * (api.MAX_MESSAGE_CHARS + 1)
     assert client.post(f"/session/{sid}/message", json={"text": long}).status_code == 413
 
