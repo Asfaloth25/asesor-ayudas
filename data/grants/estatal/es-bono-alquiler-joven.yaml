@@ -30,6 +30,11 @@ requirements:
     plain_text: "Tener ingresos regulares (trabajo, prestación…) y que en tu casa no se superen unos 25.200 € al año"
     changeable: false
     citation: boe-rd42-2022-art-6
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "has_regular_income", op: "==", limit: "True", label: "tener ingresos regulares"}
+        - {value: "household_monthly_eur", op: "<=", limit: "25200 / 12", label: "los ingresos de tu hogar", unit: "€ al mes"}
     field: income.household_monthly_eur
     oracle: "income.has_regular_income == True and income.household_monthly_eur * 12 <= 25200"
   - id: alquiler_maximo
@@ -37,8 +42,14 @@ requirements:
     plain_text: "Que el alquiler no pase de 600 € al mes (300 € si alquilas una habitación)"
     changeable: false
     citation: boe-rd42-2022-art-8
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "rent_eur", op: "<=", limit: "300 if room else 600", label: "tu alquiler", unit: "€ al mes"}
     field: housing.rent_eur
-    oracle: "housing.rent_eur <= 600"
+    # Habitación: 300 € (RD 42/2022, art. 8; la parte omitida con [...]). Antes el oráculo solo miraba
+    # los 600 € y daba por buenas habitaciones de 350 y 550 € (revisión del 28/11/2026).
+    oracle: "housing.rent_eur <= (300 if housing.room else 600)"
   - id: no_propietario
     legal_text: "2. No podrá concederse la ayuda cuando la persona solicitante o alguna de las que tengan su residencia habitual y permanente en la vivienda objeto del contrato de arrendamiento o de cesión de uso se encuentre en alguna de las situaciones que a continuación se indican: a) Ser persona propietaria o usufructuaria de alguna vivienda en España. [...]"
     plain_text: "Que ni tú ni quien vive contigo seáis dueños de una vivienda en España"

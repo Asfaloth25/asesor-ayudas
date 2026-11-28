@@ -11,7 +11,7 @@ reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml valid
 # - No incluye los requisitos de unidad de convivencia constituida hace 6 meses (art. 6.1.c),
 #   escolarización de los menores (6.1.f), programa individual de inserción (6.1.g) ni el límite
 #   de patrimonio, que fija el Reglamento: no hay campos del perfil para ellos.
-# - Umbral de ingresos: pensión no contributiva 2025 (7.905,80 €/año), revisar para 2026.
+# - Umbral de ingresos: pensión no contributiva de 2026 (8.803,20 €/año, RDL 3/2026 art. 2.5).
 requirements:
   - id: residencia_comunidad_madrid
     legal_text: "a) Residir de manera permanente en la Comunidad de Madrid y estar empadronadas en alguno de sus Municipios. Para el reconocimiento de la prestación, será necesario tener una residencia efectiva y continuada en la Comunidad de Madrid durante el tiempo que se determine reglamentariamente, que no podrá ser inferior al año inmediatamente anterior a la formulación de la solicitud."
@@ -29,11 +29,15 @@ requirements:
     oracle: "25 <= age < 65 or household.minors > 0"
   - id: carencia_recursos
     legal_text: "2. Con carácter particular, se entiende que la persona solicitante de la prestación carece de recursos económicos, a efectos de poder ser beneficiario de la Renta Mínima, cuando los rendimientos mensuales que obtenga sean inferiores a la cuantía vigente de la pensión no contributiva de la Seguridad Social en cómputo anual prorrateado a doce meses. Dicha cuantía se incrementará en un 25 por 100 por la segunda persona que forme parte de la unidad de convivencia del solicitante, y en un 15 por 100 por cada miembro adicional, salvo cuando algunas de estas personas fueran titulares de pensiones públicas, en cuyo caso éstas se computarán por el 70 por 100 de la pensión no contributiva."
-    plain_text: "Que los ingresos de tu hogar sean muy bajos: menos de unos 660 € al mes si vives solo/a, un 25 % más con una segunda persona y un 15 % más por cada persona más"
+    plain_text: "Que los ingresos de tu hogar sean muy bajos: menos de unos 730 € al mes si vives solo/a, un 25 % más con una segunda persona y un 15 % más por cada persona más"
     changeable: false
     citation: boe-ley15-2001-cam-art-8
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "household_monthly_eur", op: "<", limit: "8803.20 / 12 * (1 + (0.25 if adults + minors > 1 else 0) + 0.15 * max(0, adults + minors - 2))", label: "los ingresos de tu hogar", unit: "€ al mes"}
     field: income.household_monthly_eur
-    oracle: "income.household_monthly_eur < 7905.80 / 12 * (1 + (0.25 if household.adults + household.minors > 1 else 0) + 0.15 * max(0, household.adults + household.minors - 2))"
+    oracle: "income.household_monthly_eur < 8803.20 / 12 * (1 + (0.25 if household.adults + household.minors > 1 else 0) + 0.15 * max(0, household.adults + household.minors - 2))"
   - id: pedir_antes_otras_prestaciones
     legal_text: "e) Haber solicitado previamente de los organismos correspondientes las pensiones o prestaciones a que se refiere el artículo 4.1 cuando la persona solicitante titular o los miembros de su unidad de convivencia reúnan los requisitos para tener derecho a ellas."
     plain_text: "Si tienes derecho a una pensión o al paro, haberlos pedido antes: la RMI solo llega cuando no te corresponde otra prestación"

@@ -107,7 +107,9 @@ def _drive(session: Session, first: str) -> tuple[ReportEvent | None, int]:
     return report, asked
 
 
-def test_multi_session_asks_then_reports():
+def test_multi_session_asks_then_reports(monkeypatch):
+    # Interview and report flow; the numeric checks have their own tests (tests/test_checks.py).
+    monkeypatch.setenv("ASESOR_NUMERIC_CHECK", "0")
     s = Session("multi", budget=5, today=date(2026, 11, 27), grants=GRANTS, llm=FakeLLM(reply=_router))
     report, asked = _drive(s, "hola, vivo en madrid")
     assert asked == 1 and report is not None

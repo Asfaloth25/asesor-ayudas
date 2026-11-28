@@ -55,6 +55,7 @@
       "tenure": "rent",
       "rent_contract": true,
       "rent_eur": 350,
+      "room": true,
       "owns_home": false
     }
   },
@@ -70,7 +71,7 @@
     "cam-becas-infantil-primer-ciclo": "no_aplica",
     "cam-renta-minima-insercion": "no_aplica",
     "es-aeat-deduccion-maternidad": "no_aplica",
-    "es-bono-alquiler-joven": "puedes",
+    "es-bono-alquiler-joven": "no_aplica",
     "es-bono-social-electrico": "casi",
     "es-bono-social-termico": "no_aplica",
     "es-imserso-pnc-incapacidad": "no_aplica",
@@ -113,7 +114,7 @@
       "edad_hasta_35": "yes",
       "contrato_alquiler": "yes",
       "ingresos_regulares_hasta_3_iprem": "yes",
-      "alquiler_maximo": "yes",
+      "alquiler_maximo": "no",
       "no_propietario": "yes"
     },
     "es-bono-social-electrico": {
@@ -160,7 +161,7 @@
     },
     "es-sepe-subsidio-desempleo": {
       "situacion_de_acceso": "no",
-      "carencia_rentas": "no",
+      "carencia_rentas": "yes",
       "inscrito_demandante": "no"
     }
   }

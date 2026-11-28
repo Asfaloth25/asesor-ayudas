@@ -31,5 +31,9 @@ requirements:
     plain_text: "Que la renta de tu familia, dividida entre todos los miembros, no pase de 35.913 € al año"
     changeable: false
     citation: bocm-20260518-39
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "household_monthly_eur * 12 / (adults + minors)", op: "<=", limit: "35913", label: "la renta por persona de tu hogar", unit: "€ al año"}
     field: income.household_monthly_eur
     oracle: "income.household_monthly_eur * 12 / (household.adults + household.minors) <= 35913"

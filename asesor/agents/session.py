@@ -26,6 +26,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from asesor import checks
+from asesor.agents.extractor import extract
 from asesor.agents.evaluator import (
     _Mark,
     _unknown,
@@ -154,6 +156,8 @@ class Session:
         # Orchestrator loop (design 7): when the interviewer stops early, assess once and, if
         # unknown requirements could still change a section, ask about them. ASESOR_RECHECK=0 off.
         self._rechecks_left = 0 if os.environ.get("ASESOR_RECHECK", "1") == "0" else 1
+        # Figures read from the facts for the numeric checks, cached per fact sheet.
+        self._figures: tuple[str, dict] | None = None
 
     @property
     def usage(self) -> Usage:
@@ -210,7 +214,25 @@ class Session:
         if self.llm is None or not grants:
             return [assess_grant(self.sheet, g) for g in grants]
         with ThreadPoolExecutor(max_workers=max(1, self._workers)) as pool:
-            return list(pool.map(lambda g: assess_grant(self.sheet, g, self.llm), grants))
+            figures = pool.submit(self._read_figures, grants)
+            assessments = list(pool.map(lambda g: assess_grant(self.sheet, g, self.llm), grants))
+            return self._checked(grants, assessments, figures.result())
+
+    def _read_figures(self, grants: list[Grant]) -> dict:
+        """One extraction per fact sheet, shared by every grant (asesor.checks)."""
+        if not checks.enabled():
+            return {}
+        key = self.sheet.model_dump_json()
+        if self._figures is None or self._figures[0] != key:
+            found = extract(self.sheet, checks.needed(grants), self.llm)
+            self._figures = (key, checks.usable(found, self.sheet))
+        return self._figures[1]
+
+    def _checked(self, grants: list[Grant], assessments: list[GrantAssessment], figures: dict) -> list[GrantAssessment]:
+        """The model proposes the marks; code decides the numeric requirements."""
+        if not checks.enabled():
+            return assessments
+        return [checks.apply(g, a, figures) for g, a in zip(grants, assessments, strict=True)]
 
     def _assess(
         self, grants: list[Grant] | None = None, assessments: list[GrantAssessment] | None = None
@@ -343,6 +365,8 @@ class Session:
             to_assessment(g, self.sheet, by_grant[g.id]) if g.id in by_grant else _unknown(g, "Sin evaluar.")
             for g in grants
         ]
+        if self.llm is not None:
+            assessments = self._checked(grants, assessments, self._read_figures(grants))
         yield build_report(grants, assessments, self.today)
         yield StatusEvent(phase="done")
 

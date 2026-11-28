@@ -60,6 +60,7 @@ def _base(r: random.Random) -> dict:
             "tenure": "rent",
             "rent_contract": True,
             "rent_eur": r.choice([450, 650, 850]),
+            "room": False,  # rents a room, not a whole flat (no random draw: profiles stay the same)
             "owns_home": False,
         },
     }
@@ -99,6 +100,7 @@ def archetype(kind: str, r: random.Random) -> tuple[dict, list[str]]:
         p["income"].update(own_monthly_eur=inc, household_monthly_eur=inc)
         p["housing"]["rent_contract"] = r.random() < 0.7
         p["housing"]["rent_eur"] = r.choice([350, 550, 750])
+        p["housing"]["room"] = True
         say += [f"tengo {p['age']} años y trabajo", "pago alquiler de una habitacion en madrid"]
     elif kind == "jubilada_sin_pension":
         p["age"] = r.randint(65, 82)

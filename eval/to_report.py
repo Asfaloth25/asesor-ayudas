@@ -75,13 +75,18 @@ def e1e2_tex(g: dict) -> str:
     return "% Generado por eval/to_report.py. No editar a mano.\n" + "\n".join(lines) + "\n"
 
 
-def extra_tex(fichas: dict, ambas: dict, sin_recheck: dict) -> str:
+def extra_tex(fichas: dict, ambas: dict, sin_recheck: dict, sin_cifras: dict | None = None) -> str:
     rows = []
     for label, g, key in [
         ("Ambas, 10 preg.", ambas, ("multi", 10)),
         ("Solo fichas, 10", fichas, ("multi", 10)),
         ("Sin repregunta, 10", sin_recheck, ("multi", 10)),
         ("Sin repregunta, 5", sin_recheck, ("multi", 5)),
+        *(
+            [("Sin cifras en código, B 10", sin_cifras, ("multi", 10)), ("Sin cifras en código, A 10", sin_cifras, ("single", 10))]
+            if sin_cifras
+            else []
+        ),
     ]:
         m = g.get(key)
         cells = (
@@ -216,7 +221,10 @@ def main() -> None:
     (ROOT / "report" / "tabla_e1e2.tex").write_text(e1e2_tex(main_g), encoding="utf-8")
     (ROOT / "report" / "tabla_e4.tex").write_text(
         extra_tex(
-            groups(args.results / "solo-fichas.jsonl"), main_g, groups(args.results / "sin-recheck.jsonl")
+            groups(args.results / "solo-fichas.jsonl"),
+            main_g,
+            groups(args.results / "sin-recheck.jsonl"),
+            groups(args.results / "sin-cifras.jsonl"),
         ),
         encoding="utf-8",
     )

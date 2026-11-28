@@ -37,5 +37,11 @@ requirements:
     plain_text: "Ingresos bajos: menos de 8.400 € al año por persona de la familia (renta de 2024), o cobrar el IMV o la RMI"
     changeable: false
     citation: bocm-20240425-37-art-5
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      can_reject: false
+      any:
+        - {value: "receives_imv", op: "==", limit: "True", label: "cobrar el Ingreso Mínimo Vital"}
+        - {value: "household_monthly_eur * 12 / (adults + minors)", op: "<", limit: "8400", label: "la renta por persona de tu hogar", unit: "€ al año"}
     field: income.household_monthly_eur
     oracle: "benefits.imv == True or income.household_monthly_eur * 12 / (household.adults + household.minors) < 8400"

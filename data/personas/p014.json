@@ -55,6 +55,7 @@
       "tenure": "rent",
       "rent_contract": true,
       "rent_eur": 450,
+      "room": false,
       "owns_home": false
     }
   },

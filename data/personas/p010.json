@@ -55,6 +55,7 @@
       "tenure": "rent",
       "rent_contract": true,
       "rent_eur": 650,
+      "room": false,
       "owns_home": false
     }
   },
@@ -160,7 +161,7 @@
     },
     "es-sepe-subsidio-desempleo": {
       "situacion_de_acceso": "no",
-      "carencia_rentas": "unknown",
+      "carencia_rentas": "yes",
       "inscrito_demandante": "no"
     }
   }

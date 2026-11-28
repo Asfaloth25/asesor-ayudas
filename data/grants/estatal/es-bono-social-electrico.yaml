@@ -30,5 +30,12 @@ requirements:
     plain_text: "Tener ingresos bajos (menos de 12.600 € al año si vives solo/a, más si sois varios), o ser familia numerosa, o cobrar el IMV"
     changeable: false
     citation: boe-rd897-2017-art-3
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      can_reject: false
+      any:
+        - {value: "household_monthly_eur", op: "<=", limit: "8400 / 12 * (1.5 + 0.3 * (adults - 1) + 0.5 * minors + (1 if special_situation else 0))", label: "los ingresos de tu hogar", unit: "€ al mes"}
+        - {value: "large_family", op: "==", limit: "True", label: "ser familia numerosa"}
+        - {value: "receives_imv", op: "==", limit: "True", label: "cobrar el Ingreso Mínimo Vital"}
     field: income.household_monthly_eur
     oracle: "income.household_monthly_eur * 12 <= 8400 * (1.5 + 0.3 * (household.adults - 1) + 0.5 * household.minors + (1 if (health.disability_pct >= 33 or household.child_disability or household.single_parent) else 0)) or household.large_family == True or benefits.imv == True"

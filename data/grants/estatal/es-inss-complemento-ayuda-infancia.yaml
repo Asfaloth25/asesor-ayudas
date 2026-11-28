@@ -5,7 +5,7 @@ official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/Pre
 sources: [boe-imv-art-11]
 convocatoria: null
 reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
-# Umbrales del oráculo aproximados (300 % de la escala de renta garantizada de 2025; 150 % del
+# Umbrales del oráculo aproximados (300 % de la escala de renta garantizada de 2026, 733,60 €/mes; 150 % del
 # límite de patrimonio del anexo II: 23.717 € para un adulto, +40 % por miembro adicional
 # hasta 2,6 veces). No modela el test de activos (anexo III).
 requirements:
@@ -21,12 +21,20 @@ requirements:
     plain_text: "Que los ingresos de tu hogar el año pasado no fueran altos (menos del triple del umbral del IMV para tu tamaño de familia)"
     changeable: false
     citation: boe-imv-art-11
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "household_monthly_eur", op: "<", limit: "3 * 733.60 * min(1 + 0.3 * (adults + minors - 1), 2.2)", label: "los ingresos de tu hogar", unit: "€ al mes"}
     field: income.household_monthly_eur
-    oracle: "income.household_monthly_eur < 3 * 658.81 * min(1 + 0.3 * (household.adults + household.minors - 1), 2.2)"
+    oracle: "income.household_monthly_eur < 3 * 733.60 * min(1 + 0.3 * (household.adults + household.minors - 1), 2.2)"
   - id: patrimonio_150
     legal_text: "[...] y el patrimonio neto sea inferior al 150% de los límites fijados en el anexo II, cumpliendo el test de activos definido en el anexo III."
-    plain_text: "No tener ahorros ni bienes (sin contar tu vivienda) muy altos: el límite es de unos 35.600 € para una persona y sube con cada miembro de la familia"
+    plain_text: "No tener ahorros ni bienes (sin contar tu vivienda) muy altos: el límite es de unos 39.600 € para una persona y sube con cada miembro de la familia"
     changeable: false
     citation: boe-imv-art-11
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "wealth_eur", op: "<", limit: "1.5 * 26409.60 * min(1 + 0.4 * (adults + minors - 1), 2.6)", label: "tus ahorros y bienes, sin contar tu vivienda,", unit: "€"}
     field: wealth.net_eur
-    oracle: "wealth.net_eur < 1.5 * 23717 * min(1 + 0.4 * (household.adults + household.minors - 1), 2.6)"
+    oracle: "wealth.net_eur < 1.5 * 26409.60 * min(1 + 0.4 * (household.adults + household.minors - 1), 2.6)"

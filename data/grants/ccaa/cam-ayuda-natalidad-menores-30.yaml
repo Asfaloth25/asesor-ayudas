@@ -48,5 +48,10 @@ requirements:
     plain_text: "No haber ganado más de 30.000 € al año en tu última declaración de la renta (36.200 € si la hacéis conjunta en familia)"
     changeable: false
     citation: bocm-20211227-25-art-6
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      can_reject: false
+      all:
+        - {value: "own_monthly_eur", op: "<=", limit: "30000 / 12", label: "tus ingresos", unit: "€ al mes"}
     field: income.own_monthly_eur
     oracle: "income.own_monthly_eur * 12 <= 30000"
