@@ -142,8 +142,20 @@ header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"]{dis
 /* Streamlit widgets in the mockup's palette */
 div[data-testid="stVerticalBlockBorderWrapper"]{background:#fff;border-color:var(--aa-line) !important;border-radius:12px !important}
 .stButton button{border-radius:8px;font-weight:600}
+.stButton button[kind="secondary"], [data-testid="stPopover"] button, [data-testid="stExpander"] summary,
+[data-testid="stBaseButton-secondary"]{background:#fff !important;color:var(--aa-ink) !important;border:1px solid var(--aa-line) !important}
+.stButton button[kind="secondary"] p, [data-testid="stPopover"] button p, [data-testid="stExpander"] summary p{color:var(--aa-ink) !important}
+.stButton button[kind="secondary"]:hover{border-color:var(--aa-navy) !important;color:var(--aa-navy) !important}
+.stButton button[kind="secondary"]:disabled{background:#F5F6F8 !important;color:#8C97A6 !important}
+.stButton button[kind="secondary"]:disabled p{color:#8C97A6 !important}
+.stApp input, .stApp textarea, [data-testid="stChatInput"] textarea{background:#fff !important;color:var(--aa-ink) !important}
+[data-testid="stExpander"] details{background:#fff;border-color:var(--aa-line) !important}
+.stApp [data-testid="stMarkdownContainer"] table{font-size:14px;border-collapse:collapse;color:var(--aa-ink)}
+.stApp [data-testid="stMarkdownContainer"] th{background:var(--aa-soft);color:var(--aa-navy);font-weight:600}
+.stApp [data-testid="stMarkdownContainer"] th, .stApp [data-testid="stMarkdownContainer"] td{border:1px solid var(--aa-line);padding:6px 10px}
 .stButton button[kind="primary"]{background:var(--aa-navy);border-color:var(--aa-navy);color:#fff}
-.stButton button[kind="primary"]:disabled{background:#C9D1DC;border-color:#C9D1DC;color:#fff}
+.stButton button[kind="primary"]:disabled{background:#DDE2E9;border-color:#C9D1DC;color:#3A4555}
+.stButton button[kind="primary"]:disabled p{color:#3A4555 !important}
 .st-key-presets .stButton button{justify-content:flex-start;padding:10px 14px}
 .st-key-presets .stButton button > div{justify-content:flex-start;width:100%}
 .st-key-presets .stButton button p{text-align:left}
@@ -191,15 +203,15 @@ HOW = """<h2 id="como" class="aa-h2">Cómo funciona</h2>
 <div class="aa-steps">
 <div class="aa-step"><small>1</small><b>Entrevista</b><span>Apunta lo que cuentas como hechos breves y pregunta de una en una, la que más requisitos resuelve. Máx. 10 preguntas. «No sé» siempre vale.</span></div>
 <div class="aa-step"><small>2</small><b>Orquestador</b><span>Se queda con las ayudas que corresponden a tu municipio (estatales, de la Comunidad y del Ayuntamiento).</span></div>
-<div class="aa-step par"><small>3 · en paralelo</small><b>Evaluadores × ayuda</b><span>Cada uno ve tus hechos y la ficha de su ayuda, con el texto legal literal. Marca cada requisito ✓, ✗ o ?, citando el hecho en que se apoya. Sin hecho que lo respalde, ?.</span></div>
+<div class="aa-step par"><small>3 · en paralelo</small><b>Evaluadores × ayuda</b><span>Cada uno ve tus hechos, la ficha de su ayuda con el texto legal literal y los artículos del BOE que encuentra el buscador (RAG) para cada requisito. Marca cada requisito ✓, ✗ o ?, citando el hecho en que se apoya. Sin hecho que lo respalde, ?.</span></div>
 <div class="aa-step"><small>4</small><b>Clasificador</b><span>Código, no el modelo: todo ✓ → puedes; algún ? y ningún ✗ → podrías; un solo ✗ cambiable → casi.</span></div>
 <div class="aa-step"><small>5</small><b>Informe</b><span>En palabras claras, con el artículo citado y el enlace a la sede de cada ayuda.</span></div>
 </div>
 <div class="aa-card" style="margin-top:16px"><h3>De dónde sale el texto legal</h3><p>Cada ayuda tiene una
 <b>ficha</b>: sus requisitos copiados literalmente de la norma (descargada de la API de datos abiertos del
 BOE, con su fecha), una versión en palabras claras y si el requisito se puede cambiar. Cada ficha la
-revisa a mano una persona del equipo (las actuales están todavía en revisión). El evaluador trabaja
-sobre esa ficha, no sobre lo que el modelo recuerde de la ley.</p></div>
+revisa a mano una persona del equipo: las 15 actuales se revisaron contra la norma el 28/11/2026. El evaluador
+trabaja sobre esa ficha, no sobre lo que el modelo recuerde de la ley.</p></div>
 <div class="aa-arch">
 <div>Tu navegador</div><span>→</span>
 <div>Esta web<small>Streamlit, fuera de la DGX</small></div><span>→</span>
@@ -228,12 +240,13 @@ universidad donde funciona el modelo. No se envían a empresas de inteligencia a
 
 FOOTER = """<div class="aa-bleed aa-footer"><div class="aa-wrap">
 <span>Herramienta de orientación. No es un organismo oficial ni emite resoluciones.</span>
-<span>Javier Escobar · Javi Ahumada · Marcos — Modelos Generativos Profundos · MIA · ICAI · 2026</span>
+<span>Javier Escobar · Javier Ahumada · Marcos Garrido — Modelos Generativos Profundos · MIA · ICAI · 2026</span>
 </div></div>"""
 
-RESULTS_PENDING = """<div class="aa-card"><h3>Cómo lo medimos</h3><ul class="aa-list">
+METHOD = """<div class="aa-card"><h3>Cómo lo medimos</h3><ul class="aa-list">
 <li><b>Casos:</b> 30 perfiles inventados de Madrid, de 10 tipos (madre sola, parado mayor de 52, joven de
-alquiler…), escritos en registro coloquial, de baja alfabetización y de español no nativo.</li>
+alquiler…), escritos en registro coloquial, de baja alfabetización y de español no nativo. Los genera
+código con una semilla fija, con valores cerca de los umbrales de cada ayuda; no los escribe el modelo.</li>
 <li><b>Respuesta correcta:</b> la calcula código a partir de los requisitos de cada ficha y del perfil
 oculto, nunca el modelo.</li>
 <li><b>Conversación:</b> otro modelo hace de ciudadano: responde desde el perfil oculto y dice «No sé»
@@ -242,7 +255,9 @@ a lo que esa persona no sabría.</li>
 <li><b>Métricas:</b> acierto por ayuda (sección) y por requisito (✓ ✗ ?), falsos «Puedes solicitar»
 (el error que más daño hace), ayudas «Casi» encontradas, y coste: preguntas, llamadas al modelo,
 tokens y segundos por consulta.</li>
-</ul><p class="aa-muted" style="margin-top:8px">Los números aparecerán aquí cuando termine la evaluación.</p></div>"""
+</ul>"""
+
+RESULTS_PENDING = METHOD + """<p class="aa-muted" style="margin-top:8px">Los números aparecerán aquí cuando termine la evaluación.</p></div>"""
 
 MAINTENANCE = """<div class="aa-maint"><b>En mantenimiento.</b> Ahora mismo no hay ningún asesor encendido.
 El asistente se enciende para las demostraciones; mientras tanto puedes leer cómo funciona y ver los resultados.</div>"""

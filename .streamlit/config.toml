@@ -1,0 +1,10 @@
+# Streamlit Community Cloud and `streamlit run web/app.py` (from the repo root) read this file.
+# The page has its own light palette (web/render.py); without this, a visitor whose system is in
+# dark mode gets Streamlit's dark widgets under our dark text: unreadable buttons.
+[theme]
+base = "light"
+primaryColor = "#1F3A63"
+backgroundColor = "#F5F6F8"
+secondaryBackgroundColor = "#EEF2F8"
+textColor = "#1B2430"
+font = "sans serif"

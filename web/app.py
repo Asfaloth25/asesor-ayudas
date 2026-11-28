@@ -263,6 +263,7 @@ st.html(render.HOW)
 st.html('<h2 id="resultados" class="aa-h2">Resultados</h2>')
 results_md = Path(__file__).resolve().parent / "resultados.md"
 if results_md.exists():
+    st.html(render.METHOD + "</div>")
     with st.container(border=True):
         st.markdown(results_md.read_text(encoding="utf-8"))
 else:
