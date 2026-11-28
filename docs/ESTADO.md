@@ -141,7 +141,7 @@ ASESOR_WEB_EXTRA_BACKEND=http://localhost:8061 uv run --group web streamlit run 
 **Endpoint del modelo (avisos del profesor):** el servicio del curso está en
 **`http://0.0.0.0:8001/v1`** (`localhost` ya no vale) y **pide clave API**, la del aviso del
 profesor. La clave va solo en el `.env` de la DGX (`ASESOR_LLM_API_KEY`), que está en
-`.gitignore`: **nunca en el repositorio**, que se hará público. El puerto 8001 es **reservado**:
+`.gitignore`: **nunca en el repositorio**, que es público. El puerto 8001 es **reservado**:
 ningún alumno debe desplegar nada en él. Nuestros puertos: API en
 **8080**, vLLM propio del plan B en **8011**, demo simulada en **8061**. Nunca 8000 ni 8001.
 
