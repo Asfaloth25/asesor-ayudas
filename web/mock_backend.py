@@ -1,7 +1,7 @@
 """Demo backend with simulated answers (interface 6), for building and showing the web without the DGX.
 
-    uv run uvicorn web.mock_backend:app --port 8001
-    ASESOR_WEB_EXTRA_BACKEND=http://localhost:8001 uv run --group web streamlit run web/app.py
+    uv run uvicorn web.mock_backend:app --port 8061
+    ASESOR_WEB_EXTRA_BACKEND=http://localhost:8061 uv run --group web streamlit run web/app.py
 
 It replays one scripted interview (preset «Madre sola con 2 hijos»). What is real and what is not:
 

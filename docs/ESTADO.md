@@ -84,11 +84,16 @@ uv run python -m eval.run_eval --run humo --limit 2 --arch multi,single --budget
 uv run python -m eval.analyze results/humo.jsonl
 
 # Web con la demo de respuestas simuladas
-uv run uvicorn web.mock_backend:app --port 8001
-ASESOR_WEB_EXTRA_BACKEND=http://localhost:8001 uv run --group web streamlit run web/app.py
+uv run uvicorn web.mock_backend:app --port 8061
+ASESOR_WEB_EXTRA_BACKEND=http://localhost:8061 uv run --group web streamlit run web/app.py
 ```
 
 ## La DGX: cómo se lanzó la evaluación
+
+**Endpoint del modelo (aviso de Mikel, 28/11):** el servicio del curso está ahora en
+**`http://localhost:8001/v1`** (escucha en `0.0.0.0:8001`). Ese puerto es **reservado**: ningún
+alumno debe desplegar nada en él (pararon el servidor que lo ocupaba). Nuestros puertos: API en
+**8080**, vLLM propio del plan B en **8011**, demo simulada en **8061**. Nunca 8000 ni 8001.
 
 **Ya resuelto (28/11).** Marcos lanzó todos los experimentos desde una terminal de la DGX con
 `bash deploy/run_todo.sh` (comprueba el modelo, hace humo y lanza la cola; es reanudable). Para
@@ -144,7 +149,7 @@ deja los `.jsonl`, los `.md` de `analyze` y `fallos.md` en `jobs/done/<job>/`. T
 la 030: unas 3 h. Se puede parar un job con `jobs/<nombre>.stop` (commit y push).
 
 **Plan B (no lanzado):** si el modelo del curso no aparece, `job_lib.sh` sabe servir un modelo
-propio con vLLM en la porción MIG 1g.18gb de la sesión: poner en el job
+propio con vLLM en la porción MIG 1g.18gb de la sesión (puerto 8011): poner en el job
 `export LOCAL_LLM=Qwen/Qwen3-8B-FP8 LOCAL_LLM_NAME=qwen3-8b-fp8` antes del `source`. No está
 probado en la DGX; el informe tendría que decir que el modelo es otro.
 
@@ -154,9 +159,9 @@ Sin runner también vale: en una terminal de la DGX con el endpoint en `.env`,
 ## La demo en directo
 
 ```bash
-# DGX, en otro tmux (la API en el 8080 para no chocar con el modelo en el 8000)
+# DGX, en otro tmux (la API en el 8080; el 8001 es del servicio del curso y está reservado)
 cd ~ && git clone https://github.com/Asfaloth25/asesor-ayudas.git asesor-main && cd asesor-main
-printf 'ASESOR_LLM_BASE_URL=<URL>\nASESOR_OWNER=main\nASESOR_API_PORT=8080\n' >> .env
+printf 'ASESOR_LLM_BASE_URL=http://localhost:8001/v1\nASESOR_OWNER=main\nASESOR_API_PORT=8080\n' >> .env
 grep -hE '^(NGROK_AUTHTOKEN|NGROK_ARGS)=' ~/arca-runner/.env >> .env   # el ngrok de ARCA
 source deploy/dgx_env.sh && tmux new -s api 'bash deploy/serve_ngrok.sh'
 ```

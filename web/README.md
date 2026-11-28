@@ -10,8 +10,8 @@ resultados y pie.
 uv sync --group web
 
 # Sin DGX: demo con respuestas simuladas + web
-uv run uvicorn web.mock_backend:app --port 8001
-ASESOR_WEB_EXTRA_BACKEND=http://localhost:8001 uv run --group web streamlit run web/app.py
+uv run uvicorn web.mock_backend:app --port 8061
+ASESOR_WEB_EXTRA_BACKEND=http://localhost:8061 uv run --group web streamlit run web/app.py
 
 # Contra el backend real en local (esqueleto o agente con modelo)
 uv run uvicorn asesor.api.app:app --port 8000
