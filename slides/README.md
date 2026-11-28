@@ -27,12 +27,9 @@ preguntas) · E4 y ablación · los 5 falsos «Puedes» · demo · escalabilidad
 Los números son los de `results/` (los mismos que `report/tabla_*.tex`). Si se repite la
 evaluación, hay que copiarlos a mano en las diapositivas 9, 13, 14, 15 y 18.
 
-## Lo que falta (en rojo en el PDF)
+## Datos del principio de `presentacion.tex`
 
-Al principio de `presentacion.tex`:
-
-- `\apellidoMarcos`: el apellido de Marcos.
-- `\urlLanding`: la URL de la landing, cuando esté publicada en Streamlit Community Cloud.
+`\apellidoMarcos`, `\urlRepo` y `\urlLanding` (https://asesor-ayudas.streamlit.app). Ya no queda nada en rojo.
 
 ## Capturas de la demo
 
