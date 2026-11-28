@@ -61,7 +61,7 @@ def test_the_reviewers_case_is_decided_by_code_with_the_2026_limit():
 
 def test_code_overrules_a_model_that_moves_the_limit():
     m = imv_marks("yes", q(household_monthly_eur=800, adults=1, minors=0))["vulnerabilidad_ingresos"]
-    assert m.mark == "no" and "llega o pasa del límite" in m.explanation
+    assert m.mark == "no" and "llegan o pasan del límite" in m.explanation
 
 
 def test_without_figures_the_models_mark_stands():
@@ -221,3 +221,11 @@ def test_unknown_household_size_can_confirm_but_never_reject():
     per_person = Comparison(value="household_monthly_eur * 12 / (adults + minors)", op="<", limit="8400", label="la renta por persona")
     assert checks.compare(per_person, q(household_monthly_eur=600)).mark == "yes"  # 7.200 €/year even alone
     assert checks.compare(per_person, q(household_monthly_eur=900)).mark == "unknown"
+
+
+def test_explanations_agree_in_number():
+    plural = Comparison(value="household_monthly_eur", op="<", limit="700", label="los ingresos de tu hogar", unit="€ al mes")
+    singular = Comparison(value="rent_eur", op="<=", limit="600", label="tu alquiler", unit="€ al mes")
+    assert "Los ingresos de tu hogar (500 € al mes) están por debajo" in checks.compare(plural, q(household_monthly_eur=500)).sentence
+    assert "llegan o pasan del límite" in checks.compare(plural, q(household_monthly_eur=900)).sentence
+    assert "Tu alquiler (650 € al mes) pasa del límite" in checks.compare(singular, q(rent_eur=650)).sentence
