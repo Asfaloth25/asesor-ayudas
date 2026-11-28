@@ -1,5 +1,12 @@
 # Fallos analizados: noche (multi, 10 preguntas)
 
+Resumen (el mismo que en el informe, §5 «Fallos»): los 5 falsos *puedes* tienen la misma causa y
+ninguno contradice la ley. La persona no sabe los ingresos o el patrimonio de su hogar, así que el
+oro los deja como desconocidos; pero da los suyos y vive sola (o sola con sus hijos), y el
+evaluador deduce bien el total. El fallo está en la evaluación: la máscara de «no sabe» va por
+campo y no por hecho, y la pregunta con umbral invita a contestar. Aun así, un asesor prudente
+confirmaría que en casa no entran otros ingresos antes de decir *puedes*.
+
 ## p000 · es-inss-complemento-ayuda-infancia · falso puedes
 
 Predicho **puedes**, oro **podrias** (multi, 10 preguntas, 10 hechas).
@@ -51,7 +58,7 @@ Predicho **puedes**, oro **podrias** (multi, 10 preguntas, 10 hechas).
 | menores_en_hogar | yes | yes | Cumple este requisito porque vives con dos hijos, uno de los cuales tiene menos de 3 años y el otro está en la escuela, por lo que ambos son menores de edad. |
 | patrimonio_150 | yes | unknown | Cumple este requisito porque tus ahorros y bienes (menos de 23.700 €) están por debajo del límite máximo de patrimonio para una familia de tres personas. |
 
-Causa (entrevista / evidencia / evaluador): _por rellenar_
+Causa: **evaluación**, no el sistema. El perfil marca que no sabe los ingresos ni el patrimonio del hogar, así que el oro los deja en «?». Ella da los suyos (500 €/mes) y vive sola con sus hijos: el evaluador deduce bien que el total del hogar es ese. Además, el ciudadano simulado contesta a una pregunta cerrada con umbral («¿más de 23.700 €?») sobre un dato que no debería saber. Con el perfil completo sería *puedes*.
 
 ## p003 · es-inss-ingreso-minimo-vital · falso puedes
 
@@ -102,7 +109,7 @@ Predicho **puedes**, oro **podrias** (multi, 10 preguntas, 9 hechas).
 | residencia_un_ano | yes | yes | Cumples el requisito porque llevas más de 10 años viviendo legalmente en España, lo que supera el mínimo de un año exigido. |
 | vulnerabilidad_ingresos | yes | unknown | Cumples el requisito porque no tienes ingresos, por lo que tu renta mensual es inferior al umbral de vulnerabilidad económica. |
 
-Causa (entrevista / evidencia / evaluador): _por rellenar_
+Causa: **evaluación**. El perfil marca los ingresos del hogar como desconocidos, pero la persona dice «no entra nada» y «vivo solo»: el hogar es él y el evaluador acierta al deducir que cumple. Con el perfil completo sería *puedes*.
 
 ## p020 · es-inss-complemento-ayuda-infancia · falso puedes
 
@@ -156,7 +163,7 @@ Predicho **puedes**, oro **podrias** (multi, 10 preguntas, 10 hechas).
 | menores_en_hogar | yes | yes | Cumple este requisito porque vives con dos hijos, uno de los cuales es menor de 3 años y el otro está en edad escolar, por lo que ambos son menores de 18 años. |
 | patrimonio_150 | yes | yes | Cumple este requisito porque declaras no tener ahorros ni propiedades, por lo que tu patrimonio neto es cero, lo cual está por debajo del límite legal. |
 
-Causa (entrevista / evidencia / evaluador): _por rellenar_
+Causa: **evaluación**. Mismo caso que p000: da sus ingresos (500 €/mes) y vive sola con sus hijos, así que el ingreso del hogar se deduce; el oro lo deja en «?» porque la máscara de «no sabe» va por campo y no por hecho. Con el perfil completo sería *puedes*.
 
 ## p023 · es-inss-ingreso-minimo-vital · falso puedes
 
@@ -208,7 +215,7 @@ Predicho **puedes**, oro **podrias** (multi, 10 preguntas, 9 hechas).
 | residencia_un_ano | yes | yes | Cumples el requisito porque llevas 40 años viviendo legalmente en España, lo que supera con creces el año mínimo exigido. |
 | vulnerabilidad_ingresos | yes | unknown | Cumples el requisito porque tus ingresos de 300 € al mes son inferiores al umbral de vulnerabilidad para una persona que vive sola. |
 
-Causa (entrevista / evidencia / evaluador): _por rellenar_
+Causa: **evaluación**. Dice «entran 300 euros al mes, solo yo vivo en la casa»: el ingreso del hogar es el suyo. El oro lo deja en «?» por la máscara por campo. Con el perfil completo sería *puedes*.
 
 ## p026 · es-inss-complemento-ayuda-infancia · falso puedes
 
@@ -262,4 +269,4 @@ Predicho **puedes**, oro **podrias** (multi, 10 preguntas, 10 hechas).
 | menores_en_hogar | yes | yes | Cumple el requisito porque vives con 5 personas y mencionas que tienes hijos, lo que indica que hay menores en el hogar. |
 | patrimonio_150 | yes | unknown | Cumple el requisito porque declaras que no tenéis ahorros ni propiedades por valor de más de 23.000 €, una cifra muy por debajo del límite legal. |
 
-Causa (entrevista / evidencia / evaluador): _por rellenar_
+Causa: **evaluación** (ciudadano simulado). El perfil marca el patrimonio como desconocido, pero ante la pregunta con umbral («¿más de 23.000 €?») el ciudadano simulado contesta «no tenemos ahorros ni propiedades». El evaluador usa ese hecho, como debe. Con el perfil completo sería *puedes*. Arreglo: que la máscara de «no sabe» se aplique también a preguntas con umbral.

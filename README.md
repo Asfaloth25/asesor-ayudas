@@ -5,7 +5,7 @@ Proyecto final de Modelos Generativos Profundos (MIA). Es un sistema multiagente
 Modelo: Qwen3.8-27B-FP8 (`qwen3.8-27b-fp8`), sin re-entrenar, a través del servicio central de inferencia de la DGX.
 
 > **¿Coges el proyecto ahora? Empieza por [docs/ESTADO.md](docs/ESTADO.md)**: qué está hecho,
-> qué falta para el domingo, cómo lanzar la evaluación en la DGX y por qué aún no hay resultados.
+> qué falta para la entrega y la presentación, y cómo repetir la evaluación en la DGX.
 
 ## Puesta en marcha
 
@@ -71,21 +71,24 @@ simulado) y límites por sesión; `web/` en Streamlit con demo sin modelo (`web/
 Informe (W9): `report/informe.tex` (`tectonic -X compile report/informe.tex`).
 
 RAG (W2): `uv run python -m asesor.rag.corpus` descarga del BOE las normas completas
-(`data/corpus/corpus.yaml`), las trocea por apartados (unos 600 fragmentos) y calcula los
+(`data/corpus/corpus.yaml`), las trocea por apartados (671 fragmentos) y calcula los
 embeddings con un MiniLM multilingüe preentrenado (fastembed, en CPU; se descarga una vez a
 `data/corpus/models/`). La recuperación es híbrida, BM25 más embeddings fusionados con RRF, y
 solo busca en los documentos de cada ayuda. `ASESOR_RAG_MODE=hybrid|bm25|off`.
 Evidencia del evaluador, para el experimento: `--evidence cards|rag|both` (o `EVIDENCE=` en
 `deploy/run_eval_noche.sh`). El agente único (A) usa siempre las fichas.
 
-Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)): endpoint del modelo en la DGX y
-resultados de la evaluación, fichas del Ayuntamiento, revisión humana de las fichas, publicar
-backend y web.
+Resultados de la evaluación en `results/` (resumen en `web/resultados.md`) y en el informe.
+Diapositivas en LaTeX: `slides/presentacion.pdf` (con notas del orador en
+`slides/presentacion-notas.pdf`; ver `slides/README.md`).
+
+Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)): publicar backend y web, fichas del
+Ayuntamiento, el apellido de Marcos y la URL de la landing.
 
 ## Documentación
 
 - [docs/ESTADO.md](docs/ESTADO.md): **estado actual y relevo** (empezar aquí).
-- [report/informe.tex](report/informe.tex): informe técnico (borrador, [cómo compilarlo](report/README.md)).
+- [report/informe.tex](report/informe.tex): informe técnico, 3 páginas ([cómo compilarlo](report/README.md)).
 - [docs/enunciado.md](docs/enunciado.md): enunciado del proyecto en texto ([PDF original](docs/enunciado.pdf)).
 - [docs/propuesta.md](docs/propuesta.md): propuesta aprobada por el equipo docente.
 - [docs/superpowers/specs/2026-11-24-grant-assessor-design.md](docs/superpowers/specs/2026-11-24-grant-assessor-design.md): documento de diseño.

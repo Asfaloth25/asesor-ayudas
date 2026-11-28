@@ -1,20 +1,25 @@
-# Estado del proyecto y relevo (27/11/2026, noche)
+# Estado del proyecto (28/11/2026, noche)
 
-Para quien coja el proyecto mañana (Marcos). Qué hay hecho, dónde está, cómo se usa y qué falta
-para entregar el **domingo 29**. Todo está en `main`; las demás ramas son históricas.
+Qué hay hecho, dónde está, cómo se usa y qué falta para entregar el **domingo 29** (repositorio,
+landing e informe por Moodle) y presentar el **1 o 2 de diciembre**. Todo está en `main`; las demás
+ramas son históricas.
 
 ## Resumen en cinco líneas
 
 1. El sistema funciona de punta a punta: entrevista, evaluadores por ayuda, clasificador,
-   informe, API, web y evaluación. 103 tests en verde (`uv run pytest -q`).
+   informe, API, web y evaluación. 116 tests en verde (`uv run pytest -q`).
 2. **15 fichas** (11 estatales, 4 de la Comunidad de Madrid), revisadas contra la ley el 28/11 (`reviewed: true`; ver `docs/revision_ia.yaml` y `docs/revision_humana.yaml`).
    **0 del Ayuntamiento**: madrid.es bloquea las descargas automáticas (ver «Qué falta»).
-3. **No hay resultados todavía.** La evaluación necesita el modelo del curso, y desde nuestra
-   sesión de la DGX no responde (detalles en «La DGX»). Todo está preparado para lanzarla en
-   cuanto haya endpoint.
-4. El informe (`report/informe.tex`, 2 de 3 páginas) y las diapositivas están escritos; faltan los
-   números, marcados en rojo como `[PENDIENTE]`.
-5. La web (Streamlit) funciona con una demo sin modelo; falta publicarla y apuntarla al backend.
+3. **Evaluación completa** (28/11, Marcos, en la DGX con `deploy/run_todo.sh`): E1/E2, E3 con
+   Qwen, E4, ablación sin repregunta y *thinking*. Resultados en `results/`; los 5 fallos con su
+   causa en `results/fallos.md`. Mejor configuración (B, 10 preguntas): 74 % de acierto de sección
+   y macro-F1 0,53, frente al 77 % y 0,22 de «siempre no aplica». **El acierto no supera a la línea
+   base trivial; el F1 la dobla**: el informe lo dice así y hay que defenderlo así.
+4. El informe (`report/informe.tex`, 3 páginas) está completo salvo el apellido de Marcos y la URL
+   de la landing. Las **diapositivas** están en LaTeX con todos los números:
+   `slides/presentacion.pdf` y, con notas del orador, `slides/presentacion-notas.pdf`.
+5. La web (Streamlit) funciona con una demo sin modelo y muestra `web/resultados.md`; falta
+   publicarla y apuntarla al backend.
 
 ## Qué hay en el repo
 
@@ -28,11 +33,13 @@ para entregar el **domingo 29**. Todo está en `main`; las demás ramas son hist
 | `data/personas/` | 30 personas sintéticas con etiquetas del oráculo | Marcos; Javier: campos nuevos y oro con «podrías» |
 | `eval/` | `run_eval`, `analyze`, `failures`, `oracle`, `citizen`, `gen_personas`, `rag_rewrite_eval` | Marcos; Javier: métricas, fallos |
 | `web/` | Landing + demo en Streamlit, y `mock_backend.py` (demo con respuestas simuladas) | Javier |
-| `deploy/` | DGX: `dgx_env.sh`, `serve_ngrok.sh`, `check_llm.py`, `run_eval_noche.sh`, `dgx_runner.sh`, `job_lib.sh` | Marcos y Javier |
-| `report/` | Informe técnico en LaTeX | Javier |
+| `deploy/` | DGX: `dgx_env.sh`, `serve_ngrok.sh`, `check_llm.py`, `run_eval_noche.sh`, `dgx_runner.sh`, `job_lib.sh`, `run_todo.sh` (toda la evaluación) | Marcos y Javier |
+| `report/` | Informe técnico en LaTeX | Javier; Marcos: resultados y análisis |
+| `slides/` | Diapositivas en LaTeX (Beamer) y PDF, con notas del orador | Javier |
+| `results/` | Resultados de la evaluación (`.jsonl`, `.md` de `analyze`, `fallos.md`) | Marcos |
 | `docs/` | Enunciado, propuesta, diseño, plan, interfaces, este documento | todos |
 
-## Cambios de esta noche que conviene conocer
+## Cambios del 27/11 que conviene conocer
 
 - **El evaluador ya no puede marcar ✓/✗ sin citar un hecho que exista**: si lo hace, el código lo
   convierte en `?` (`asesor/agents/evaluator.py`, `to_assessment`).
@@ -71,7 +78,7 @@ y `uv run pytest -q` (hay tests de que cada cita tiene su fuente y cada oráculo
 
 ```bash
 uv sync --all-groups
-uv run pytest -q                                   # 103 tests
+uv run pytest -q                                   # 116 tests
 uv run uvicorn asesor.api.app:app --port 8000      # API sin modelo (demo)
 uv run python -m eval.run_eval --run humo --limit 2 --arch multi,single --budget 0,10 --include-unreviewed
 uv run python -m eval.analyze results/humo.jsonl
@@ -81,15 +88,18 @@ uv run uvicorn web.mock_backend:app --port 8001
 ASESOR_WEB_EXTRA_BACKEND=http://localhost:8001 uv run --group web streamlit run web/app.py
 ```
 
-## La DGX: qué pasó y cómo lanzar la evaluación
+## La DGX: cómo se lanzó la evaluación
 
-**El problema.** El cuaderno de clase `agent_guardrails` dice que en la DGX el modelo
+**Ya resuelto (28/11).** Marcos lanzó todos los experimentos desde una terminal de la DGX con
+`bash deploy/run_todo.sh` (comprueba el modelo, hace humo y lanza la cola; es reanudable). Para
+repetirlos, lo mismo. Lo que sigue es el historial del 27/11 y el runner por git, por si hace falta.
+
+**El problema del 27/11.** El cuaderno de clase `agent_guardrails` dice que en la DGX el modelo
 `qwen3.8-27b-fp8` está en `http://localhost:8000/v1`. Desde nuestra sesión (usuario 202200872,
 terminal de Open OnDemand) ese puerto **rechaza la conexión** (`curl` → `000`). La sesión trae
 una variable `base_url=http://10.245.0.12:30865`, pero responde 401 a todo y no hay clave: no es
 el modelo. La guía del HPC está tras el login de la universidad y no la pudimos leer.
-**Lo primero mañana:** averiguar cómo se llega al modelo (guía del HPC, la app de OnDemand que se
-usó en clase, o preguntar al profesor). Prueba rápida en la DGX:
+Prueba rápida de un endpoint en la DGX:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' -m 10 <URL>/models     # 200 = vale
@@ -157,22 +167,30 @@ Community Cloud (share.streamlit.io → repo `Asfaloth25/asesor-ayudas`, rama `m
 
 ## Qué falta, por orden
 
-1. **Endpoint del modelo** y lanzar la evaluación (arriba). Es lo que más pesa en la nota.
-2. **Rellenar resultados**:
-   - `report/informe.tex`: tabla E1/E2, E3 con Qwen, análisis y los 5 fallos (buscar `pend{`).
-   - `web/resultados.md` (la landing lo muestra si existe): la tabla de `analyze`.
-   - Diapositivas: 17 escritas con notas del orador. El original es una presentación de Claude
-     privada de Javier (compartir o exportar a PPTX/PDF); copia legible en `slides/borrador/`
-     (ver `slides/README.md`).
-3. **Fichas del Ayuntamiento** (ninguna): bajar a mano estos PDF de madrid.es (bloquea bots) y
-   hacer fichas como las de la Comunidad: la Ordenanza de prestaciones económicas, el Decreto de
-   28/10/2024 de la Instrucción (Tarjeta Familias) y su Anexo I.
-4. ~~Revisión humana de las 15 fichas~~: hecha el 28/11 (`reviewed: true`).
-5. **Publicar**: backend + ngrok, `web/backends.json`, Streamlit Cloud.
-6. Pendientes menores del informe: apellido de Marcos, URLs, una cifra de no solicitud con fuente.
+Hecho el 28/11: evaluación completa, resultados en el informe y en `web/resultados.md`, los 5
+fallos analizados, revisión de las 15 fichas, diapositivas en LaTeX con los números, URL del
+repositorio en el informe y en las diapositivas.
+
+1. **Publicar** (para la entrega del domingo): backend + ngrok en la DGX (ver «La demo en
+   directo»), su URL en `web/backends.json` (`main`), y la web en Streamlit Community Cloud
+   (share.streamlit.io → `Asfaloth25/asesor-ayudas`, rama `main`, `web/app.py`).
+2. **El repositorio es privado.** Para entregarlo por Moodle hay que hacerlo público o invitar al
+   profesor (Settings → Collaborators en GitHub).
+3. **Dos datos en rojo** en el informe y las diapositivas: el apellido de Marcos
+   (`report/informe.tex`, línea del autor; `slides/presentacion.tex`, `\apellidoMarcos`) y la URL
+   de la landing cuando esté publicada (`\pend{URL}` en el informe; `\urlLanding` en las
+   diapositivas). Después, recompilar los dos PDF con `tectonic`.
+4. **Fichas del Ayuntamiento** (ninguna; opcional): bajar a mano de madrid.es (bloquea bots) la
+   Ordenanza de prestaciones económicas, el Decreto de 28/10/2024 de la Instrucción (Tarjeta
+   Familias) y su Anexo I, y hacer fichas como las de la Comunidad. Si se añaden, hay que regenerar
+   las personas y repetir la evaluación, así que, con la entrega el domingo, mejor dejarlo como
+   limitación (ya lo es en el informe y en las diapositivas).
+5. **Ensayar la demo** con el backend real: la diapositiva 16 tiene capturas de la demo simulada
+   por si la DGX no responde.
 
 ## Ramas
 
 `main` es la buena. `dgx` = `main` + cola de jobs y logs de la DGX (no se mezcla en `main` salvo
 resultados). `integracion`, `w1-*`, `w6-api`, `w7-web-streamlit`, `w8-eval-fixes`, `w9-informe`
-ya están dentro de `main` y se pueden borrar.
+ya están dentro de `main` y se pueden borrar. `w10-slides-latex`: diapositivas en LaTeX y esta
+puesta al día (pendiente de mezclar).
