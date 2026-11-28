@@ -182,16 +182,19 @@ la web y a la evaluación: los números son del sistema real.}
 \begin{columns}[T,onlytextwidth]
 \column{.48\textwidth}
 \tarjeta{\color{white}La sección}{Reglas fijas sobre las marcas. El modelo nunca elige «Puedes solicitar».}\par\medskip
-\tarjeta{\color{white}Las citas legales}{Solo fragmentos del BOE que se recuperaron de verdad.}
+\tarjeta{\color{white}Las citas y los fallos}{Solo fragmentos del BOE recuperados de verdad. JSON
+validado y, si falla, «falta dato»: nunca «cumple».}
 \column{.48\textwidth}
 \tarjeta{\color{white}Los hechos citados}{Una marca \si\ o \no\ sin un hecho citado que exista
 pasa a ?. Ids inventados, fuera.}\par\medskip
-\tarjeta{\color{white}Los fallos}{JSON validado, un reintento y, si falla, «falta dato»: nunca «cumple».}
+\tarjeta{\color{white}Las cifras}{El modelo extrae ingresos, hogar y ahorros; el código los compara
+con el límite de la ficha.}
 \end{columns}
 \note{Esta es la idea que queremos que os llevéis. El LLM hace lo que solo él puede hacer,
-interpretar, y todo lo que tiene consecuencias lo comprueba código con tests. Ya está en código
-que una marca de cumple o no cumple necesita un hecho citado que exista; si no, se convierte en
-falta dato. Lo que aún no comprobamos es que ese hecho de verdad respalde la marca.}
+interpretar, y todo lo que tiene consecuencias lo comprueba código con tests. Una marca de
+cumple o no cumple necesita un hecho citado que exista. Y las cifras: en una prueba el modelo
+marcó que cumplía con 700 euros frente a un límite de unos 650, diciendo que el límite «ronda
+los 650-700». Ahora el modelo solo saca la cifra y el código compara.}
 \end{frame}}
 
 % =================================================================================== 7. Fichas
@@ -213,6 +216,7 @@ inscripción como demandante de empleo…»\par\smallskip
 \item \textbf{15 fichas}: 11 estatales y 4 de la Comunidad. Ayuntamiento: ninguna aún (bases solo en PDF).
 \item \textbf{Revisadas}: texto literal comprobado contra el BOE (40 de 51 requisitos; 11 citan
 el BOCM). Revisión con LLM y norma delante: 8 correcciones y 3 dudas, validadas por una persona.
+\item \textbf{Umbrales de 2026}: PNC 8.803,20 €/año (RDL 3/2026), de la que salen IMV, CAPI y RMI; SMI 1.221 €.
 \end{itemize}
 \end{columns}
 \note{Las fichas son el activo principal. El texto legal es literal, no lo que el modelo
@@ -282,7 +286,7 @@ nombre de mi casero», porque el requisito está implícito en una definición.}
 \small
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{.34\textwidth}>{\raggedright\arraybackslash}X@{}}\toprule
 \textbf{Decisión} & \textbf{Alternativas} & \textbf{Elegida y por qué}\\\midrule
-Arquitectura & agente único · multi-agente · \emph{pipeline} fijo & Multi-agente; el único es la línea base (E1)\\
+Arquitectura & agente único · multi-agente · \emph{pipeline} fijo & Multi-agente: escala por ayuda; con 15 empata con A (E1)\\
 Sección & la decide el LLM · código & Código: auditable y con tests\\
 Perfil & campos tipados · hechos en texto & Hechos: interpretar es el valor\\
 Evidencia & fichas · RAG · ambas & Ambas; solo fichas rinde igual (E4)\\
@@ -310,8 +314,8 @@ marca y sección correctas, sin el modelo.}
 sé» a lo que esa persona no sabría. Sus tokens no cuentan.}
 \end{columns}
 \vfill
-\textbf{450 pares persona--ayuda}: 346 \emph{no aplica}, 40 \emph{puedes}, 43 \emph{podrías},
-21 \emph{casi}. Si la persona no sabe un dato decisivo, lo correcto es \emph{podrías}.
+\textbf{450 pares persona--ayuda}: 347 \emph{no aplica}, 40 \emph{puedes}, 43 \emph{podrías},
+20 \emph{casi}. Si la persona no sabe un dato decisivo, lo correcto es \emph{podrías}.
 \vfill
 \note{Nunca usamos datos personales reales. El oráculo da la respuesta correcta por código. El
 ciudadano simulado permite repetir la misma conversación con distintas configuraciones. Ojo a la
@@ -352,12 +356,12 @@ enunciado: comparar alternativas, ablación y trade-off de coste.}
 \scriptsize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}\toprule
 Config. & Secc. & F1 & Prec.\,P & Falsos\,P & Rec.\,Casi & Llam.\\\midrule
-\textbf{B, 10} & \textbf{74\,\%} & \textbf{0,53} & 64\,\% & 5 & \textbf{38\,\%} & 34,2\\
-B, 5 & 62\,\% & 0,38 & 57\,\% & 3 & 14\,\% & 25,0\\
-B, 0 & 27\,\% & 0,14 & -- & 0 & 0\,\% & 13,4\\\midrule
-A, 10 & 68\,\% & 0,48 & 56\,\% & 8 & 33\,\% & 10,3\\
-A, 5 & 61\,\% & 0,34 & 80\,\% & 1 & 5\,\% & 5,8\\
-A, 0 & 26\,\% & 0,14 & -- & 0 & 0\,\% & 1,0\\\midrule
+B, 10 & \textbf{72\,\%} & 0,49 & 50\,\% & 9 & 35\,\% & 39,7\\
+B, 5 & 63\,\% & 0,36 & 60\,\% & 2 & 10\,\% & 22,9\\
+B, 0 & 29\,\% & 0,15 & -- & 0 & 0\,\% & 13,5\\\midrule
+\textbf{A, 10} & 71\,\% & \textbf{0,52} & \textbf{67\,\%} & 5 & \textbf{40\,\%} & \textbf{11,2}\\
+A, 5 & 62\,\% & 0,32 & 67\,\% & 2 & 0\,\% & 6,8\\
+A, 0 & 28\,\% & 0,15 & -- & 0 & 0\,\% & 2,0\\\midrule
 \color{muted}Trivial & \color{muted}77\,\% & \color{muted}0,22 & \color{muted}-- & \color{muted}0 & \color{muted}0\,\% & \color{muted}0\\\bottomrule
 \end{tabular}\par\smallskip
 {\scriptsize\color{muted}B: multi-agente; A: agente único. Llamadas por consulta, sin el ciudadano simulado.}
@@ -368,9 +372,10 @@ A, 0 & 26\,\% & 0,14 & -- & 0 & 0\,\% & 1,0\\\midrule
   xlabel={\footnotesize preguntas},ticklabel style={font=\scriptsize},
   legend style={font=\scriptsize,at={(0.5,-0.32)},anchor=north,draw=none,fill=none,legend columns=3},
   axis lines=left,grid=major,grid style={line,very thin}]
-\addplot[navy,very thick,mark=*] coordinates {(0,.27)(5,.62)(10,.74)};\addlegendentry{B acierto}
-\addplot[blu,thick,mark=o,dashed] coordinates {(0,.26)(5,.61)(10,.68)};\addlegendentry{A acierto}
-\addplot[unk,very thick,mark=square*] coordinates {(0,.14)(5,.38)(10,.53)};\addlegendentry{B macro-F1}
+\addplot[navy,very thick,mark=*] coordinates {(0,.29)(5,.63)(10,.72)};\addlegendentry{B acierto}
+\addplot[blu,thick,mark=o,dashed] coordinates {(0,.28)(5,.62)(10,.71)};\addlegendentry{A acierto}
+\addplot[unk,very thick,mark=square*] coordinates {(0,.15)(5,.36)(10,.49)};\addlegendentry{B macro-F1}
+\addplot[unk,thick,mark=square,dashed] coordinates {(0,.15)(5,.32)(10,.52)};\addlegendentry{A macro-F1}
 \addplot[muted,thin,dotted,domain=-0.5:10.5] {.77};
 \node[font=\scriptsize,color=muted,anchor=south west] at (axis cs:-0.4,.77) {trivial 77\,\%};
 \addplot[muted,thin,dotted,domain=-0.5:10.5] {.22};
@@ -379,66 +384,73 @@ A, 0 & 26\,\% & 0,14 & -- & 0 & 0\,\% & 1,0\\\midrule
 \end{tikzpicture}
 \end{columns}
 \vfill
-\small\textbf{No se satura}: con 10 preguntas agota el presupuesto (9,7 de media). B gana con 10:
-+6 puntos, 5 falsos \emph{Puedes} frente a 8; cuesta 3,3$\times$ llamadas y casi el doble de tiempo.
+\small\textbf{No se satura}: con 10 preguntas agota el presupuesto (9,8 de media). \textbf{B y A
+empatan}: +2 puntos para B, IC~95\,\% [$-3$, 6]; F1 $-0{,}02$ [$-0{,}11$, 0,07]. A cuesta 3,5$\times$ menos llamadas.
 \note{Sin preguntas, las dos arquitecturas contestan «podrías» a casi todo: sin datos no se
 puede descartar nada, por eso quedan muy por debajo del 77 trivial. El acierto sube con cada
 pregunta y no se satura. Con 10 preguntas nos acercamos al 77 pero no lo superamos; donde se ve
-el valor es en el F1, que dobla al trivial: 0,53 frente a 0,22. Los errores que quedan son
-prudentes: 25 de los 40 «puedes» se quedan en «podrías». B frente a A con 10 preguntas: mejor
-en todo, a cambio de 3,3 veces más llamadas, 1,2 veces más tokens y 494 frente a 254 segundos.
-Con 5 preguntas la diferencia desaparece. Compensa cuando la latencia no es crítica.}
+el valor es en el F1, que dobla al trivial: 0,49 y 0,52 frente a 0,22. B frente a A: con los
+intervalos de confianza sobre las 30 personas, empatan, y A hace 3,5 veces menos llamadas. En la
+primera versión B ganaba 6 puntos de acierto, pero tampoco en F1. Lo decimos claro: con 15
+ayudas el multi-agente no acierta más; su argumento es que escala a cientos de ayudas sin meter
+todas las fichas en un solo contexto.}
 \end{frame}
 
 % =================================================================================== 14. E4 + ablación
-\begin{frame}{Evidencia y reevaluación}
-\eyebrow{Resultados · E4 y ablación · B, 30 personas}
+\begin{frame}{¿Quién compara las cifras con el límite?}
+\eyebrow{Resultados · E5 · 10 preguntas, mismas fichas y personas}
 \begin{columns}[c,onlytextwidth]
-\column{.5\textwidth}
+\column{.54\textwidth}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}\toprule
-Configuración & Secc. & F1 & Falsos\,P & Llam.\\\midrule
-Fichas + RAG, 10 & 74\,\% & 0,53 & 5 & 34,2\\
-Solo fichas, 10 & 73\,\% & \textbf{0,55} & \textbf{3} & 37,0\\
-Sin repregunta, 10 & 69\,\% & 0,44 & 6 & 24,1\\
-Sin repregunta, 5 & 62\,\% & 0,29 & 3 & 19,5\\\bottomrule
-\end{tabular}
-\column{.46\textwidth}
-\tarjeta{Solo fichas rinde igual}{El RAG no mejora la decisión aquí y gasta un 28\,\% más de
-tokens. Lo esperable: el oro sale de las fichas; citar el artículo no lo mide.}\par\medskip
-\tarjeta{La repregunta compensa}{Quitarla ahorra un 30\,\% de llamadas; cuesta 5 puntos, 0,09 de
-F1 y el \emph{recall} de \emph{Casi} cae del 38 al 24\,\%.}
+Cifras & Secc. & F1 & Falsos\,P (reales) & Marcas\\\midrule
+B: código & \textbf{72\,\%} & 0,49 & 9 (2) & \textbf{51\,\%}\\
+B: modelo & 68\,\% & 0,47 & 4 (1) & 41\,\%\\\midrule
+A: código & 71\,\% & 0,52 & 5 (0) & 46\,\%\\
+A: modelo & 69\,\% & 0,48 & 6 (1) & 46\,\%\\\bottomrule
+\end{tabular}\par\smallskip
+{\scriptsize\color{muted}Reales: siguen mal con el perfil completo. Marcas: acierto por requisito.
+E4 (v1): solo fichas iguala a fichas + RAG; quitar la repregunta cuesta 5 puntos.}
+\column{.43\textwidth}
+\tarjeta{El código acierta más requisitos}{En B, +10 puntos por requisito y +5 en sección
+(IC [0, 10]). Sin él vuelve el error: una habitación de 550 € aceptada (límite: 300 €).}\par\medskip
+\tarjeta{Los falsos «Puedes» suben, pero no son reales}{7 de 9: la persona da sus ingresos y el
+oro los oculta («no sabe»). Reales: 2 frente a 1.}
 \end{columns}
-\note{Dos ablaciones. Primera: el RAG, en esta evaluación, no aporta a la decisión; es honesto
-decirlo y es lo esperable, porque el oráculo usa las fichas. Lo mantenemos porque da la cita
-literal del artículo al usuario. Segunda: el bucle del orquestador, que vuelve a preguntar por
-los datos que pueden cambiar una sección, sí compensa, sobre todo en los casos «casi».}
+\note{El experimento de la última noche. Misma evaluación, mismas fichas y personas, y solo
+cambia quién compara las cifras con el límite. Con el código, B acierta 10 puntos más por
+requisito. Los falsos «puedes» suben de 4 a 9, y esto hay que explicarlo bien: 7 de los 9 serían
+«puedes» con el perfil completo. La persona dice «gano 500 euros y vivo sola con mis hijos», el
+código deduce los ingresos del hogar, y el oro, que cree que la persona no sabe ese dato, lo deja
+en desconocido. Errores reales: 2 con el código, 1 sin él. Y sin el código aparece justo el error
+que motivó el cambio: una habitación de 550 euros aceptada para el Bono Alquiler Joven.}
 \end{frame}
 
 % =================================================================================== 15. Fallos
-\begin{frame}{Los 5 falsos «Puedes», y de dónde vienen}
+\begin{frame}{Los 9 falsos «Puedes», y de dónde vienen}
 \eyebrow{Análisis de fallos · B, 10 preguntas}
-\footnotesize
-\renewcommand{\arraystretch}{1.05}\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.22\textwidth}@{}}\toprule
-\textbf{Persona} & \textbf{Ayuda} & \textbf{Qué dijo la persona} & \textbf{El oro deja en ?}\\\midrule
-p000 & CAPI & «gano 500 € al mes… solo vivo yo con mis hijos»; «no, tengo menos de 23.700 €» & ingresos y patrimonio del hogar\\
-p003 & IMV & «no entra nada, no tengo ingresos»; «vivo solo» & ingresos del hogar\\
-p020 & CAPI & «cobro 500 euros al mes»; sola con sus dos hijos & ingresos del hogar\\
-p023 & IMV & «entran 300 euros al mes, solo yo vivo en la casa» & ingresos del hogar\\
-p026 & CAPI & «¿más de 23.000 €?» — «no tenemos ahorros ni propiedades» & patrimonio del hogar\\\bottomrule
-\end{tabularx}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\tarjeta{7 son de la evaluación}{%
+IMV y CAPI (p000, p003, p010, p013, p020, p023): la persona dice «gano 500 € al mes… solo vivo
+yo con mis hijos». El total del hogar se deduce, pero el perfil marca que «no lo sabe» y el oro lo
+deja en ?. Con el perfil completo, los 7 serían \emph{Puedes}.}
+\column{.46\textwidth}
+\tarjeta{2 son errores reales}{%
+\textbf{p004, PNC}: «no trabajo ni estoy en el paro» y el extractor pone 0 € de ingresos; no
+trabajar no es no tener ingresos (corregido en su instrucción).\par\smallskip
+\textbf{p021, RMI}: el evaluador deduce un año en la Comunidad a partir de los años en España.}
+\end{columns}
 \vfill
-\footnotesize\textbf{Ninguno contradice la ley}: con el perfil completo los 5 serían \emph{Puedes}. El fallo
-está en la evaluación: la máscara de «no sabe» va por campo y no por hecho, y la pregunta con umbral
-invita a contestar. \textbf{Lección}: antes de decir \emph{Puedes}, confirmar que en casa no entran
-otros ingresos.
-\note{Fallos en lugar de cifras: los cinco falsos «puedes» de la mejor configuración tienen la
-misma causa. El perfil marca que la persona no conoce los ingresos o el patrimonio de su hogar,
-así que el oro los deja como desconocidos. Pero la persona da los suyos y vive sola o sola con
-sus hijos, y el evaluador deduce, bien, que el total del hogar es ese. En dos, el ciudadano
-simulado contesta a una pregunta cerrada con umbral sobre un dato que no debería saber. Es un
-fallo de la evaluación más que del sistema, pero un asesor prudente confirmaría el resto de
-ingresos antes de decir «puedes».}
+\footnotesize\textbf{Lección}: la máscara de «no sabe» del oro va por campo y no por hecho, y castiga
+justo lo que el código hace bien. Un asesor prudente, aun así, confirmaría que en casa no entran
+otros ingresos antes de decir \emph{Puedes}.
+\note{Los nueve falsos «puedes» de B con 10 preguntas. Siete tienen la misma causa: la persona da
+sus ingresos y vive sola o con sus hijos, así que el ingreso del hogar se deduce, pero el perfil
+dice que no conoce ese dato y el oro lo deja en desconocido. Con el perfil completo serían
+«puedes». Es un fallo de cómo medimos, y lo hemos cuantificado. Dos son errores reales: el
+extractor de cifras interpretó «no trabajo» como cero ingresos, ya corregido; y un evaluador
+confundió años en España con años en la Comunidad de Madrid.}
 \end{frame}
 
 \section{Demo y conclusiones}
@@ -473,7 +485,7 @@ de «puedes» a «podrías». Si la DGX no responde, estas capturas.}
 \column{.48\textwidth}\tarjeta{Limitaciones}{%
 \begin{itemize}
 \item Evaluación sintética: mide razonar sobre las fichas, no su fidelidad a la ley.
-\item Un solo modelo; umbrales de 2025.
+\item Un solo modelo; umbrales de 2026, a revisar cada año.
 \item Solo Madrid (sin Ayuntamiento) y solo castellano.
 \item Sesiones en memoria y túnel ngrok.
 \end{itemize}}
@@ -493,15 +505,16 @@ que la evaluación es sintética.}
 \column{.31\textwidth}\tarjeta{\color{white}Traducir es el valor}{Hechos en palabras de la
 persona frente a la ley literal de cada ficha. Reescribir la consulta dobla la recuperación.}
 \column{.31\textwidth}\tarjeta{\color{white}El código verifica}{El modelo interpreta; la sección,
-los ids y las citas los comprueba código. Ningún falso \emph{Puedes} contradice la ley.}
-\column{.31\textwidth}\tarjeta{\color{white}Medir con honestidad}{Multi-agente con 10 preguntas:
-F1 0,53 frente a 0,22 del trivial; el acierto (74\,\%) aún no supera su 77\,\%.}
+los ids, las citas y las cifras los comprueba código: +10 puntos de acierto por requisito en B.}
+\column{.31\textwidth}\tarjeta{\color{white}Medir con honestidad}{F1 0,49--0,52 frente a 0,22 del
+trivial; el acierto (72\,\%) no supera su 77\,\%, y B y A empatan con intervalos.}
 \end{columns}
 \vfill
 {\small\color{white} Gracias. Repositorio: \texttt{\urlRepo}\quad·\quad Landing: \urlLanding}
 \note{Cerrar con las tres ideas. La tercera es la más importante para la defensa: decimos
-nosotros mismos que el acierto no supera a la línea base trivial, y que lo que mide el valor es
-el F1 y la calidad de «puedes» y «casi». Abrir preguntas.}
+nosotros mismos que el acierto no supera a la línea base trivial, que lo que mide el valor es
+el F1 y la calidad de «puedes» y «casi», y que con 30 personas B y A no se distinguen. Abrir
+preguntas.}
 \end{frame}}
 
 \end{document}

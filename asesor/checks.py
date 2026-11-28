@@ -28,7 +28,9 @@ from asesor.contracts import Check, Comparison, FactSheet, Grant, GrantAssessmen
 # Spanish name for "nos falta saber ..."). Person-level, so one extraction serves every grant.
 QUANTITIES: dict[str, tuple[str, str]] = {
     "own_monthly_eur": (
-        "Ingresos de la persona al mes, en euros (sueldo, paro, pensión...). 0 si dice que no tiene ingresos.",
+        "Ingresos de la persona al mes, en euros (sueldo, paro, pensión...). 0 solo si dice expresamente "
+        "que no tiene ningún ingreso: no trabajar ni cobrar el paro no es no tener ingresos (puede cobrar "
+        "una pensión u otra prestación); en ese caso, null.",
         "tus ingresos al mes",
     ),
     "household_monthly_eur": (

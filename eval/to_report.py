@@ -122,6 +122,66 @@ def e3_tex(rag_md: Path) -> str:
     return TEX_HEAD + "\n".join(rows) + "\n"
 
 
+def _personas() -> dict:
+    import json
+
+    from asesor.contracts import Persona
+
+    return {
+        p.stem: Persona.model_validate(json.loads(p.read_text(encoding="utf-8")))
+        for p in sorted((ROOT / "data" / "personas").glob("p*.json"))
+    }
+
+
+def marks_acc(rows: list) -> float | None:
+    """Share of requirement marks equal to the gold mark (the personas on disk)."""
+    personas = _personas()
+    hit = tot = 0
+    for r in rows:
+        gold = personas[r.persona_id].gold_marks if r.persona_id in personas else {}
+        for g, marks in r.pred_marks.items():
+            for req, m in marks.items():
+                gm = gold.get(g, {}).get(req)
+                if gm is not None:
+                    tot += 1
+                    hit += m == gm
+    return hit / tot if tot else None
+
+
+def real_false_puedes(rows: list) -> int:
+    """False «Puedes» that stay wrong with the full hidden profile (not the «no sabe» mask)."""
+    from asesor.grants import load_grants
+    from eval.oracle import gold_section
+
+    grants = {g.id: g for g in load_grants(only_reviewed=False, eval_fields=True)}
+    personas = _personas()
+    return sum(
+        1
+        for r in rows
+        for g, p in r.pred.items()
+        if p == "puedes"
+        and r.gold.get(g) != "puedes"
+        and gold_section(grants[g], personas[r.persona_id], full_information=True) != "puedes"
+    )
+
+
+def cifras_tex(con: dict, sin: dict) -> str:
+    """The night's experiment: figures compared by code or by the model, same cards and personas."""
+    rows = []
+    for arch, name in (("multi", "B"), ("single", "A")):
+        for label, g in (("código", con), ("modelo", sin)):
+            m = g.get((arch, 10))
+            if m is None:
+                rows.append(f"{name}, cifras: {label} & ? & ? & ? & ? & ?\\\\")
+                continue
+            rs = m["_rows"]
+            rows.append(
+                f"{name}, cifras: {label} & {pct(m['acc'])} & {num(m['f1'], '{:.2f}')} "
+                f"& {m['false_puedes']} ({real_false_puedes(rs)}) & {pct(marks_acc(rs))} & {num(m['calls'])}\\\\"
+            )
+    return TEX_HEAD + "\n".join(rows) + "\n"
+
+
 def thinking_tex(base: dict, thinking: dict) -> str:
     """The thinking cell of the decisions table: B with 0 questions, same personas, on vs off."""
     unmeasured = "No: latencia y tokens (sin medir).%\n"
@@ -229,8 +289,14 @@ def main() -> None:
         encoding="utf-8",
     )
     (ROOT / "report" / "tabla_e3.tex").write_text(e3_tex(args.results / "rag_rewrite.md"), encoding="utf-8")
+    (ROOT / "report" / "tabla_cifras.tex").write_text(
+        cifras_tex(main_g, groups(args.results / "sin-cifras.jsonl")), encoding="utf-8"
+    )
+    # The thinking run was made with the v1 code: compare it with the v1 baseline when there is one.
+    base_v1 = args.results / "v1" / f"{args.main_run}.jsonl"
     (ROOT / "report" / "thinking.tex").write_text(
-        thinking_tex(main_g, groups(args.results / "pensando.jsonl")), encoding="utf-8"
+        thinking_tex(groups(base_v1) if base_v1.exists() else main_g, groups(args.results / "pensando.jsonl")),
+        encoding="utf-8",
     )
     md = landing_md(main_g, args.results / "rag_rewrite.md")
     (ROOT / "web" / "resultados.md").write_text(md, encoding="utf-8")

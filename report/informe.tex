@@ -82,7 +82,11 @@ marca, hechos citados, fragmento citado y una explicación llana. El JSON se val
 con un reintento de reparación; si falla, todos sus requisitos quedan en ?, nunca en \si. El
 código descarta ids de hechos o fragmentos que no existan, convierte en ? cualquier \si\ o
 \no\ sin un hecho citado que exista, y solo cita fragmentos que se recuperaron de verdad:
-\emph{el modelo propone, el código verifica}.
+\emph{el modelo propone, el código verifica}. Las cifras tampoco las compara el modelo: en una
+prueba marcó \si\ unos ingresos de 700~€ frente a un límite de unos 650~€ «que ronda los
+650--700~€». Una llamada por ronda extrae de los hechos las cifras de la persona (ingresos,
+hogar, ahorros, alquiler), cada una con su hecho, y el código las compara con los límites de 14
+requisitos y escribe la explicación con los números; si falta una cifra, vale la marca del modelo.
 
 \textbf{Fichas.} Una por ayuda (YAML): requisitos con el texto legal literal (API de datos
 abiertos del BOE, con fecha), una versión en palabras claras, si es cambiable y cómo. Llevan un
@@ -94,7 +98,8 @@ sus bases solo se publican en PDF. Un script comprueba contra la API del BOE que
 de cada requisito es literal (40 de 51; los otros 11 citan PDF del BOCM). Después, un LLM revisó
 los 51 requisitos con la norma delante (texto llano y oráculo): 8 correcciones, entre ellas el
 límite de patrimonio del IMV, que era fijo y crece con el hogar, y 3 dudas. Una persona del equipo
-validó las correcciones y decidió las dudas; no es una revisión jurídica.
+validó las correcciones y decidió las dudas; no es una revisión jurídica. Umbrales de 2026:
+PNC 8.803,20~€/año (RDL 3/2026), de la que salen el IMV, el CAPI y la RMI; SMI 1.221~€.
 
 \textbf{RAG.} 671 fragmentos de 8 normas completas, troceadas por apartado
 ($\le$1400 caracteres). BM25 con normalización del castellano y coseno con
@@ -145,18 +150,21 @@ perfil oculto tipado; un \emph{oráculo} aplica los predicados de las fichas y d
 sección correctas sin intervención del modelo. El oráculo evalúa sin los campos que la persona
 no sabe: el oro es lo que alcanzaría una entrevista perfecta, y una ayuda que depende de un dato
 desconocido es \emph{Podrías}, no un acierto imposible. Con 15 fichas: 450 pares persona-ayuda
-(346 \emph{no aplica}, 40 \emph{puedes}, 43 \emph{podrías}, 21 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
+(347 \emph{no aplica}, 40 \emph{puedes}, 43 \emph{podrías}, 20 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
 $T{=}0{,}3$) contesta desde el perfil y dice «No sé» a lo que esa persona no sabría; sus tokens
 no cuentan como coste del sistema.
 
 \textbf{Métricas.} Acierto de sección (4 clases) y macro-F1, frente a la línea base trivial
 «siempre \emph{no aplica}» (77\,\%); precisión y \emph{recall} de \emph{Puedes} (falsos
 \emph{Puedes} aparte); \emph{recall} de \emph{Casi}; acierto por requisito; coste: preguntas,
-llamadas al LLM, tokens y segundos por consulta. Recuperación: hit@3 y MRR@5.
+llamadas al LLM, tokens y segundos por consulta. Recuperación: hit@3 y MRR@5. Intervalos de
+confianza al 95\,\% por \emph{bootstrap} sobre las personas, pareado al comparar dos
+configuraciones (\texttt{eval/ci.py}).
 
 \textbf{Experimentos.} E1: B frente a A (presupuesto 10). E2: ablación del presupuesto de
 preguntas 0/5/10 en B y A. E3: reescritura de consultas en el RAG. E4: evidencia solo de
-fichas frente a fichas + RAG, y ablación sin reevaluación con hechos nuevos (B, 10 preguntas).
+fichas frente a fichas + RAG, y sin reevaluación con hechos nuevos. E5: cifras comparadas por
+código o por el modelo (A y B, 10 preguntas, mismas fichas y personas).
 
 \section{Resultados y análisis}
 \begin{table}[h]\centering\scriptsize
@@ -192,47 +200,55 @@ Un caso no se resuelve con ninguna variante («la luz está a nombre de mi caser
 de titularidad está implícito en una definición, no en un artículo propio.
 
 \textbf{E2 (preguntas).} Sin preguntas, las dos arquitecturas contestan \emph{Podrías} a casi
-todo (361 de 450 pares en B): sin datos no se puede descartar nada. Por eso su acierto queda
-muy por debajo de la línea base trivial (27\,\% frente a 77\,\%), que gana solo por el
+todo (350 de 450 pares en B): sin datos no se puede descartar nada. Por eso su acierto queda
+muy por debajo de la línea base trivial (29\,\% frente a 77\,\%), que gana solo por el
 desequilibrio de clases. Lo que distingue es el macro-F1. El acierto sube con cada pregunta
-(27, 62 y 74\,\% en B, con 0, 5 y 10) y no se satura: con 10 preguntas el sistema agota el
-presupuesto (9,7 de media). Los errores que quedan son prudentes: 25 de los 40 \emph{Puedes} se
-quedan en \emph{Podrías}, y 64 \emph{no aplica} siguen sin descartar. Con 10 preguntas el
-acierto se acerca a la línea base trivial, pero no la supera; el F1 la dobla (0,53 frente a 0,22).
+(29, 63 y 72\,\% en B, con 0, 5 y 10) y no se satura: con 10 preguntas el sistema agota el
+presupuesto (9,8 de media). Los errores que quedan son prudentes: 27 de los 40 \emph{Puedes} se
+quedan en \emph{Podrías}, y 70 de 347 \emph{no aplica} siguen sin descartar. Con 10 preguntas
+el acierto se acerca a la línea base trivial, pero no la supera; el F1 la dobla (0,49 en B y
+0,52 en A, frente a 0,22).
 
-\textbf{E1 (B frente a A).} Con 10 preguntas, B mejora en todo: +6 puntos de acierto,
-+0,05 de F1, 38 frente a 33\,\% de \emph{recall} de \emph{Casi} y 5 frente a 8 falsos
-\emph{Puedes}. El precio es 3,3 veces más llamadas, 1,2 veces más tokens y casi el doble de
-tiempo (494 frente a 254\,s). Con 5 preguntas la diferencia desaparece (62 frente a 61\,\%).
-Compensa cuando la latencia no es crítica: las llamadas de B son cortas y en paralelo.
+\textbf{E1 (B frente a A).} Con 10 preguntas, B y A empatan: +2 puntos de acierto para B
+(IC~[$-3$, 6]), $-0{,}02$ de F1 ([$-0{,}11$, 0,07]) y 9 frente a 5 falsos \emph{Puedes}
+([$-1$, 9]), con 3,5 veces más llamadas y 2,3 veces más tiempo (608 frente a 265\,s). En la v1
+(umbrales de 2025, sin cifras en código) B ganaba 6 puntos de acierto con IC~[1, 12], pero
+tampoco en F1 ni en falsos \emph{Puedes}. Con 30 personas, la ventaja de aislar el contexto por
+ayuda no se distingue del ruido y A cuesta menos: el multi-agente se justifica por escalar a
+más ayudas, no por acertar más con 15.
 
 \begin{table}[h]\centering\scriptsize
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Config.\ (B) & Secc. & F1 & Falsos P & Llam.\\\midrule
-\filas{tabla_e4}% uv run python -m eval.to_report
+Config.\ (10 preg.) & Secc. & F1 & Falsos P (reales) & Marcas & Llam.\\\midrule
+\filas{tabla_cifras}% uv run python -m eval.to_report
 \bottomrule
 \end{tabular}
-\vspace{-0.4em}\caption{E4 y ablación, 30 personas. Ambas: fichas + RAG; sin repregunta: sin
-reevaluar las ayudas con los hechos nuevos.}\vspace{-0.6em}
+\vspace{-0.4em}\caption{E5: quién compara las cifras con los límites. Falsos P reales: los que
+siguen mal con el perfil completo. Marcas: acierto por requisito.}\vspace{-0.6em}
 \end{table}
 
-\textbf{E4 y ablación.} Con 10 preguntas en B, la evidencia solo de fichas iguala a fichas +
-RAG (73 frente a 74\,\%; F1 0,55 frente a 0,53), con un 28\,\% menos de tokens y menos falsos
-\emph{Puedes} (3 frente a 5). En esta evaluación el RAG no mejora la decisión, lo esperable si el
-oro sale de las fichas; su aporte, citar el artículo, este oro no lo mide. Quitar la reevaluación
-con los hechos nuevos ahorra un 30\,\% de llamadas, pero cuesta 5 puntos de acierto y 0,09 de
-F1, y el \emph{recall} de \emph{Casi} baja del 38\,\% al 24\,\%.
+\textbf{E5 (cifras en código).} En B, que el código compare las cifras sube el acierto por
+requisito del 41 al 51\,\% y el de sección 5 puntos (IC~[0, 10]); el F1 apenas cambia (+0,02).
+En A el efecto es menor (+2 puntos, mismo acierto por requisito). Los falsos \emph{Puedes} de B
+suben de 4 a 9, pero 7 de los 9 son \emph{Puedes} con el perfil completo: el código convierte en
+\si\ los ingresos que la persona dice y que la máscara de «no sabe» del oro oculta. Los errores
+reales son 2 frente a 1, y sin el código aparece justo el fallo que se quería evitar: una
+habitación de 550~€ aceptada para el Bono Alquiler Joven, cuyo límite es 300~€.
 
-\textbf{Fallos.} Analizamos los 5 falsos \emph{Puedes} de B (10 preguntas): tienen la misma
-causa y ninguno contradice la ley. La persona no sabe los ingresos o el patrimonio de su hogar,
-y por eso el oro los deja como desconocidos. En 4 casos (IMV y CAPI) da los suyos («gano 500 € al
-mes») y vive sola o sola con sus hijos, así que el evaluador deduce bien que el total del hogar es
-ese. En 2, además, el ciudadano simulado contesta a una pregunta cerrada con umbral («¿más de
-23.700~€?») sobre un dato que no debería saber. Con el perfil completo, los 5 serían \emph{Puedes}.
-El fallo está en la evaluación: la máscara de «no sabe» va por campo y no por hecho, y la pregunta
-con umbral invita a contestar. Aun así, un asesor prudente confirmaría que en la casa no entran
-otros ingresos antes de decir \emph{Puedes}.
+\textbf{E4 (v1, umbrales de 2025).} Con 10 preguntas en B, solo fichas iguala a fichas + RAG
+(73 frente a 74\,\%; F1 0,55 frente a 0,53) con un 28\,\% menos de tokens: el RAG no mejora la
+decisión cuando el oro sale de las fichas; su aporte, citar el artículo, este oro no lo mide.
+Quitar la reevaluación con hechos nuevos ahorra un 30\,\% de llamadas, pero cuesta 5 puntos y el
+\emph{recall} de \emph{Casi} cae del 38 al 24\,\%.
+
+\textbf{Fallos.} De los 9 falsos \emph{Puedes} de B, 7 son de la evaluación: la persona no sabe
+los ingresos o el patrimonio de su hogar, el oro los deja como desconocidos, pero da los suyos
+(«gano 500 € al mes») y vive sola o con sus hijos, así que el total del hogar se deduce; con el
+perfil completo serían \emph{Puedes}. La máscara de «no sabe» va por campo y no por hecho. Los 2
+reales: el extractor da 0~€ de ingresos propios a quien dice «no trabajo ni estoy en el paro»
+(no trabajar no es no tener ingresos; ya corregido en su instrucción) y un evaluador deduce un año
+de residencia en la Comunidad a partir de los años en España.
 
 \section{Escalabilidad y limitaciones}
 \textbf{Hacia producción.} (1) Fichas como dato versionado: revisión humana obligatoria,
@@ -250,7 +266,8 @@ el hecho citado de verdad respalda la marca (hoy solo se exige que exista).
 \textbf{Limitaciones.} Evaluación sintética: personas y etiquetas salen de las mismas fichas,
 así que miden el razonamiento sobre ellas, no su fidelidad a la ley. Los oráculos simplifican
 algunos requisitos (cada ficha lo anota). Un solo modelo, sin variar temperatura ni semillas.
-Umbrales de 2025. Dos normas de la Comunidad tienen modificaciones que no hemos leído, y el Bono
+La máscara de «no sabe» del oro va por campo, no por hecho, e infla los falsos \emph{Puedes}
+(E5). Dos normas de la Comunidad tienen modificaciones que no hemos leído, y el Bono
 Alquiler Joven no tiene convocatoria abierta en 2026 aunque la ficha lo trata como permanente.
 Solo Madrid y solo castellano. Sesiones en memoria y túnel ngrok: un reinicio pierde la conversación.
 
