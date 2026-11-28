@@ -109,7 +109,17 @@ Streamlit fuera de la DGX. La misma clase \texttt{Session} sirve a la web y a la
 que los números son del sistema real.
 
 \section{Decisiones y alternativas}
-\begin{table}[h]\centering\scriptsize
+El cuadro~\ref{tab:decisiones} recoge cada decisión de diseño, con las alternativas que
+consideramos y el motivo de la elección. Dos de ellas definen el sistema. La sección la decide el
+código y no el LLM, para que un «Puedes» siempre se pueda auditar. El perfil se guarda como
+hechos en texto y no como campos tipados, porque interpretar «me echaron» es justo lo que hace
+falta del LLM. Cuatro decisiones se miden en la sección~\ref{sec:exp}: la arquitectura (E1), la
+evidencia (E4), la recuperación (E3) y el \emph{thinking}. Dos de esas mediciones corrigen lo
+que habíamos elegido. Solo fichas acierta igual que fichas + RAG, con menos tokens. Y en E3,
+fusionar la consulta original con la reescritura de Qwen empeora la recuperación; la versión
+evaluada todavía la fusiona.
+
+\begin{table}[t]\centering\scriptsize
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.62cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Decisión & Alternativas & Elegida y por qué\\\midrule
@@ -123,10 +133,11 @@ Salida & \emph{tool calling} · JSON & JSON validado + 1 reparación: menos depe
 Marco & LangGraph · código propio & Propio (pocas centenas de líneas): control total del coste contado por sesión.\\
 Web & estática · Streamlit & Streamlit: rápido en Python. Coste: el servidor web ve el texto (sin cifrado extremo a extremo).\\
 \bottomrule
-\end{tabularx}\vspace{-0.8em}
+\end{tabularx}\vspace{-0.4em}
+\caption{Decisiones de diseño, alternativas y motivo de la elección.}\label{tab:decisiones}\vspace{-0.8em}
 \end{table}
 
-\section{Experimentos y métricas}
+\section{Experimentos y métricas}\label{sec:exp}
 \textbf{Datos.} 30 personas sintéticas de Madrid de 10 arquetipos (madre sola, parado mayor de
 52, joven de alquiler…), con valores cerca de los umbrales para forzar casos difíciles, y tres
 registros: coloquial (15), español no nativo (8) y baja alfabetización (7). Cada una tiene un
