@@ -20,6 +20,8 @@
 \newcommand{\si}{\ensuremath{\checkmark}}
 \newcommand{\no}{\ensuremath{\times}}
 \renewcommand{\arraystretch}{1.05}
+% \input de LaTeX deja un token tras el fichero y rompe el \bottomrule siguiente: primitiva.
+\makeatletter\newcommand{\filas}[1]{\@@input #1.tex }\makeatother
 
 \title{\vspace{-1.2em}\textbf{Asesor de ayudas}: un sistema multi-agente que traduce\\
 entre el castellano de la calle y el del BOE\vspace{-0.4em}}
@@ -142,15 +144,15 @@ no cuentan como coste del sistema.
 llamadas al LLM, tokens y segundos por consulta. Recuperación: hit@3 y MRR@5.
 
 \textbf{Experimentos.} E1: B frente a A (presupuesto 10). E2: ablación del presupuesto de
-preguntas 0/5/10 en B y A. E3: reescritura de consultas en el RAG. E4 (opcional): evidencia
-fichas / RAG / ambas.
+preguntas 0/5/10 en B y A. E3: reescritura de consultas en el RAG. E4: evidencia solo de
+fichas frente a fichas + RAG, y ablación sin reevaluación con hechos nuevos (B, 10 preguntas).
 
 \section{Resultados y análisis}
 \begin{table}[h]\centering\scriptsize
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Config. & Secc. & F1 & Prec.\ P & Rec.\ Casi & Llam. & Tokens\\\midrule
-\input{tabla_e1e2}% uv run python -m eval.to_report
+\filas{tabla_e1e2}% uv run python -m eval.to_report
 \bottomrule
 \end{tabular}
 \vspace{-0.4em}\caption{E1 y E2: 30 personas $\times$ 15 ayudas (450 pares). Prec.\ P: precisión de
@@ -162,7 +164,7 @@ Config. & Secc. & F1 & Prec.\ P & Rec.\ Casi & Llam. & Tokens\\\midrule
 \toprule
 & \multicolumn{3}{c}{hit@3} & \multicolumn{3}{c}{MRR@5}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
 Consulta & BM25 & Denso & Híbr. & BM25 & Denso & Híbr.\\\midrule
-\input{tabla_e3}% uv run python -m eval.to_report
+\filas{tabla_e3}% uv run python -m eval.to_report
 \bottomrule
 \end{tabular}
 \vspace{-0.4em}\caption{E3: 16 consultas coloquiales con su artículo correcto. Manual: reescritura
@@ -172,15 +174,54 @@ a mano (cota superior); Qwen: la que hace el sistema.}\vspace{-0.8em}
 \textbf{E3 (recuperación).} La brecha léxica es el problema dominante: con las palabras de la
 persona («he currado como dos años») BM25 solo encuentra el artículo correcto entre los tres
 primeros en el 25\,\% de los casos, y un modelo denso pequeño apenas ayuda (31\,\%): no traduce
-la jerga. Reescrita en términos jurídicos, BM25 llega al 100\,\%. Fusionar original y reescritura
-baja algo el MRR (0,66 frente a 0,77 en híbrido) pero protege frente a reescrituras malas.
+la jerga. Reescrita a mano en términos jurídicos, BM25 llega al 100\,\%. La reescritura de Qwen
+dobla el acierto (56--62\,\%), pero queda lejos de la manual. Fusionarla con la original no
+compensa: baja el híbrido del 62\,\% al 50\,\%, porque la consulta original añade ruido.
 Un caso no se resuelve con ninguna variante («la luz está a nombre de mi casero»): el requisito
 de titularidad está implícito en una definición, no en un artículo propio.
 
-\textbf{E1 y E2.} \pend{lectura de la tabla: ¿compensa B su coste en llamadas frente a A?;
-curva acierto–preguntas; dónde se satura.} \textbf{Fallos.} \pend{5 sesiones analizadas: qué
-hecho se extrajo mal, qué requisito se marcó sin evidencia, si la causa es la entrevista, la
-evidencia o el evaluador.}
+\textbf{E2 (preguntas).} Sin preguntas, las dos arquitecturas contestan \emph{Podrías} a casi
+todo (361 de 450 pares en B): sin datos no se puede descartar nada. Por eso su acierto queda
+muy por debajo de la línea base trivial (27\,\% frente a 77\,\%), que gana solo por el
+desequilibrio de clases. Lo que distingue es el macro-F1. El acierto sube con cada pregunta
+(27, 62 y 74\,\% en B, con 0, 5 y 10) y no se satura: con 10 preguntas el sistema agota el
+presupuesto (9,7 de media). Los errores que quedan son prudentes: 25 de los 40 \emph{Puedes} se
+quedan en \emph{Podrías}, y 64 \emph{no aplica} siguen sin descartar. Con 10 preguntas el
+acierto se acerca a la línea base trivial, pero no la supera; el F1 la dobla (0,53 frente a 0,22).
+
+\textbf{E1 (B frente a A).} Con 10 preguntas, B mejora en todo: +6 puntos de acierto,
++0,05 de F1, 38 frente a 33\,\% de \emph{recall} de \emph{Casi} y 5 frente a 8 falsos
+\emph{Puedes}. El precio es 3,3 veces más llamadas, 1,2 veces más tokens y casi el doble de
+tiempo (494 frente a 254\,s). Con 5 preguntas la diferencia desaparece (62 frente a 61\,\%).
+Compensa cuando la latencia no es crítica: las llamadas de B son cortas y en paralelo.
+
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Config.\ (B) & Secc. & F1 & Falsos P & Llam.\\\midrule
+\filas{tabla_e4}% uv run python -m eval.to_report
+\bottomrule
+\end{tabular}
+\vspace{-0.4em}\caption{E4 y ablación, 30 personas. Ambas: fichas + RAG; sin repregunta: sin
+reevaluar las ayudas con los hechos nuevos.}\vspace{-0.6em}
+\end{table}
+
+\textbf{E4 y ablación.} Con 10 preguntas en B, la evidencia solo de fichas iguala a fichas +
+RAG (73 frente a 74\,\%; F1 0,55 frente a 0,53), con un 28\,\% menos de tokens y menos falsos
+\emph{Puedes} (3 frente a 5). En esta evaluación el RAG no mejora la decisión, lo esperable si el
+oro sale de las fichas; su aporte, citar el artículo, este oro no lo mide. Quitar la reevaluación
+con los hechos nuevos ahorra un 30\,\% de llamadas, pero cuesta 5 puntos de acierto y 0,09 de
+F1, y el \emph{recall} de \emph{Casi} baja del 38\,\% al 24\,\%.
+
+\textbf{Fallos.} Analizamos los 5 falsos \emph{Puedes} de B (10 preguntas): tienen la misma
+causa y ninguno contradice la ley. La persona no sabe los ingresos o el patrimonio de su hogar,
+y por eso el oro los deja como desconocidos. En 4 casos (IMV y CAPI) da los suyos («gano 500 € al
+mes») y vive sola o sola con sus hijos, así que el evaluador deduce bien que el total del hogar es
+ese. En 2, además, el ciudadano simulado contesta a una pregunta cerrada con umbral («¿más de
+23.700~€?») sobre un dato que no debería saber. Con el perfil completo, los 5 serían \emph{Puedes}.
+El fallo está en la evaluación: la máscara de «no sabe» va por campo y no por hecho, y la pregunta
+con umbral invita a contestar. Aun así, un asesor prudente confirmaría que en la casa no entran
+otros ingresos antes de decir \emph{Puedes}.
 
 \section{Escalabilidad y limitaciones}
 \textbf{Hacia producción.} (1) Fichas como dato versionado: revisión humana obligatoria,

@@ -60,8 +60,9 @@ def e1e2_tex(g: dict) -> str:
         if m is None:
             lines.append(f"{label} & ? & ? & ? & ? & ? & ?\\\\")
             continue
+        prec = "--" if m["prec_puedes"] is None else pct(m["prec_puedes"])  # no Puedes predicted
         lines.append(
-            f"{label} & {pct(m['acc'])} & {num(m['f1'], '{:.2f}')} & {pct(m['prec_puedes'])} "
+            f"{label} & {pct(m['acc'])} & {num(m['f1'], '{:.2f}')} & {prec} "
             f"& {pct(m['rec_casi'])} & {num(m['calls'])} & {num(m['tokens'] / 1000, '{:.1f}')}k\\\\"
         )
     any_rows = next((m["_rows"] for m in g.values()), None)
