@@ -75,7 +75,7 @@ def test_one_stream_at_a_time_per_session(client):
 
 def test_a_stream_mark_left_by_a_vanished_client_goes_stale(client, monkeypatch):
     sid = client.post("/session", json={}).json()["session_id"]
-    api._busy[sid] = 0.0  # started long ago and never finished
+    api._busy[sid] = -1e9  # started long ago and never finished (monotonic clock: 0.0 can be recent)
     assert client.post(f"/session/{sid}/message", json={"text": "hola"}).status_code == 200
 
 
@@ -95,7 +95,7 @@ def test_a_live_conversation_is_never_evicted(client, monkeypatch):
     assert client.post(f"/session/{live}/message", json={"text": "hola"}).status_code == 200
     assert client.post("/session", json={}).status_code == 503  # recent conversation keeps its slot
     session, _ = api._sessions[live]
-    api._sessions[live] = (session, 0.0)  # quiet for a long time
+    api._sessions[live] = (session, -1e9)  # quiet for a long time
     assert client.post("/session", json={}).status_code == 200
 
 

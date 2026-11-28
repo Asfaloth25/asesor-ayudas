@@ -39,6 +39,6 @@ requirements:
     plain_text: "Si tienes derecho a una pensión o al paro, haberlos pedido antes: la RMI solo llega cuando no te corresponde otra prestación"
     changeable: true
     how_to_change: "Pide primero la prestación por desempleo o la pensión que te pueda corresponder; si te la deniegan, ya puedes pedir la RMI"
-    citation: boe-ley15-2001-cam-art-4
+    citation: boe-ley15-2001-cam-art-6
     field: employment.contributed_days_6y
     oracle: "not (employment.involuntary_unemployment == True and employment.exhausted_benefit == False and employment.contributed_days_6y >= 360)"
