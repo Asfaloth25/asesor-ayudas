@@ -1,0 +1,96 @@
+# Revisión humana de las fichas (scripts/revisar_fichas.py). Una entrada por requisito.
+# veredicto: ok | problema. Las notas de los «problema» son lo que hay que arreglar.
+cam-ayuda-natalidad-menores-30:
+  edad_hasta_30:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+  empadronamiento_cinco_anos:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: 'Decisión: dejarlo y anotarlo como fuente posiblemente desactualizada.'
+    oraculo: true
+    veredicto: ok
+  gestacion_nacimiento_adopcion:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+cam-becas-comedor-escolar:
+  situacion_familiar:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: 'Decisión: quitar «familia numerosa < 10.000 €» (no está en la norma citada).'
+    oraculo: true
+    veredicto: ok
+es-bono-alquiler-joven:
+  alquiler_maximo:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+es-bono-social-electrico:
+  requisito_economico_o_social:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+es-bono-social-termico:
+  beneficiario_bono_electrico:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+es-imserso-pnc-incapacidad:
+  carencia_rentas:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: Creo que sí, no del todo seguro; me fío del criterio de la revisión asistida.
+    oraculo: true
+    veredicto: ok
+es-imserso-pnc-jubilacion:
+  carencia_rentas:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: Creo que sí, no del todo seguro; me fío del criterio de la revisión asistida.
+    oraculo: true
+    veredicto: ok
+es-inss-asignacion-hijo-discapacidad:
+  hijo_con_discapacidad_a_cargo:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+es-inss-complemento-ayuda-infancia:
+  patrimonio_150:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok
+es-inss-ingreso-minimo-vital:
+  patrimonio:
+    fecha: '2026-11-28'
+    literal: true
+    llano: true
+    nota: ''
+    oraculo: true
+    veredicto: ok

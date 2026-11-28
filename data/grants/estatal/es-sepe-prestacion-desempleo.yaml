@@ -1,7 +1,7 @@
 id: es-sepe-prestacion-desempleo
 name: Prestación por desempleo (paro contributivo)
 jurisdiction: {level: estatal, region: null, city: null}
-official_url: https://www.sepe.es/HomeSepe/Personas/distributiva-prestaciones/he-perdido-mi-trabajo/prestacion-contributiva.html
+official_url: https://www.sepe.es/HomeSepe/prestaciones-desempleo/prestacion-contributiva.html
 sources: [boe-lgss-art-266]
 convocatoria: null
 reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana

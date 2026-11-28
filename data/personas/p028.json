@@ -77,7 +77,7 @@
     "es-imserso-pnc-jubilacion": "no_aplica",
     "es-inss-asignacion-hijo-discapacidad": "no_aplica",
     "es-inss-complemento-ayuda-infancia": "podrias",
-    "es-inss-ingreso-minimo-vital": "no_aplica",
+    "es-inss-ingreso-minimo-vital": "podrias",
     "es-sepe-prestacion-desempleo": "no_aplica",
     "es-sepe-subsidio-desempleo": "no_aplica"
   },
@@ -149,7 +149,7 @@
       "edad_o_unidad_convivencia": "yes",
       "residencia_un_ano": "yes",
       "vulnerabilidad_ingresos": "unknown",
-      "patrimonio": "no",
+      "patrimonio": "yes",
       "no_administrador_sociedad": "yes"
     },
     "es-sepe-prestacion-desempleo": {

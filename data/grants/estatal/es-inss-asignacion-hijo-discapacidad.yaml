@@ -15,7 +15,7 @@ requirements:
     oracle: "residence.legal_years > 0"
   - id: hijo_con_discapacidad_a_cargo
     legal_text: "b) Tengan a su cargo hijos o menores en régimen de acogimiento familiar permanente o guarda con fines de adopción en quienes concurran las circunstancias señaladas en la letra a) del artículo anterior y que residan en territorio español."
-    plain_text: "Tener a tu cargo un hijo o menor con una discapacidad reconocida del 33 % o más"
+    plain_text: "Tener a tu cargo un hijo o menor con una discapacidad reconocida del 33 % o más (del 65 % o más si el hijo es mayor de edad)"
     changeable: false
     citation: boe-lgss-art-352
     field: household.child_disability

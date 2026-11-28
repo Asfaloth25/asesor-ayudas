@@ -1,14 +1,14 @@
 id: es-bono-social-termico
 name: Bono Social Térmico
 jurisdiction: {level: estatal, region: null, city: null}
-official_url: https://www.miteco.gob.es/es/energia/bono-social-termico.html
+official_url: https://www.miteco.gob.es/es/energia/pobreza-energetica/pe-001.html
 sources: [boe-rdl15-2018-art-8]
 convocatoria: null
 reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
 requirements:
   - id: beneficiario_bono_electrico
     legal_text: "En cada ejercicio serán beneficiarios del Bono Social Térmico aquellos consumidores que sean beneficiarios del bono social de electricidad previsto en el artículo 45 de la Ley 24/2013, de 26 de diciembre, del Sector Eléctrico, a 31 de diciembre del año anterior."
-    plain_text: "Tener el bono social de la luz desde antes del 31 de diciembre del año pasado (se cobra automáticamente)"
+    plain_text: "Tener el bono social de la luz a 31 de diciembre del año pasado (el térmico se cobra automáticamente, sin pedirlo)"
     changeable: false
     citation: boe-rdl15-2018-art-8
     field: benefits.bono_social_electrico

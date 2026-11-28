@@ -10,10 +10,14 @@ reviewed: false   # texto literal del Acuerdo de 9/12/2021 (BOCM-20211227-25) y 
 # residence.madrid_years (años seguidos) ambas redacciones dan la misma marca.
 # Simplificaciones del oráculo: renta en tributación individual (30.000 €) con los ingresos
 # propios actuales; no modela la tributación conjunta (36.200 €) ni el art. 6.e.
+# Gestación/nacimiento/adopción: la ley (art. 5.1) pide que sean desde el 1/1/2022; en 2026 da
+# igual, porque la ayuda dura 24 meses desde el parto o la adopción (art. 4), y por eso el campo
+# es «bebé de menos de 2 años». El padre solo puede pedirla si la madre fallece o pierde la
+# custodia (art. 5.2-5.3): el oráculo no mira el sexo.
 requirements:
   - id: gestacion_nacimiento_adopcion
     legal_text: "1. Podrán ser beneficiarios de estas ayudas las personas que a la fecha de presentación de la solicitud se hallen en alguna de las siguientes situaciones: a) Gestantes desde la semana 21 de gestación, a partir de 1 de enero de 2022. b) Madres que hayan tenido un hijo o más hijos en caso de parto múltiple, a partir de 1 de enero de 2022. c) Personas que hayan adoptado un menor, a partir de 1 de enero de 2022."
-    plain_text: "Estar embarazada de al menos 21 semanas, o haber tenido o adoptado un hijo (la ayuda se cobra hasta que cumple 2 años)"
+    plain_text: "Estar embarazada de al menos 21 semanas, ser la madre de un bebé de menos de 2 años o haber adoptado a un niño (de cualquier edad) hace menos de 2 años"
     changeable: false
     citation: bocm-20211227-25-art-5
     field: household.pregnancy_or_baby

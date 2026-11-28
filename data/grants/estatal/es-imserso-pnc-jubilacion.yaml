@@ -1,7 +1,7 @@
 id: es-imserso-pnc-jubilacion
 name: Pensión no contributiva de jubilación
 jurisdiction: {level: estatal, region: null, city: null}
-official_url: https://imserso.es/espacio-mayores/prestaciones-economicas/pensiones-no-contributivas/jubilacion
+official_url: https://imserso.es/documents/20123/1595507/pncresumen2026.pdf/c4b41c80-63fe-942d-7231-f3ee20e28694
 sources: [boe-lgss-art-369, boe-lgss-art-363]
 convocatoria: null
 reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
@@ -17,7 +17,7 @@ requirements:
     oracle: "age >= 65"
   - id: carencia_rentas
     legal_text: "[...] carezcan de rentas o ingresos en cuantía superior a los límites establecidos en el artículo 363, [...]"
-    plain_text: "Tener ingresos muy bajos: menos de unos 7.900 € al año (unos 660 € al mes)"
+    plain_text: "Tener ingresos muy bajos: menos de unos 7.900 € al año (unos 660 € al mes); si vives con tu pareja o familia, se suman los ingresos de todos con un límite más alto"
     changeable: false
     citation: boe-lgss-art-369
     field: income.own_monthly_eur

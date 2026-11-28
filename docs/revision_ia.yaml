@@ -1,0 +1,171 @@
+# Revisión asistida de las fichas (Claude, 28/11/2026), requisito a requisito, con la norma delante.
+# estado: ok (fiel a la ley, o simplificación anotada en la ficha) · corregido (cambiado en esta
+# revisión; mira el diff) · duda (necesita una decisión o una fuente que no hemos leído).
+# Esto NO es la revisión humana: scripts/revisar_fichas.py lo enseña junto a cada requisito para que
+# una persona lo confirme y guarde su veredicto en docs/revision_humana.yaml.
+
+_ficha:
+  es-aeat-deduccion-maternidad: "corregido: official_url daba 404."
+  es-bono-alquiler-joven: >-
+    corregido: official_url (la del ministerio bloquea; ahora la sede de la Comunidad).
+    duda: no hemos encontrado convocatoria de la Comunidad para 2026 (la sede tramita la de 2024);
+    la ficha se trata como permanente (convocatoria: null).
+  es-bono-social-termico: "corregido: official_url daba 404 (ahora la página del bono social del MITECO)."
+  es-imserso-pnc-incapacidad: "corregido: official_url daba 404 (ahora la guía 2026 del IMSERSO)."
+  es-imserso-pnc-jubilacion: "corregido: official_url daba 404 (ahora la guía 2026 del IMSERSO)."
+  es-sepe-prestacion-desempleo: "corregido: official_url daba 404."
+  es-sepe-subsidio-desempleo: "corregido: official_url daba 404."
+  todas: >-
+    Los umbrales son de 2025 (IPREM, SMI, PNC 7.905,80 €, IMV 658,81 €). En 2026 la PNC es de
+    8.803,20 €/año: no se han actualizado para no mover el oro a mitad de evaluación.
+
+cam-ayuda-natalidad-menores-30:
+  gestacion_nacimiento_adopcion:
+    estado: corregido
+    nota: >-
+      El texto llano decía «haber tenido o adoptado un hijo (se cobra hasta que cumple 2 años)».
+      La ley (art. 5.1.b) dice «madres»: el padre solo en los casos del art. 5.2-5.3. Los 2 años
+      vienen del art. 4 (duración de la ayuda), no del art. 5 citado; en adopción cuentan desde la
+      inscripción, sea cual sea la edad del niño. Texto llano reescrito y simplificaciones anotadas
+      (la fecha 1/1/2022 ya no excluye a nadie en 2026).
+  residencia_legal: {estado: ok}
+  edad_hasta_30: {estado: ok}
+  empadronamiento_cinco_anos:
+    estado: duda
+    nota: >-
+      Literal de la modificación de 16/02/2022 (10 → 5 años). La ficha anota otra modificación
+      (Acuerdo de 21/12/2022) que no hemos leído; la web oficial habla de «5 años dentro de los
+      últimos 10». Con el campo madrid_years (años seguidos) la marca no cambia, pero el texto
+      legal citado podría no ser el vigente.
+  limite_renta:
+    estado: ok
+    nota: "Simplificación anotada: solo tributación individual con los ingresos actuales."
+
+cam-becas-comedor-escolar:
+  alumno_centro_sostenido:
+    estado: ok
+    nota: >-
+      Detalle: en centros concertados solo cuentan Primaria, ESO y 2.º ciclo de Infantil, y las
+      escuelas infantiles privadas solo con convenio. El texto llano lo resume como «público o
+      concertado»; aceptable.
+  plaza_comedor: {estado: ok}
+  situacion_familiar:
+    estado: corregido
+    nota: >-
+      Decisión de la revisión humana: quitado el apartado g del extracto de 2026 (familia numerosa
+      < 10.000 €), que no está en la norma citada; no cambia el oro de ninguna persona. Motivo:
+      (1) Mezcla el art. 5.2 del Acuerdo de 2024 con el apartado g del extracto de 2026 (familia
+      numerosa < 10.000 €), pero la cita es solo el art. 5: el requisito necesita dos citas o
+      separarse. (2) El extracto de 2026 dice que las normas se modificaron por Acuerdo de
+      30/04/2025 (BOCM 8/5/2025), que no hemos leído: el art. 5 vigente puede no ser el citado
+      (el extracto ya incluye Fuerzas Armadas, que el art. 5.2.e de 2024 no tiene). (3) El
+      oráculo da por bueno cobrar el IMV sin mirar la renta; en la práctica el IMV implica renta
+      per cápita < 8.400 €, así que la marca no cambia.
+
+cam-becas-infantil-primer-ciclo:
+  hijo_menor_tres_anos: {estado: ok}
+  escuela_infantil_privada: {estado: ok}
+  renta_per_capita: {estado: ok}
+
+cam-renta-minima-insercion:
+  residencia_comunidad_madrid: {estado: ok}
+  edad: {estado: ok, nota: "Excepciones reglamentarias anotadas en la ficha."}
+  carencia_recursos: {estado: ok, nota: "Escala del art. 8.2 bien aplicada (PNC 2025)."}
+  pedir_antes_otras_prestaciones: {estado: ok}
+
+es-aeat-deduccion-maternidad:
+  hijo_menor_tres_anos:
+    estado: ok
+    nota: "Anotado que la ley es para las madres (el padre solo si ella fallece o él tiene la custodia exclusiva)."
+  alta_o_desempleo:
+    estado: ok
+    nota: >-
+      Al principio creí que el oráculo dejaba fuera a quien cobraba el paro; no es así: quien
+      cobra el paro ha cotizado, y entra por contributed_days_6y >= 30. Lo que hace el oráculo es
+      ser algo generoso (cuenta cotizaciones de antes del nacimiento). Anotado.
+
+es-bono-alquiler-joven:
+  edad_hasta_35: {estado: ok}
+  contrato_alquiler: {estado: ok}
+  ingresos_regulares_hasta_3_iprem: {estado: ok}
+  alquiler_maximo:
+    estado: corregido
+    nota: >-
+      El texto llano decía que la Comunidad puede subir el límite a 900 €; Madrid no lo ha hecho
+      (600 €, 300 € por habitación, según su sede). El oráculo (600) ya era correcto.
+  no_propietario: {estado: ok}
+
+es-bono-social-electrico:
+  titular_suministro: {estado: ok}
+  tarifa_pvpc: {estado: ok}
+  requisito_economico_o_social:
+    estado: corregido
+    nota: >-
+      El +1 al multiplicador del art. 3.3.a es por discapacidad del consumidor «o de alguno de los
+      miembros»: el oráculo solo miraba la del solicitante. Añadido el hijo con discapacidad.
+
+es-bono-social-termico:
+  beneficiario_bono_electrico:
+    estado: corregido
+    nota: "La ley dice «a 31 de diciembre del año anterior», no «desde antes del»: texto llano ajustado."
+
+es-imserso-pnc-incapacidad:
+  edad_18_65: {estado: ok}
+  residencia_5_anos: {estado: ok}
+  discapacidad_65: {estado: ok}
+  carencia_rentas:
+    estado: corregido
+    nota: >-
+      El texto llano solo hablaba de los ingresos propios; si se convive con familia cuentan los de
+      todos, con un límite mayor (art. 363.1.d y 2-4). Texto llano ampliado. El oráculo sigue con
+      los ingresos propios (no sabemos el parentesco, que multiplica el límite por 2,5): anotado.
+
+es-imserso-pnc-jubilacion:
+  edad_65: {estado: ok}
+  carencia_rentas:
+    estado: corregido
+    nota: "Igual que en incapacidad: texto llano ampliado con la unidad económica de convivencia."
+  residencia_10_anos: {estado: ok, nota: "No comprueba «desde los 16» ni los 2 últimos seguidos: aceptable."}
+
+es-inss-asignacion-hijo-discapacidad:
+  residencia_legal: {estado: ok}
+  hijo_con_discapacidad_a_cargo:
+    estado: corregido
+    nota: "El art. 351.a exige el 65 % si el hijo es mayor de edad; añadido al texto llano."
+  sin_otra_prestacion_igual: {estado: ok}
+
+es-inss-complemento-ayuda-infancia:
+  menores_en_hogar: {estado: ok}
+  ingresos_300: {estado: ok}
+  patrimonio_150:
+    estado: corregido
+    nota: >-
+      El límite era fijo (35.500 €). El anexo II de la Ley 19/2021 lo sube un 40 % por miembro
+      adicional hasta 2,6 veces: una familia de 4 tiene un límite de unos 78.000 €. Oráculo y
+      texto llano corregidos.
+
+es-inss-ingreso-minimo-vital:
+  edad_o_unidad_convivencia:
+    estado: ok
+    nota: >-
+      Simplificaciones anotadas: no modela la vida independiente de 2 años para menores de 30 que
+      viven solos (art. 10.2) ni los 6 meses de unidad de convivencia (art. 10.3).
+  residencia_un_ano: {estado: ok}
+  vulnerabilidad_ingresos: {estado: ok, nota: "Escala del anexo I bien aplicada (+0,3 por miembro, máx. 2,2)."}
+  patrimonio:
+    estado: corregido
+    nota: >-
+      Mismo error que en el CAPI: 23.700 € fijos para cualquier hogar. Anexo II: +40 % por miembro
+      adicional, hasta 2,6 veces. Cambia el oro de 3 personas (2 pasan a poder pedir el IMV).
+  no_administrador_sociedad: {estado: ok}
+
+es-sepe-prestacion-desempleo:
+  cotizacion_minima: {estado: ok}
+  situacion_legal_desempleo: {estado: ok}
+  menor_edad_jubilacion: {estado: ok}
+  inscrito_demandante: {estado: ok}
+
+es-sepe-subsidio-desempleo:
+  situacion_de_acceso: {estado: ok, nota: "Simplificaciones anotadas (mayores de 52, menores de 45 sin cargas)."}
+  carencia_rentas: {estado: ok}
+  inscrito_demandante: {estado: ok}

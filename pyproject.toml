@@ -21,6 +21,10 @@ dev = [
 web = [
     "streamlit>=1.67.0",
 ]
+review = [  # scripts/revisar_fichas.py
+    "streamlit>=1.67.0",
+    "pymupdf>=1.24",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -40,6 +44,7 @@ select = ["E", "F", "I", "B", "UP"]
 # Page copy, CSS and scripted example data: long string literals read better unwrapped.
 "web/render.py" = ["E501"]
 "web/mock_backend.py" = ["E501"]
+"scripts/revisar_fichas.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

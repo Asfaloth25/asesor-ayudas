@@ -1,10 +1,12 @@
 id: es-bono-alquiler-joven
 name: Bono Alquiler Joven
 jurisdiction: {level: estatal, region: null, city: null}
-official_url: https://www.mivau.gob.es/vivienda/bono-alquiler-joven
+official_url: https://sede.comunidad.madrid/ayudas-becas-subvenciones/bono-alquiler-joven-0
 sources: [boe-rd42-2022-art-6, boe-rd42-2022-art-8]
 # Regulado por el Estado y convocado por cada comunidad autónoma. Falta la fecha de la
 # convocatoria de la Comunidad de Madrid: mientras tanto se trata como permanente.
+# Revisión 28/11/2026: no hemos encontrado convocatoria de 2026 (la sede tramita los pagos de
+# la de 2024); el asesor puede decir «puedes solicitar» sin que haya plazo abierto.
 convocatoria: null
 reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
 requirements:
@@ -32,7 +34,7 @@ requirements:
     oracle: "income.has_regular_income == True and income.household_monthly_eur * 12 <= 25200"
   - id: alquiler_maximo
     legal_text: "La renta arrendaticia o precio de cesión de la vivienda objeto del contrato de arrendamiento o cesión deberá ser igual o inferior a 600 euros mensuales. [...] Las comunidades autónomas y las ciudades de Ceuta y Melilla podrán incrementar este límite máximo de la renta arrendaticia o precio de cesión hasta 900 euros mensuales [...]"
-    plain_text: "Que el alquiler no pase de 600 € al mes (la Comunidad puede subir el límite hasta 900 €)"
+    plain_text: "Que el alquiler no pase de 600 € al mes (300 € si alquilas una habitación)"
     changeable: false
     citation: boe-rd42-2022-art-8
     field: housing.rent_eur

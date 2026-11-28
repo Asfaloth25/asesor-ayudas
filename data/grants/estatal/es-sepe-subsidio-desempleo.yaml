@@ -1,7 +1,7 @@
 id: es-sepe-subsidio-desempleo
 name: Subsidio por desempleo
 jurisdiction: {level: estatal, region: null, city: null}
-official_url: https://www.sepe.es/HomeSepe/Personas/distributiva-prestaciones/he-perdido-mi-trabajo/subsidio-desempleo.html
+official_url: https://www.sepe.es/HomeSepe/prestaciones-desempleo/subsidio-desempleo.html
 sources: [boe-lgss-art-274, boe-lgss-art-275]
 convocatoria: null
 reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana

@@ -89,8 +89,10 @@ predicado \texttt{oracle} que se elimina antes de llegar a cualquier agente. Hoy
 Educación Infantil y ayuda a la natalidad desde el BOCM), dos de ellas con convocatoria anual y
 plazo cerrado. Del Ayuntamiento no hay fichas aún: el filtro por municipio está hecho, pero
 sus bases solo se publican en PDF. Un script comprueba contra la API del BOE que el texto legal
-de cada requisito es literal: 40 de 51 lo son; los 11 que citan el BOCM, y que el texto llano y
-el oráculo dicen lo mismo que la ley, quedan para revisión humana.
+de cada requisito es literal (40 de 51; los otros 11 citan PDF del BOCM). Después, un LLM revisó
+los 51 requisitos con la norma delante (texto llano y oráculo): 8 correcciones, entre ellas el
+límite de patrimonio del IMV, que era fijo y crece con el hogar, y 3 dudas. Una persona del equipo
+validó las correcciones y decidió las dudas; no es una revisión jurídica.
 
 \textbf{RAG.} 671 fragmentos de 8 normas completas, troceadas por apartado
 ($\le$1400 caracteres). BM25 con normalización del castellano y coseno con
@@ -130,7 +132,7 @@ perfil oculto tipado; un \emph{oráculo} aplica los predicados de las fichas y d
 sección correctas sin intervención del modelo. El oráculo evalúa sin los campos que la persona
 no sabe: el oro es lo que alcanzaría una entrevista perfecta, y una ayuda que depende de un dato
 desconocido es \emph{Podrías}, no un acierto imposible. Con 15 fichas: 450 pares persona-ayuda
-(348 \emph{no aplica}, 39 \emph{puedes}, 42 \emph{podrías}, 21 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
+(346 \emph{no aplica}, 40 \emph{puedes}, 43 \emph{podrías}, 21 \emph{casi}). Un \emph{ciudadano simulado} (Qwen,
 $T{=}0{,}3$) contesta desde el perfil y dice «No sé» a lo que esa persona no sabría; sus tokens
 no cuentan como coste del sistema.
 
@@ -195,7 +197,9 @@ el hecho citado de verdad respalda la marca (hoy solo se exige que exista).
 
 \textbf{Limitaciones.} Evaluación sintética: personas y etiquetas salen de las mismas fichas,
 así que miden el razonamiento sobre ellas, no su fidelidad a la ley. Los oráculos simplifican
-algunos requisitos (cada ficha lo anota). Un solo modelo, sin variar temperatura ni semillas. Umbrales de 2025. Solo Madrid y solo
-castellano. Sesiones en memoria y túnel ngrok: un reinicio pierde la conversación.
+algunos requisitos (cada ficha lo anota). Un solo modelo, sin variar temperatura ni semillas.
+Umbrales de 2025. Dos normas de la Comunidad tienen modificaciones que no hemos leído, y el Bono
+Alquiler Joven no tiene convocatoria abierta en 2026 aunque la ficha lo trata como permanente.
+Solo Madrid y solo castellano. Sesiones en memoria y túnel ngrok: un reinicio pierde la conversación.
 
 \end{document}
