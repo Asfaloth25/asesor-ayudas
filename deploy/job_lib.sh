@@ -18,10 +18,10 @@ done
 uv sync --frozen -q
 
 # Fallback when the course service is unreachable: a job that sets LOCAL_LLM=<HF model id> before
-# sourcing this file gets its own vLLM on this session's GPU (MIG slice), on 127.0.0.1:8001, in a
+# sourcing this file gets its own vLLM on this session's GPU (MIG slice), on 127.0.0.1:8011 (8001 is the course service: never use it), in a
 # separate venv. Reused by later jobs only if the port is held by OUR vLLM (PID file + ss) and it
 # answers with OUR random key (0600 file): on a shared host, never trust whatever is on a port.
-LOCAL_PORT=8001
+LOCAL_PORT=8011
 LOCAL_NAME="${LOCAL_LLM_NAME:-local-llm}"
 _local_pidf() { echo "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.pid"; }
 _local_keyf() { echo "$ASESOR_WORK_DIR/vllm-$LOCAL_PORT.key"; }
@@ -77,7 +77,7 @@ if [ -n "${LOCAL_LLM:-}" ]; then
 fi
 
 # Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough). Never guessed: set it in
-# .env (the course documents http://localhost:8000/v1 on the DGX, model qwen3.8-27b-fp8).
+# .env (course service: http://0.0.0.0:8001/v1 on the DGX with ASESOR_LLM_API_KEY, model qwen3.8-27b-fp8).
 # Model: ASESOR_LLM_MODEL / VLLM_MODEL, else the first Qwen the configured server lists.
 if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ]; then
     echo "FALTA ASESOR_LLM_BASE_URL en ~/asesor-runner/.env (endpoint del servicio central)"; exit 2

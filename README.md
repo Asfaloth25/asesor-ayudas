@@ -21,8 +21,8 @@ uv run python -m eval.run_eval --run smoke       # evaluación de prueba -> resu
 Web (Streamlit) contra un backend de maqueta, sin DGX (más en [web/README.md](web/README.md)):
 
 ```bash
-uv run uvicorn web.mock_backend:app --port 8001
-ASESOR_WEB_EXTRA_BACKEND=http://localhost:8001 uv run --group web streamlit run web/app.py
+uv run uvicorn web.mock_backend:app --port 8061
+ASESOR_WEB_EXTRA_BACKEND=http://localhost:8061 uv run --group web streamlit run web/app.py
 ```
 
 En la DGX (acceso por el portal Open OnDemand, sin SSH; clonad el repo en `~/clusters/dgx`, la única carpeta que persiste):

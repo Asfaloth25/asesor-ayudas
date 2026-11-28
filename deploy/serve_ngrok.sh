@@ -19,7 +19,7 @@ fi
 
 : "${NGROK_AUTHTOKEN:?Falta NGROK_AUTHTOKEN en .env (https://dashboard.ngrok.com/get-started/your-authtoken)}"
 : "${NGROK_ARGS:?Falta NGROK_ARGS=--url=<tu-dominio>.ngrok-free.app en .env (el dominio debe coincidir con web/backends.json)}"
-export ASESOR_API_PORT="${ASESOR_API_PORT:-8000}"
+export ASESOR_API_PORT="${ASESOR_API_PORT:-8080}"  # nunca 8000/8001: puertos del servicio del curso
 
 WORK_DIR="${ASESOR_WORK_DIR:-$HOME/clusters/dgx}"
 NGROK_DIR="$WORK_DIR/.ngrok/bin"
