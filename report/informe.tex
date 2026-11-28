@@ -144,12 +144,7 @@ fichas / RAG / ambas.
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Config. & Secc. & F1 & Prec.\ P & Rec.\ Casi & Llam. & Tokens\\\midrule
-B, 10 preg. & \textcolor{red}{?} & & & & & \\
-B, 5 & & & & & & \\
-B, 0 & & & & & & \\
-A, 10 & & & & & & \\
-A, 5 / 0 & & & & & & \\
-Trivial & 77\,\% & -- & -- & 0\,\% & 0 & 0\\
+\input{tabla_e1e2}% uv run python -m eval.to_report
 \bottomrule
 \end{tabular}
 \vspace{-0.4em}\caption{E1 y E2 sobre 30 personas \pend{rellenar con results/<run>.md}.}\vspace{-0.6em}

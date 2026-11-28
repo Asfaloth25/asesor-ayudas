@@ -49,7 +49,8 @@ step "E1+E2 noche";              ASESOR_RECHECK=1 ev noche multi,single 0,5,10 -
 step "fallos";                   uv run python -m eval.failures results/noche.jsonl --arch multi --budget 10 --out results/fallos.md > /dev/null
 step "E4 solo fichas";           ASESOR_RECHECK=1 ev solo-fichas multi 10 --evidence cards
 step "ablación sin repregunta";  ASESOR_RECHECK=0 ev sin-recheck multi 5,10 --evidence both
-step "TERMINADO"; ls -la results/
+step "tablas del informe y de la landing";  uv run python -m eval.to_report
+step "TERMINADO"; ls -la results/ report/tabla_*.tex web/resultados.md
 EOF
 
 echo "== Lanzando la cola en segundo plano: runs/todo.log"

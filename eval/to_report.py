@@ -1,0 +1,156 @@
+"""Results -> report table and landing page (W8 -> W9), so nobody copies numbers by hand.
+
+    uv run python -m eval.to_report                       # reads results/*.jsonl and rag_rewrite.md
+
+Writes:
+- report/tabla_e1e2.tex: the rows of the E1/E2 table, which informe.tex \\input's;
+- report/tabla_e4.tex:   E4 (evidence) and the re-ask ablation, if those runs exist;
+- web/resultados.md:     what the landing shows (web/app.py reads it if it exists).
+
+Missing runs are left as "?" so the report still compiles before the evaluation finishes.
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from eval.analyze import config_metrics, load_rows, trivial_metrics
+
+ROOT = Path(__file__).resolve().parent.parent
+ARCH = {"multi": "B", "single": "A"}
+
+
+def pct(x: float | None) -> str:
+    return "?" if x is None else f"{100 * x:.0f}\\,\\%"
+
+
+def pct_md(x: float | None) -> str:
+    return "—" if x is None else f"{100 * x:.0f} %"
+
+
+def num(x: float | None, fmt: str = "{:.1f}") -> str:
+    return "?" if x is None else fmt.format(x).replace(".", ",")  # decimal comma, as in the report
+
+
+def groups(path: Path) -> dict[tuple[str, int], dict]:
+    if not path.exists():
+        return {}
+    rows = load_rows(path)
+    out: dict[tuple[str, int], list] = {}
+    for r in rows:
+        out.setdefault((r.arch, r.budget), []).append(r)
+    return {k: config_metrics(v) | {"_rows": v} for k, v in out.items()}
+
+
+def e1e2_tex(g: dict) -> str:
+    lines = []
+    for arch, budget in [
+        ("multi", 10),
+        ("multi", 5),
+        ("multi", 0),
+        ("single", 10),
+        ("single", 5),
+        ("single", 0),
+    ]:
+        m = g.get((arch, budget))
+        label = f"{ARCH[arch]}, {budget} preg."
+        if m is None:
+            lines.append(f"{label} & ? & ? & ? & ? & ? & ?\\\\")
+            continue
+        lines.append(
+            f"{label} & {pct(m['acc'])} & {num(m['f1'], '{:.2f}')} & {pct(m['prec_puedes'])} "
+            f"& {pct(m['rec_casi'])} & {num(m['calls'])} & {num(m['tokens'] / 1000, '{:.1f}')}k\\\\"
+        )
+    any_rows = next((m["_rows"] for m in g.values()), None)
+    if any_rows:
+        t = trivial_metrics(any_rows)
+        lines.append(f"Trivial & {pct(t['acc'])} & {num(t['f1'], '{:.2f}')} & -- & 0\\,\\% & 0 & 0\\\\")
+    else:
+        lines.append("Trivial & ? & ? & -- & 0\\,\\% & 0 & 0\\\\")
+    return "% Generado por eval/to_report.py. No editar a mano.\n" + "\n".join(lines) + "\n"
+
+
+def extra_tex(fichas: dict, ambas: dict, sin_recheck: dict) -> str:
+    rows = []
+    for label, g, key in [
+        ("Ambas, 10 preg.", ambas, ("multi", 10)),
+        ("Solo fichas, 10", fichas, ("multi", 10)),
+        ("Sin repregunta, 10", sin_recheck, ("multi", 10)),
+        ("Sin repregunta, 5", sin_recheck, ("multi", 5)),
+    ]:
+        m = g.get(key)
+        cells = (
+            "? & ? & ? & ?"
+            if m is None
+            else f"{pct(m['acc'])} & {num(m['f1'], '{:.2f}')} & {m['false_puedes']} & {num(m['calls'])}"
+        )
+        rows.append(f"{label} & {cells}\\\\")
+    return "% Generado por eval/to_report.py. No editar a mano.\n" + "\n".join(rows) + "\n"
+
+
+def landing_md(g: dict, rag_md: Path) -> str:
+    out = ["## Resultados", ""]
+    if not g:
+        return "\n".join(out + ["La evaluación todavía no ha terminado.", ""])
+    any_rows = next(m["_rows"] for m in g.values())
+    t = trivial_metrics(any_rows)
+    out += [
+        f"30 personas sintéticas de Madrid, {len(any_rows[0].gold)} ayudas cada una. "
+        "**B** = multi-agente (un evaluador por ayuda); **A** = un solo agente. "
+        f"Referencia trivial «nada aplica»: {pct_md(t['acc'])} de acierto.",
+        "",
+        "| Configuración | Acierto de sección | macro-F1 | Precisión de «Puedes» | «Puedes» falsos "
+        "| Preguntas | Llamadas al LLM | Tokens |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for (arch, budget), m in sorted(g.items(), key=lambda kv: (kv[0][0] != "multi", -kv[0][1])):
+        out.append(
+            f"| {ARCH[arch]}, hasta {budget} preguntas | {pct_md(m['acc'])} | {m['f1']:.2f} "
+            f"| {pct_md(m['prec_puedes'])} | {m['false_puedes']} | {m['questions']:.1f} "
+            f"| {m['calls']:.1f} | {m['tokens']:,.0f} |"
+        )
+    if rag_md.exists():
+        out += [
+            "",
+            "### Recuperación con reescritura de consultas",
+            "",
+            "Artículo correcto entre los 3 primeros (hit@3) y MRR@5, 16 consultas coloquiales.",
+            "",
+            *first_table(rag_md.read_text(encoding="utf-8")),
+        ]
+    return "\n".join(out) + "\n"
+
+
+def first_table(md: str) -> list[str]:
+    """The first Markdown table of a document (the summary table of rag_rewrite.md)."""
+    out: list[str] = []
+    for line in md.splitlines():
+        if line.startswith("|"):
+            out.append(line)
+        elif out:
+            break
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", type=Path, default=ROOT / "results")
+    ap.add_argument("--main-run", default="noche")
+    args = ap.parse_args()
+    main_g = groups(args.results / f"{args.main_run}.jsonl")
+    (ROOT / "report" / "tabla_e1e2.tex").write_text(e1e2_tex(main_g), encoding="utf-8")
+    (ROOT / "report" / "tabla_e4.tex").write_text(
+        extra_tex(
+            groups(args.results / "solo-fichas.jsonl"), main_g, groups(args.results / "sin-recheck.jsonl")
+        ),
+        encoding="utf-8",
+    )
+    md = landing_md(main_g, args.results / "rag_rewrite.md")
+    (ROOT / "web" / "resultados.md").write_text(md, encoding="utf-8")
+    print(md)
+    print("-> report/tabla_e1e2.tex, report/tabla_e4.tex, web/resultados.md")
+
+
+if __name__ == "__main__":
+    main()

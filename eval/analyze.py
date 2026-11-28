@@ -39,6 +39,46 @@ def _macro_f1(pairs: list[tuple[str, str]]) -> float:
     return sum(f1s) / len(f1s) if f1s else 0.0
 
 
+def config_metrics(rs: list[ResultRow]) -> dict:
+    """Numbers of one configuration, for the report and the landing (eval.to_report)."""
+    pairs = [(r.pred.get(g, "no_aplica"), s) for r in rs for g, s in r.gold.items()]
+    tp = sum(p == "puedes" and s == "puedes" for p, s in pairs)
+    fp = sum(p == "puedes" and s != "puedes" for p, s in pairs)
+    fn = sum(p != "puedes" and s == "puedes" for p, s in pairs)
+    casi_tot = sum(s == "casi" for _, s in pairs)
+    n = len(rs) or 1
+    return {
+        "personas": len(rs),
+        "acc": sum(p == s for p, s in pairs) / len(pairs) if pairs else None,
+        "f1": _macro_f1(pairs),
+        "prec_puedes": tp / (tp + fp) if tp + fp else None,
+        "rec_puedes": tp / (tp + fn) if tp + fn else None,
+        "false_puedes": fp,
+        "rec_casi": sum(p == "casi" and s == "casi" for p, s in pairs) / casi_tot if casi_tot else None,
+        "questions": sum(r.questions_asked for r in rs) / n,
+        "calls": sum(r.llm_calls for r in rs) / n,
+        "tokens": sum(r.tokens_in + r.tokens_out for r in rs) / n,
+        "seconds": sum(r.seconds for r in rs) / n,
+        "errors": sum(bool(r.errors) for r in rs),
+    }
+
+
+def trivial_metrics(rs: list[ResultRow]) -> dict:
+    pairs = [("no_aplica", s) for r in rs for s in r.gold.values()]
+    return {
+        "acc": sum(s == "no_aplica" for _, s in pairs) / len(pairs) if pairs else None,
+        "f1": _macro_f1(pairs),
+    }
+
+
+def load_rows(path: Path) -> list[ResultRow]:
+    """Rows of a results file, keeping the last one per configuration (resumed runs)."""
+    rows = [
+        ResultRow.model_validate_json(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()
+    ]
+    return list({(r.persona_id, r.arch, r.budget): r for r in rows}.values())
+
+
 def summarise(rows: list[ResultRow], personas_dir: Path | None = None) -> str:
     """One row per (arch, budget) plus the trivial baseline "siempre no_aplica".
 
