@@ -160,8 +160,12 @@ def _sentence(c: Comparison, ok: bool, shown: str, limit: float | bool) -> str:
         (">=", True): "llega al mínimo de",
         (">=", False): "no llega al mínimo de",
     }
+    verb = verbs[(c.op, ok)]
+    if c.label.split()[0].lower() in ("los", "las", "tus", "sus"):  # «Los ingresos ... están»
+        plural = {"está": "están", "llega": "llegan", "pasa": "pasan", "supera": "superan"}
+        verb = " ".join(plural.get(w, w) for w in verb.split())
     tail = "así que cumples este requisito" if ok else "así que no cumples este requisito"
-    return f"{label} ({shown}{unit}) {verbs[(c.op, ok)]} {lim}, {tail}."
+    return f"{label} ({shown}{unit}) {verb} {lim}, {tail}."
 
 
 # Household counts that only make a limit larger (and income per person smaller): with them
