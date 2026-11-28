@@ -42,7 +42,12 @@ QUANTITIES: dict[str, tuple[str, str]] = {
         "no cuentan compañeros de piso que no son familia).",
         "cuántos adultos sois en casa",
     ),
-    "minors": ("Número de menores de 18 años de su unidad de convivencia.", "cuántos menores viven contigo"),
+    "minors": (
+        "Número de menores de 18 años de su unidad de convivencia. Los hijos, críos o niños que viven con "
+        "ella cuentan como menores aunque no diga su edad, salvo que algo indique que son adultos. "
+        "0 si dice que vive sola o sin hijos.",
+        "cuántos menores viven contigo",
+    ),
     "wealth_eur": (
         "Ahorros y bienes del hogar en euros, sin contar la vivienda en la que vive.",
         "tus ahorros y bienes",
@@ -159,7 +164,31 @@ def _sentence(c: Comparison, ok: bool, shown: str, limit: float | bool) -> str:
     return f"{label} ({shown}{unit}) {verbs[(c.op, ok)]} {lim}, {tail}."
 
 
+# Household counts that only make a limit larger (and income per person smaller): with them
+# unknown, the smallest household is the strictest case, so passing there means passing for sure.
+_HOUSEHOLD_MIN = {"adults": 1, "minors": 0}
+
+
 def compare(c: Comparison, q: dict[str, Quantity]) -> Outcome:
+    out = _compare_exact(c, q)
+    gaps = out.missing & set(_HOUSEHOLD_MIN)
+    if out.mark != "unknown" or not gaps or c.op not in ("<", "<=") or out.missing - gaps - _bounded(q):
+        return out
+    # Every limit with adults/minors in the cards grows with the household, and a per-person value
+    # shrinks with it: a "yes" with the smallest household is a "yes" for any household. Never a "no".
+    filled = dict(q) | {n: Quantity(name=n, value=_HOUSEHOLD_MIN[n]) for n in gaps}
+    best = _compare_exact(c, filled)
+    if best.mark == "yes":
+        note = " (el de un hogar de una persona; con más miembros es más alto)"
+        return Outcome("yes", best.sentence.replace(", así que", note + ", así que", 1), best.used - gaps, set())
+    return out
+
+
+def _bounded(q: dict[str, Quantity]) -> set[str]:
+    return {k for k, v in q.items() if v.known}
+
+
+def _compare_exact(c: Comparison, q: dict[str, Quantity]) -> Outcome:
     limit_names, value_names = names_in(c.limit), names_in(c.value)
     exact = {k: v.value for k, v in q.items() if v.value is not None}
     missing = {n for n in limit_names if n not in exact}
@@ -213,13 +242,6 @@ def decide(check: Check, q: dict[str, Quantity]) -> Outcome:
     return Outcome("unknown", "", set(), missing)
 
 
-def _missing_sentence(missing: set[str]) -> str:
-    names = [QUANTITIES[n][1] for n in sorted(missing) if n in QUANTITIES]
-    if not names:
-        return "Nos falta algún dato para comprobarlo."
-    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " y " + names[-1]
-    return f"Para comprobarlo nos falta saber {listed}."
-
 
 def usable(quantities: list[Quantity], facts: FactSheet) -> dict[str, Quantity]:
     """Figures that rest on a fact the person really gave: the model proposes, code checks."""
@@ -246,10 +268,10 @@ def apply(grant: Grant, assessment: GrantAssessment, q: dict[str, Quantity]) -> 
             marks.append(m)  # other routes of the norm may still apply: the assessor's mark stands
             continue
         if o.mark == "unknown":
-            if not req.check.can_reject and m.mark == "yes":
-                marks.append(m)
-                continue
-            marks.append(m.model_copy(update={"mark": "unknown", "fact_ids": [], "citation": None, "explanation": _missing_sentence(o.missing)}))
+            # Code cannot decide (a figure is missing): the assessor's yes/no stands, as before the
+            # checks. A yes/no is more useful to the person than "?", and with no figures there is
+            # no arithmetic for the model to get wrong; its mark still needs a cited fact (to_assessment).
+            marks.append(m)
             continue
         fact_ids = sorted({f for n in o.used if n in q for f in q[n].fact_ids})
         marks.append(

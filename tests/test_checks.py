@@ -64,9 +64,9 @@ def test_code_overrules_a_model_that_moves_the_limit():
     assert m.mark == "no" and "llega o pasa del límite" in m.explanation
 
 
-def test_a_missing_figure_is_unknown_even_if_the_model_said_yes():
-    m = imv_marks("yes", q(household_monthly_eur=500))["vulnerabilidad_ingresos"]  # household size unknown
-    assert m.mark == "unknown" and "cuántos adultos" in m.explanation and not m.fact_ids
+def test_without_figures_the_models_mark_stands():
+    m = imv_marks("yes", q(adults=1, minors=0))["vulnerabilidad_ingresos"]  # income unknown
+    assert m.mark == "yes" and m.explanation == "del modelo"
 
 
 def test_requirements_without_a_check_keep_the_models_mark():
@@ -210,3 +210,14 @@ def test_extractor_keeps_only_requested_figures():
     )
     got = extract(SHEET, {"own_monthly_eur"}, llm)
     assert [x.name for x in got] == ["own_monthly_eur"]
+
+
+def test_unknown_household_size_can_confirm_but_never_reject():
+    """Limits grow with the household: passing with the smallest one is passing for sure."""
+    m = imv_marks("no", q(household_monthly_eur=500, adults=1))["vulnerabilidad_ingresos"]
+    assert m.mark == "yes" and "hogar de una persona" in m.explanation
+    assert checks.decide(IMV.requirements[2].check, q(household_monthly_eur=800, adults=1)).mark == "unknown"
+    # with two children the limit would be higher: code gives no "no" without the size
+    per_person = Comparison(value="household_monthly_eur * 12 / (adults + minors)", op="<", limit="8400", label="la renta por persona")
+    assert checks.compare(per_person, q(household_monthly_eur=600)).mark == "yes"  # 7.200 €/year even alone
+    assert checks.compare(per_person, q(household_monthly_eur=900)).mark == "unknown"

@@ -20,7 +20,10 @@ cantidades concretas. Para cada cantidad que se te pide:
 - "valor": el número (o true/false) si los hechos lo dicen o se deduce sin suponer nada
   (por ejemplo, si vive sola los ingresos de su hogar son los suyos; "gana 1.400 al mes" = 1400).
 - "menos_de" / "mas_de": si solo se sabe una cota ("menos de 23.700 €" -> menos_de 23700).
-- todo null si los hechos no lo dicen. Nunca inventes ni redondees a tu favor.
+- No hace falta la cifra exacta: si dice una aproximada ("unos 700", "poco más de 1.000",
+  "cobro el mínimo"), pon ese número como valor, o una cota si es lo que dice ("menos de...").
+  Mejor un número aproximado que null.
+- null solo si los hechos no dan ninguna pista. Nunca inventes una cifra que no se deduzca.
 Cifras al mes en euros salvo que la cantidad diga otra cosa; si la persona da una cifra al año,
 divídela entre 12. Cita en fact_ids los ids de los hechos de los que sale cada cantidad.
 Responde SOLO con JSON: {"cantidades": [{"nombre": "...", "valor": ... | null,

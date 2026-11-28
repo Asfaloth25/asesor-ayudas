@@ -50,7 +50,9 @@ evaluación una sola vez:
    (`asesor/agents/extractor.py`) lee de los hechos las cifras de la persona (ingresos propios y del
    hogar, adultos, menores, ahorros, alquiler...), cada una con el hecho del que sale; el código las
    compara con los límites del campo `check` de 14 requisitos y escribe la explicación con los
-   números reales. Sin cifra, «?». Vale para A y B. `ASESOR_NUMERIC_CHECK=0` lo apaga (ablación).
+   números reales. Si falta una cifra, vale la marca ✓/✗ del modelo (se prefiere una respuesta a «?»);
+   si el hogar no se sabe, se prueba con el más pequeño, y si pasa, ✓. Vale para A y B.
+   `ASESOR_NUMERIC_CHECK=0` lo apaga (ablación).
    `can_reject: false` donde la ficha simplifica la norma (PNC, natalidad, comedor, bono
    eléctrico): ahí el código puede confirmar un ✓ pero no imponer un ✗.
 2. **Umbrales de 2026**: PNC 8.803,20 €/año (RDL 3/2026, art. 2.5), y de ahí la renta garantizada
