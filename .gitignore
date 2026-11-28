@@ -45,3 +45,9 @@ runs/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# LaTeX auxiliares
+report/*.aux
+report/*.out
+report/*.log
+report/*.toc
