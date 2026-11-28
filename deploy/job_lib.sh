@@ -77,7 +77,7 @@ if [ -n "${LOCAL_LLM:-}" ]; then
 fi
 
 # Endpoint: ASESOR_LLM_BASE_URL, else VLLM_BASE_URL (course walkthrough). Never guessed: set it in
-# .env (since 28/11 the course service is http://localhost:8001/v1 on the DGX, model qwen3.8-27b-fp8).
+# .env (course service: http://0.0.0.0:8001/v1 on the DGX with ASESOR_LLM_API_KEY, model qwen3.8-27b-fp8).
 # Model: ASESOR_LLM_MODEL / VLLM_MODEL, else the first Qwen the configured server lists.
 if [ -z "${ASESOR_LLM_BASE_URL:-${VLLM_BASE_URL:-}}" ]; then
     echo "FALTA ASESOR_LLM_BASE_URL en ~/asesor-runner/.env (endpoint del servicio central)"; exit 2

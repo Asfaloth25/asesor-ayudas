@@ -90,9 +90,11 @@ ASESOR_WEB_EXTRA_BACKEND=http://localhost:8061 uv run --group web streamlit run 
 
 ## La DGX: cómo se lanzó la evaluación
 
-**Endpoint del modelo (aviso de Mikel, 28/11):** el servicio del curso está ahora en
-**`http://localhost:8001/v1`** (escucha en `0.0.0.0:8001`). Ese puerto es **reservado**: ningún
-alumno debe desplegar nada en él (pararon el servidor que lo ocupaba). Nuestros puertos: API en
+**Endpoint del modelo (avisos del profesor):** el servicio del curso está en
+**`http://0.0.0.0:8001/v1`** (`localhost` ya no vale) y **pide clave API**, la del aviso del
+profesor. La clave va solo en el `.env` de la DGX (`ASESOR_LLM_API_KEY`), que está en
+`.gitignore`: **nunca en el repositorio**, que se hará público. El puerto 8001 es **reservado**:
+ningún alumno debe desplegar nada en él. Nuestros puertos: API en
 **8080**, vLLM propio del plan B en **8011**, demo simulada en **8061**. Nunca 8000 ni 8001.
 
 **Ya resuelto (28/11).** Marcos lanzó todos los experimentos desde una terminal de la DGX con
@@ -161,7 +163,8 @@ Sin runner también vale: en una terminal de la DGX con el endpoint en `.env`,
 ```bash
 # DGX, en otro tmux (la API en el 8080; el 8001 es del servicio del curso y está reservado)
 cd ~ && git clone https://github.com/Asfaloth25/asesor-ayudas.git asesor-main && cd asesor-main
-printf 'ASESOR_LLM_BASE_URL=http://localhost:8001/v1\nASESOR_OWNER=main\nASESOR_API_PORT=8080\n' >> .env
+printf 'ASESOR_LLM_BASE_URL=http://0.0.0.0:8001/v1\nASESOR_OWNER=main\nASESOR_API_PORT=8080\n' >> .env
+read -rsp 'Clave API: ' K && printf 'ASESOR_LLM_API_KEY=%s\n' "$K" >> .env && unset K && chmod 600 .env
 grep -hE '^(NGROK_AUTHTOKEN|NGROK_ARGS)=' ~/arca-runner/.env >> .env   # el ngrok de ARCA
 source deploy/dgx_env.sh && tmux new -s api 'bash deploy/serve_ngrok.sh'
 ```
