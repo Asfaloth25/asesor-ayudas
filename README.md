@@ -88,6 +88,7 @@ fichas del Ayuntamiento.
 ## Documentación
 
 - [docs/ESTADO.md](docs/ESTADO.md): **estado actual y relevo** (empezar aquí).
+- [docs/BITACORA.md](docs/BITACORA.md): **todo lo hecho del 27 al 29/11**: cronología, decisiones, resultados v1 y v2, incidencias y lo que queda.
 - [report/informe.tex](report/informe.tex): informe técnico, 3 páginas ([cómo compilarlo](report/README.md)).
 - [docs/enunciado.md](docs/enunciado.md): enunciado del proyecto en texto ([PDF original](docs/enunciado.pdf)).
 - [docs/propuesta.md](docs/propuesta.md): propuesta aprobada por el equipo docente.
