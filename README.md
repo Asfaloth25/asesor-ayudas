@@ -83,7 +83,7 @@ Diapositivas en LaTeX: `slides/presentacion.pdf` (con notas del orador en
 `slides/presentacion-notas.pdf`; ver `slides/README.md`).
 
 Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)): publicar backend y web, fichas del
-Ayuntamiento, el apellido de Marcos y la URL de la landing.
+Ayuntamiento y la URL de la landing.
 
 ## Documentación
 

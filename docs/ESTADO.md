@@ -15,8 +15,8 @@ ramas son históricas.
    causa en `results/fallos.md`. Mejor configuración (B, 10 preguntas): 74 % de acierto de sección
    y macro-F1 0,53, frente al 77 % y 0,22 de «siempre no aplica». **El acierto no supera a la línea
    base trivial; el F1 la dobla**: el informe lo dice así y hay que defenderlo así.
-4. El informe (`report/informe.tex`, 3 páginas) está completo salvo el apellido de Marcos y la URL
-   de la landing. Las **diapositivas** están en LaTeX con todos los números:
+4. El informe (`report/informe.tex`, 3 páginas) está completo salvo la URL de la
+   landing. Las **diapositivas** están en LaTeX con todos los números:
    `slides/presentacion.pdf` y, con notas del orador, `slides/presentacion-notas.pdf`.
 5. La web (Streamlit) funciona con una demo sin modelo y muestra `web/resultados.md`; falta
    publicarla y apuntarla al backend.
@@ -184,10 +184,9 @@ repositorio en el informe y en las diapositivas.
    (share.streamlit.io → `Asfaloth25/asesor-ayudas`, rama `main`, `web/app.py`).
 2. **El repositorio es privado.** Para entregarlo por Moodle hay que hacerlo público o invitar al
    profesor (Settings → Collaborators en GitHub).
-3. **Dos datos en rojo** en el informe y las diapositivas: el apellido de Marcos
-   (`report/informe.tex`, línea del autor; `slides/presentacion.tex`, `\apellidoMarcos`) y la URL
+3. **Un dato en rojo** en el informe y las diapositivas: la URL
    de la landing cuando esté publicada (`\pend{URL}` en el informe; `\urlLanding` en las
-   diapositivas). Después, recompilar los dos PDF con `tectonic`.
+   diapositivas). Después, recompilar los dos PDF con `tectonic` (o `latexmk -xelatex` las diapositivas).
 4. **Fichas del Ayuntamiento** (ninguna; opcional): bajar a mano de madrid.es (bloquea bots) la
    Ordenanza de prestaciones económicas, el Decreto de 28/10/2024 de la Instrucción (Tarjeta
    Familias) y su Anexo I, y hacer fichas como las de la Comunidad. Si se añaden, hay que regenerar
