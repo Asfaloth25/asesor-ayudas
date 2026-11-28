@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://sede.agenciatributaria.gob.es/Sede/ciudadanos-familias-personas-discapacidad/deducciones-relacionadas-hijos-descendientes/deduccion-maternidad.html
 sources: [boe-lirpf-art-81]
 convocatoria: null
-reviewed: false   # texto literal del art. 81 de la Ley 35/2006 del IRPF (API de datos abiertos del BOE, versión de 24/12/2022, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Simplificaciones del oráculo: no modela la adopción ni el acogimiento, ni el incremento por
 # guardería (art. 81.2). "Cotizar o haber cobrado el paro" se aproxima con estar trabajando,
 # cobrar desempleo o haber cotizado algo en los últimos 6 años. La incompatibilidad con el CAPI

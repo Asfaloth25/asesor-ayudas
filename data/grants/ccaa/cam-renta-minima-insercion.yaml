@@ -4,7 +4,7 @@ jurisdiction: {level: ccaa, region: Comunidad de Madrid, city: null}
 official_url: https://www.comunidad.madrid/servicios/asuntos-sociales/renta-minima-insercion
 sources: [boe-ley15-2001-cam-art-4, boe-ley15-2001-cam-art-6, boe-ley15-2001-cam-art-8]
 convocatoria: null
-reviewed: false   # texto literal de la Ley 15/2001 de la Comunidad de Madrid (API de datos abiertos del BOE, versión de 29/12/2012, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Simplificaciones del oráculo (no del texto legal):
 # - Edad: no modela las excepciones de 18-25 años y de mayores de 65 sin pensión, que remiten al
 #   Reglamento (Decreto 126/2014); solo la de tener menores a cargo.

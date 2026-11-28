@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10967/28609
 sources: [boe-lgss-art-352]
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 requirements:
   - id: residencia_legal
     legal_text: "a) Residan legalmente en territorio español."

@@ -7,7 +7,7 @@ sources: [bocm-20240425-37-art-4, bocm-20240425-37-art-5, bocm-20260428-24]
 # desde el día siguiente a la publicación. Cierre calculado (1 de mayo festivo): 27/05/2026;
 # verificar en la sede. Se convoca cada año.
 convocatoria: {opens: 2026-04-29, closes: 2026-05-27, recurring: annual}
-reviewed: false   # texto literal del Acuerdo de 24/04/2024 (BOCM-20240425-37) y del extracto BOCM-20260428-24, descargados el 27/11/2026; falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Simplificaciones del oráculo (no del texto legal):
 # - Situación familiar: solo modela IMV y renta per cápita < 8.400 € (art. 5.2.a-c). Víctimas,
 #   acogimiento, protección internacional, etc. no tienen campo en el perfil.

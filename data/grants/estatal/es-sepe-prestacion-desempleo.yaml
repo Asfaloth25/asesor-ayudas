@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://www.sepe.es/HomeSepe/prestaciones-desempleo/prestacion-contributiva.html
 sources: [boe-lgss-art-266]
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 requirements:
   - id: cotizacion_minima
     legal_text: "b) Tener cubierto el período mínimo de cotización a que se refiere el artículo 269.1, dentro de los seis años anteriores a la situación legal de desempleo o al momento en que cesó la obligación de cotizar."

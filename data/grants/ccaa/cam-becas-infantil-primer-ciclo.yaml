@@ -7,7 +7,7 @@ sources: [bocm-20260518-39]
 # Orden 763/2025 (BOCM de 31/03/2025). Plazo: 15 días hábiles desde el 19/05/2026, cierre el
 # 08/06/2026 (calculado; coincide con la prensa). Se convoca cada año.
 convocatoria: {opens: 2026-05-19, closes: 2026-06-08, recurring: annual}
-reviewed: false   # texto literal del extracto BOCM-20260518-39, descargado el 27/11/2026; falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Simplificaciones del oráculo: no modela la excepción de mayores de 3 años con necesidades
 # educativas especiales; renta per cápita con los ingresos actuales del hogar.
 requirements:

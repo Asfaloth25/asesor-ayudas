@@ -7,7 +7,7 @@ para entregar el **domingo 29**. Todo está en `main`; las demás ramas son hist
 
 1. El sistema funciona de punta a punta: entrevista, evaluadores por ayuda, clasificador,
    informe, API, web y evaluación. 103 tests en verde (`uv run pytest -q`).
-2. **15 fichas** (11 estatales, 4 de la Comunidad de Madrid), todas con `reviewed: false`.
+2. **15 fichas** (11 estatales, 4 de la Comunidad de Madrid), revisadas contra la ley el 28/11 (`reviewed: true`; ver `docs/revision_ia.yaml` y `docs/revision_humana.yaml`).
    **0 del Ayuntamiento**: madrid.es bloquea las descargas automáticas (ver «Qué falta»).
 3. **No hay resultados todavía.** La evaluación necesita el modelo del curso, y desde nuestra
    sesión de la DGX no responde (detalles en «La DGX»). Todo está preparado para lanzarla en
@@ -167,7 +167,7 @@ Community Cloud (share.streamlit.io → repo `Asfaloth25/asesor-ayudas`, rama `m
 3. **Fichas del Ayuntamiento** (ninguna): bajar a mano estos PDF de madrid.es (bloquea bots) y
    hacer fichas como las de la Comunidad: la Ordenanza de prestaciones económicas, el Decreto de
    28/10/2024 de la Instrucción (Tarjeta Familias) y su Anexo I.
-4. **Revisión humana** de las 15 fichas (`reviewed: true`).
+4. ~~Revisión humana de las 15 fichas~~: hecha el 28/11 (`reviewed: true`).
 5. **Publicar**: backend + ngrok, `web/backends.json`, Streamlit Cloud.
 6. Pendientes menores del informe: apellido de Marcos, URLs, una cifra de no solicitud con fuente.
 

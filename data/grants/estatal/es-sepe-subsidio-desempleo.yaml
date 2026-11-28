@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://www.sepe.es/HomeSepe/prestaciones-desempleo/subsidio-desempleo.html
 sources: [boe-lgss-art-274, boe-lgss-art-275]
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Simplificación: el oráculo no modela el subsidio de mayores de 52 (art. 280) ni la exigencia
 # de 360 días de prestación agotada para menores de 45 sin responsabilidades familiares.
 requirements:

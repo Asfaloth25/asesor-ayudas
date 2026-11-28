@@ -8,7 +8,7 @@ sources: [boe-rd42-2022-art-6, boe-rd42-2022-art-8]
 # Revisión 28/11/2026: no hemos encontrado convocatoria de 2026 (la sede tramita los pagos de
 # la de 2024); el asesor puede decir «puedes solicitar» sin que haya plazo abierto.
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 requirements:
   - id: edad_hasta_35
     legal_text: "a) Ser persona física y tener hasta treinta y cinco años, incluida la edad de treinta y cinco años, en el momento de solicitar la ayuda."

@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://imserso.es/documents/20123/1595507/pncresumen2026.pdf/c4b41c80-63fe-942d-7231-f3ee20e28694
 sources: [boe-lgss-art-369, boe-lgss-art-363]
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Oráculo simplificado: límite de rentas individual (PNC 2025: 7.905,80 €/año); no modela la
 # unidad económica de convivencia (art. 363.2-3).
 requirements:

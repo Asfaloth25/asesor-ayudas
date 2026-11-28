@@ -4,7 +4,7 @@ jurisdiction: {level: ccaa, region: Comunidad de Madrid, city: null}
 official_url: https://sede.comunidad.madrid/ayudas-becas-subvenciones/ayudas-economicas-natalidad
 sources: [bocm-20211227-25-art-5, bocm-20211227-25-art-6, bocm-20220223-13]
 convocatoria: null   # solicitud abierta todo el año mientras haya crédito (art. 2)
-reviewed: false   # texto literal del Acuerdo de 9/12/2021 (BOCM-20211227-25) y de su modificación de 16/02/2022 (BOCM-20220223-13), descargados el 27/11/2026; falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # PENDIENTE de revisión: hay otra modificación (Acuerdo de 21/12/2022) que no hemos leído. La web
 # oficial habla ahora de "5 años dentro de los últimos 10" de empadronamiento; con el campo
 # residence.madrid_years (años seguidos) ambas redacciones dan la misma marca.

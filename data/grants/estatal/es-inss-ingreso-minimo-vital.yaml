@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/65850d68-8d06-4645-bde7-05374ee42ac7
 sources: [boe-imv-art-4, boe-imv-art-10, boe-imv-art-11]
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Umbrales del oráculo: renta garantizada individual de 2025 (658,81 €/mes), +30 % por miembro
 # adicional hasta 220 % (anexo I). Patrimonio: 3 veces la renta garantizada anual (23.717 €),
 # +40 % por miembro adicional hasta 2,6 veces (anexo II). Valores aproximados: revisar para 2026

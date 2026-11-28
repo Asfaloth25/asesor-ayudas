@@ -4,7 +4,7 @@ jurisdiction: {level: estatal, region: null, city: null}
 official_url: https://www.bonosocial.gob.es/
 sources: [boe-rd897-2017-art-3]
 convocatoria: null
-reviewed: false   # extraído literal del BOE (API datos abiertos, 27/11/2026); falta revisión humana
+reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
 # Oráculo: IPREM 14 pagas 2025 = 8.400 €/año. No modela el caso de pensionistas (art. 3.2.c) ni
 # las circunstancias especiales del art. 3.3 que no tienen campo (violencia de género, terrorismo,
 # dependencia, electrodependencia); sí la discapacidad (propia o de un hijo) y la monoparentalidad.
