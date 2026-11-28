@@ -15,6 +15,7 @@ Missing runs are left as "?" so the report still compiles before the evaluation 
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from eval.analyze import config_metrics, load_rows, trivial_metrics
@@ -136,35 +137,61 @@ def thinking_tex(base: dict, thinking: dict) -> str:
     )
 
 
+def thousands(x: float) -> str:
+    """86355 -> '86.355' (Spanish thousands separator, as in the rest of the page)."""
+    return f"{x:,.0f}".replace(",", ".")
+
+
+def decimal_comma(cell: str) -> str:
+    """'0.20' -> '0,20' inside a table cell; percentages and words are left as they are."""
+    return re.sub(r"(\d)\.(\d)", r"\1,\2", cell)
+
+
 def landing_md(g: dict, rag_md: Path) -> str:
-    out = ["## Resultados", ""]
+    """The results block of the landing (web/app.py prints the «Resultados» heading itself)."""
+    out: list[str] = []
     if not g:
         return "\n".join(out + ["La evaluación todavía no ha terminado.", ""])
     any_rows = next(m["_rows"] for m in g.values())
     t = trivial_metrics(any_rows)
+    ranked = sorted(g.items(), key=lambda kv: (kv[0][0] != "multi", -kv[0][1]))
+    (best_arch, best_budget), best = max(g.items(), key=lambda kv: kv[1]["f1"])
     out += [
         f"30 personas sintéticas de Madrid, {len(any_rows[0].gold)} ayudas cada una. "
-        "**B** = multi-agente (un evaluador por ayuda); **A** = un solo agente. "
-        f"Referencia trivial «nada aplica»: {pct_md(t['acc'])} de acierto.",
+        "**B** = multi-agente (un evaluador por ayuda); **A** = un solo agente.",
         "",
-        "| Configuración | Acierto de sección | macro-F1 | Precisión de «Puedes» | «Puedes» falsos "
-        "| Preguntas | Llamadas al LLM | Tokens |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Configuración | Acierto de sección | macro-F1 | Precisión de «Puedes» | Recall de «Puedes» "
+        "| «Puedes» falsos | Preguntas | Llamadas al LLM | Tokens |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
-    for (arch, budget), m in sorted(g.items(), key=lambda kv: (kv[0][0] != "multi", -kv[0][1])):
+    for (arch, budget), m in ranked:
         out.append(
-            f"| {ARCH[arch]}, hasta {budget} preguntas | {pct_md(m['acc'])} | {m['f1']:.2f} "
-            f"| {pct_md(m['prec_puedes'])} | {m['false_puedes']} | {m['questions']:.1f} "
-            f"| {m['calls']:.1f} | {m['tokens']:,.0f} |"
+            f"| {ARCH[arch]}, hasta {budget} preguntas | {pct_md(m['acc'])} | {num(m['f1'], '{:.2f}')} "
+            f"| {pct_md(m['prec_puedes'])} | {pct_md(m['rec_puedes'])} | {m['false_puedes']} "
+            f"| {num(m['questions'])} | {num(m['calls'])} | {thousands(m['tokens'])} |"
         )
+    out += [
+        f"| Respuesta fija «nada aplica» | {pct_md(t['acc'])} | {num(t['f1'], '{:.2f}')} | — | 0 % | 0 | 0 | 0 | 0 |",
+        "",
+        f"**Cómo leer el acierto.** Unos 3 de cada 4 pares persona–ayuda son «no aplica», así que "
+        f"contestar siempre eso acierta el {pct_md(t['acc'])} de las secciones sin hacer nada"
+        + (", más que cualquier configuración del sistema" if all(m["acc"] < t["acc"] for m in g.values()) else "")
+        + ". Por eso comparamos con el **macro-F1**, que pesa igual "
+        f"las cuatro secciones: {ARCH[best_arch]} con {best_budget} preguntas llega a "
+        f"{num(best['f1'], '{:.2f}')} frente al {num(t['f1'], '{:.2f}')} de la respuesta fija. Y miramos aparte "
+        "los «Puedes» falsos, el error más caro, junto con su precisión y su recall: una precisión alta con "
+        "recall bajo solo dice que el sistema casi nunca contesta «Puedes».",
+    ]
     if rag_md.exists():
         out += [
             "",
             "### Recuperación con reescritura de consultas",
             "",
-            "Artículo correcto entre los 3 primeros (hit@3) y MRR@5, 16 consultas coloquiales.",
+            "Artículo correcto entre los 3 primeros (hit@3) y MRR@5, 16 consultas coloquiales. "
+            "«Solo manual» es una reescritura hecha a mano: el techo, no algo que haga el sistema; "
+            "«qwen» es la reescritura que hace el sistema.",
             "",
-            *first_table(rag_md.read_text(encoding="utf-8")),
+            *(decimal_comma(line) for line in first_table(rag_md.read_text(encoding="utf-8"))),
         ]
     return "\n".join(out) + "\n"
 
