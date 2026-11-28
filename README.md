@@ -82,8 +82,8 @@ Resultados de la evaluación en `results/` (resumen en `web/resultados.md`) y en
 Diapositivas en LaTeX: `slides/presentacion.pdf` (con notas del orador en
 `slides/presentacion-notas.pdf`; ver `slides/README.md`).
 
-Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)): publicar backend y web, fichas del
-Ayuntamiento y la URL de la landing.
+Web: https://asesor-ayudas.streamlit.app. Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)):
+fichas del Ayuntamiento.
 
 ## Documentación
 

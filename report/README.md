@@ -27,7 +27,6 @@ resultados como `?`. Para encontrarlo: `grep -n 'pend{' report/informe.tex`.
 | 5 fallos analizados | Transcripciones de la evaluación (hoy `ResultRow` no las guarda) |
 | Cifra de no solicitud de ayudas | Fuente pública (p. ej. informe de la AIReF sobre el IMV) |
 | N.º final de fichas y estado de la revisión | W1 |
-| URL de la landing | Equipo |
 | Coste de *thinking* | Opcional: una ejecución con `ASESOR_LLM_THINKING=1` |
 | Oráculo y «Podrías» | Actualizar la limitación si se corrige el oráculo |
 

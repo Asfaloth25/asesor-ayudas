@@ -15,11 +15,11 @@ ramas son históricas.
    causa en `results/fallos.md`. Mejor configuración (B, 10 preguntas): 74 % de acierto de sección
    y macro-F1 0,53, frente al 77 % y 0,22 de «siempre no aplica». **El acierto no supera a la línea
    base trivial; el F1 la dobla**: el informe lo dice así y hay que defenderlo así.
-4. El informe (`report/informe.tex`, 3 páginas) está completo salvo la URL de la
-   landing. Las **diapositivas** están en LaTeX con todos los números:
+4. El informe (`report/informe.tex`, 3 páginas) está completo. Las **diapositivas** están en LaTeX con todos los números:
    `slides/presentacion.pdf` y, con notas del orador, `slides/presentacion-notas.pdf`.
-5. La web (Streamlit) funciona con una demo sin modelo y muestra `web/resultados.md`; falta
-   publicarla y apuntarla al backend.
+5. La web está publicada en https://asesor-ayudas.streamlit.app (Streamlit Community Cloud,
+   cuenta de Marcos, se actualiza sola con cada cambio en `main`) y apunta al backend de la DGX
+   por ngrok; sin backend, la web lo indica.
 
 ## Qué hay en el repo
 
@@ -177,22 +177,19 @@ Community Cloud (share.streamlit.io → repo `Asfaloth25/asesor-ayudas`, rama `m
 
 Hecho el 28/11: evaluación completa, resultados en el informe y en `web/resultados.md`, los 5
 fallos analizados, revisión de las 15 fichas, diapositivas en LaTeX con los números, URL del
-repositorio en el informe y en las diapositivas.
+repositorio en el informe y en las diapositivas. Hecho el 28/11 por la tarde: repositorio
+público, web publicada en https://asesor-ayudas.streamlit.app y su URL en el informe y en las
+diapositivas (sin nada en rojo).
 
-1. **Publicar** (para la entrega del domingo): backend + ngrok en la DGX (ver «La demo en
-   directo»), su URL en `web/backends.json` (`main`), y la web en Streamlit Community Cloud
-   (share.streamlit.io → `Asfaloth25/asesor-ayudas`, rama `main`, `web/app.py`).
-2. **El repositorio es privado.** Para entregarlo por Moodle hay que hacerlo público o invitar al
-   profesor (Settings → Collaborators en GitHub).
-3. **Un dato en rojo** en el informe y las diapositivas: la URL
-   de la landing cuando esté publicada (`\pend{URL}` en el informe; `\urlLanding` en las
-   diapositivas). Después, recompilar los dos PDF con `tectonic` (o `latexmk -xelatex` las diapositivas).
-4. **Fichas del Ayuntamiento** (ninguna; opcional): bajar a mano de madrid.es (bloquea bots) la
+1. **Entregar por Moodle**: el enlace al repositorio, el de la landing y el informe.
+2. **Mantener el backend encendido** (DGX + ngrok) en la entrega y en la presentación: sin él,
+   la web solo enseña la landing.
+3. **Fichas del Ayuntamiento** (ninguna; opcional): bajar a mano de madrid.es (bloquea bots) la
    Ordenanza de prestaciones económicas, el Decreto de 28/10/2024 de la Instrucción (Tarjeta
    Familias) y su Anexo I, y hacer fichas como las de la Comunidad. Si se añaden, hay que regenerar
    las personas y repetir la evaluación, así que, con la entrega el domingo, mejor dejarlo como
    limitación (ya lo es en el informe y en las diapositivas).
-5. **Ensayar la demo** con el backend real: la diapositiva 16 tiene capturas de la demo simulada
+4. **Ensayar la demo** con el backend real: la diapositiva 16 tiene capturas de la demo simulada
    por si la DGX no responde.
 
 ## Ramas
