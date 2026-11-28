@@ -41,6 +41,21 @@ ramas son históricas.
 
 ## v2: la evaluación de la noche del 28 al 29/11
 
+**Resultados (hecho)**, en `results/` (la v1 en `results/v1/`), en el informe (§5) y en las
+diapositivas 13-15 y 18:
+
+- E1/E2: B con 10 preguntas, 72 % de acierto y F1 0,49; A, 71 % y 0,52. **B y A empatan** con
+  intervalos (B − A: +2 puntos [−3, 6]; F1 −0,02 [−0,11, 0,07]) y A hace 3,5 veces menos
+  llamadas. En la v1 B ganaba 6 puntos [1, 12]. El multi-agente se defiende por escalar, no por
+  acertar más con 15 ayudas.
+- E5, cifras en código frente a modelo (B, 10): acierto por requisito 51 % frente a 41 %,
+  sección +5 [0, 10]. Falsos «Puedes» 9 frente a 4, pero 7 de los 9 son de la máscara de
+  «no sabe» del oro; reales, 2 frente a 1. Sin el código vuelve la habitación de 550 € aceptada.
+- Errores reales: el extractor ponía 0 € a quien dice «no trabajo ni estoy en el paro» (corregido
+  en su instrucción después de la evaluación) y un evaluador confunde años en España con años en
+  la Comunidad.
+- E4 y «sin repregunta» no se repitieron: van en el informe como v1.
+
 La revisión externa de la web encontró que el modelo compara mal las cifras (marcó ✓ 700 € frente a
 un límite de unos 650 € «que ronda los 650-700 €») y que el oráculo de evaluación del Bono Alquiler
 Joven no miraba el límite de 300 € de las habitaciones. La v2 cambia cuatro cosas y repite la
