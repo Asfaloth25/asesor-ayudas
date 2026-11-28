@@ -82,10 +82,8 @@ Resultados de la evaluación en `results/` (resumen en `web/resultados.md`) y en
 Diapositivas en LaTeX: `slides/presentacion.pdf` (con notas del orador en
 `slides/presentacion-notas.pdf`; ver `slides/README.md`).
 
-Landing: **https://asesor-ayudas.streamlit.app** (backend con el modelo real en la DGX, por ngrok).
-
-Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)): hacer público el repositorio; fichas del
-Ayuntamiento (opcional).
+Web: https://asesor-ayudas.streamlit.app. Pendiente (detalle en [docs/ESTADO.md](docs/ESTADO.md)):
+fichas del Ayuntamiento.
 
 ## Documentación
 

@@ -15,11 +15,11 @@ ramas son históricas.
    causa en `results/fallos.md`. Mejor configuración (B, 10 preguntas): 74 % de acierto de sección
    y macro-F1 0,53, frente al 77 % y 0,22 de «siempre no aplica». **El acierto no supera a la línea
    base trivial; el F1 la dobla**: el informe lo dice así y hay que defenderlo así.
-4. El informe (`report/informe.tex`, 3 páginas) está completo salvo la URL de la
-   landing. Las **diapositivas** están en LaTeX con todos los números:
+4. El informe (`report/informe.tex`, 3 páginas) está completo. Las **diapositivas** están en LaTeX con todos los números:
    `slides/presentacion.pdf` y, con notas del orador, `slides/presentacion-notas.pdf`.
-5. **Publicado**: landing en https://asesor-ayudas.streamlit.app, con el backend real de la DGX
-   detrás de ngrok; sin backend, la web lo dice («En mantenimiento»).
+5. La web está publicada en https://asesor-ayudas.streamlit.app (Streamlit Community Cloud,
+   cuenta de Marcos, se actualiza sola con cada cambio en `main`) y apunta al backend de la DGX
+   por ngrok; sin backend, la web lo indica.
 
 ## Qué hay en el repo
 
@@ -176,22 +176,21 @@ Community Cloud (share.streamlit.io → repo `Asfaloth25/asesor-ayudas`, rama `m
 ## Qué falta, por orden
 
 Hecho el 28/11: evaluación completa, resultados en el informe y en `web/resultados.md`, los 5
-fallos analizados, revisión de las 15 fichas, diapositivas en LaTeX con los números, y
-**publicado**: backend con el modelo real en la DGX (`https://emoticon-camping-bunkbed.ngrok-free.dev`,
-tmux `api` en `~/asesor-main` de Javier, puerto 8080) y landing en
-**https://asesor-ayudas.streamlit.app** (Streamlit Community Cloud, rama `main`).
+fallos analizados, revisión de las 15 fichas, diapositivas en LaTeX con los números, URL del
+repositorio en el informe y en las diapositivas. Hecho el 28/11 por la tarde: repositorio
+público, web publicada en https://asesor-ayudas.streamlit.app y su URL en el informe y en las
+diapositivas (sin nada en rojo).
 
-1. **El repositorio es privado.** Para entregarlo por Moodle hay que hacerlo público o invitar al
-   profesor (Settings → Collaborators en GitHub). Comprobar también que la app de Streamlit es
-   pública (en su menú: Settings → Sharing), abriéndola en una ventana privada.
-2. **Mantener el backend encendido** el día de la entrega y de la presentación: sin la sesión de la
-   DGX la landing sale «En mantenimiento». Para levantarlo de nuevo:
-   `cd ~/asesor-main && source deploy/dgx_env.sh && tmux new -s api 'bash deploy/serve_ngrok.sh'`.
-   La diapositiva 16 tiene capturas por si la DGX no responde.
+1. **Entregar por Moodle**: el enlace al repositorio, el de la landing y el informe.
+2. **Mantener el backend encendido** (DGX + ngrok) en la entrega y en la presentación: sin él,
+   la web solo enseña la landing.
 3. **Fichas del Ayuntamiento** (ninguna; opcional): bajar a mano de madrid.es (bloquea bots) la
    Ordenanza de prestaciones económicas, el Decreto de 28/10/2024 de la Instrucción (Tarjeta
-   Familias) y su Anexo I. Añadirlas obliga a regenerar personas y repetir la evaluación: mejor
-   dejarlo como limitación (ya lo es en el informe y en las diapositivas).
+   Familias) y su Anexo I, y hacer fichas como las de la Comunidad. Si se añaden, hay que regenerar
+   las personas y repetir la evaluación, así que, con la entrega el domingo, mejor dejarlo como
+   limitación (ya lo es en el informe y en las diapositivas).
+4. **Ensayar la demo** con el backend real: la diapositiva 16 tiene capturas de la demo simulada
+   por si la DGX no responde.
 
 ## Ramas
 
