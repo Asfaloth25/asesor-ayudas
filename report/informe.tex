@@ -32,8 +32,9 @@ entre el castellano de la calle y el del BOE\vspace{-0.4em}}
 \maketitle
 
 \section{Problema}
-Muchas personas no piden ayudas a las que tienen derecho \pend{cifra de no solicitud con fuente,
-p.\,ej. evaluación del IMV por la AIReF}. Tres causas: cada ayuda vive en una sede distinta
+Muchas personas no piden ayudas a las que tienen derecho: según la AIReF, el 56\,\% de los
+hogares que podrían cobrar el Ingreso Mínimo Vital no lo solicita (tercera opinión sobre el IMV,
+2024). Tres causas: cada ayuda vive en una sede distinta
 (BOE, Seguridad Social, SEPE, Comunidad y Ayuntamiento de Madrid); los requisitos están en
 lenguaje jurídico; y nadie avisa de los casos «casi», en los que falla un solo requisito que se
 puede cambiar (apuntarse al paro, empadronarse).
@@ -86,9 +87,12 @@ abiertos del BOE, con fecha), una versión en palabras claras, si es cambiable y
 predicado \texttt{oracle} que se elimina antes de llegar a cualquier agente. Hoy hay 15 fichas:
 11 estatales (BOE) y 4 de la Comunidad de Madrid (RMI desde el BOE; becas de comedor, de
 Educación Infantil y ayuda a la natalidad desde el BOCM), dos de ellas con convocatoria anual y
-plazo cerrado \pend{fichas del Ayuntamiento; estado de la revisión humana}.
+plazo cerrado. Del Ayuntamiento no hay fichas aún: el filtro por municipio está hecho, pero
+sus bases solo se publican en PDF. Un script comprueba contra la API del BOE que el texto legal
+de cada requisito es literal: 40 de 51 lo son; los 11 que citan el BOCM, y que el texto llano y
+el oráculo dicen lo mismo que la ley, quedan para revisión humana.
 
-\textbf{RAG.} ${\sim}600$ fragmentos de las normas completas, troceadas por apartado
+\textbf{RAG.} 671 fragmentos de 8 normas completas, troceadas por apartado
 ($\le$1400 caracteres). BM25 con normalización del castellano y coseno con
 \texttt{paraphrase-multilingual-MiniLM-L12-v2} (CPU), fusionados por RRF ($k{=}60$) y
 restringidos a los documentos de cada ayuda. El LLM reescribe la consulta coloquial en términos
@@ -111,7 +115,7 @@ Perfil & campos tipados · hechos en texto & Hechos: el LLM interpreta «me echa
 Evidencia & fichas · RAG · ambas & Ambas por defecto; se compara (E4).\\
 Recuperación & BM25 · denso · híbrido; con o sin reescritura & Híbrido + reescritura fusionada (E3).\\
 Salida & \emph{tool calling} · JSON & JSON validado + 1 reparación: menos dependencia del servidor compartido.\\
-\emph{Thinking} & sí · no & No: latencia y tokens \pend{medir}.\\
+\emph{Thinking} & sí · no & \input{thinking}\\
 Marco & LangGraph · código propio & Propio (pocas centenas de líneas): control total del coste contado por sesión.\\
 Web & estática · Streamlit & Streamlit: rápido en Python. Coste: el servidor web ve el texto (sin cifrado extremo a extremo).\\
 \bottomrule
@@ -147,7 +151,8 @@ Config. & Secc. & F1 & Prec.\ P & Rec.\ Casi & Llam. & Tokens\\\midrule
 \input{tabla_e1e2}% uv run python -m eval.to_report
 \bottomrule
 \end{tabular}
-\vspace{-0.4em}\caption{E1 y E2 sobre 30 personas \pend{rellenar con results/<run>.md}.}\vspace{-0.6em}
+\vspace{-0.4em}\caption{E1 y E2: 30 personas $\times$ 15 ayudas (450 pares). Prec.\ P: precisión de
+\emph{Puedes}; llamadas y tokens por consulta, sin contar al ciudadano simulado.}\vspace{-0.6em}
 \end{table}
 
 \begin{table}[h]\centering\scriptsize
@@ -155,13 +160,11 @@ Config. & Secc. & F1 & Prec.\ P & Rec.\ Casi & Llam. & Tokens\\\midrule
 \toprule
 & \multicolumn{3}{c}{hit@3} & \multicolumn{3}{c}{MRR@5}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
 Consulta & BM25 & Denso & Híbr. & BM25 & Denso & Híbr.\\\midrule
-Original & 25\,\% & 31\,\% & 31\,\% & 0,20 & 0,38 & 0,31\\
-Solo reescrita & 100\,\% & 81\,\% & 81\,\% & 0,90 & 0,57 & 0,77\\
-Orig.\,+\,reescr. & 81\,\% & 75\,\% & 81\,\% & 0,78 & 0,53 & 0,66\\
+\input{tabla_e3}% uv run python -m eval.to_report
 \bottomrule
 \end{tabular}
-\vspace{-0.4em}\caption{E3: 16 consultas coloquiales con su artículo correcto; reescritura
-manual (cota superior) \pend{repetir con la reescritura de Qwen}.}\vspace{-0.8em}
+\vspace{-0.4em}\caption{E3: 16 consultas coloquiales con su artículo correcto. Manual: reescritura
+a mano (cota superior); Qwen: la que hace el sistema.}\vspace{-0.8em}
 \end{table}
 
 \textbf{E3 (recuperación).} La brecha léxica es el problema dominante: con las palabras de la

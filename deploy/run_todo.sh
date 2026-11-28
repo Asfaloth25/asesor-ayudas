@@ -11,6 +11,7 @@
 #         fallos      los 5 fallos de multi b=10 para el informe
 #   E4  solo-fichas   multi b=10 con evidencia solo fichas
 #   abl sin-recheck   multi b=5,10 sin el bucle del orquestador
+#       pensando      multi b=0 con thinking, 5 personas (coste frente a la misma config. sin él)
 # Cada ejecución es reanudable: relanzar el script salta lo que ya esté hecho.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -49,6 +50,7 @@ step "E1+E2 noche";              ASESOR_RECHECK=1 ev noche multi,single 0,5,10 -
 step "fallos";                   uv run python -m eval.failures results/noche.jsonl --arch multi --budget 10 --out results/fallos.md > /dev/null
 step "E4 solo fichas";           ASESOR_RECHECK=1 ev solo-fichas multi 10 --evidence cards
 step "ablación sin repregunta";  ASESOR_RECHECK=0 ev sin-recheck multi 5,10 --evidence both
+step "coste del thinking";       ASESOR_LLM_THINKING=1 ev pensando multi 0 --evidence both --limit 5
 step "tablas del informe y de la landing";  uv run python -m eval.to_report
 step "TERMINADO"; ls -la results/ report/tabla_*.tex web/resultados.md
 EOF

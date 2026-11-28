@@ -5,6 +5,8 @@
 Writes:
 - report/tabla_e1e2.tex: the rows of the E1/E2 table, which informe.tex \\input's;
 - report/tabla_e4.tex:   E4 (evidence) and the re-ask ablation, if those runs exist;
+- report/tabla_e3.tex:   the E3 retrieval table, from results/rag_rewrite.md (manual and Qwen rewrites);
+- report/thinking.tex:   the cost of Qwen's thinking, from results/pensando.jsonl (B, 0 questions);
 - web/resultados.md:     what the landing shows (web/app.py reads it if it exists).
 
 Missing runs are left as "?" so the report still compiles before the evaluation finishes.
@@ -89,6 +91,50 @@ def extra_tex(fichas: dict, ambas: dict, sin_recheck: dict) -> str:
     return "% Generado por eval/to_report.py. No editar a mano.\n" + "\n".join(rows) + "\n"
 
 
+TEX_HEAD = "% Generado por eval/to_report.py. No editar a mano.\n"
+E3_LABELS = {
+    "original": "Original",
+    "solo manual": "Manual",
+    "original + manual": "Orig.\\,+\\,manual",
+    "solo qwen": "Qwen",
+    "original + qwen": "Orig.\\,+\\,Qwen",
+}
+
+
+def e3_tex(rag_md: Path) -> str:
+    """Rows of the E3 table, from the summary table of rag_rewrite.md."""
+    if not rag_md.exists():
+        return TEX_HEAD + "Original & ? & ? & ? & ? & ? & ?\\\\\n"
+    rows = []
+    for line in first_table(rag_md.read_text(encoding="utf-8"))[2:]:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] not in E3_LABELS:
+            continue
+        vals = [c.replace(" %", "\\,\\%") if "%" in c else c.replace(".", ",") for c in cells[1:]]
+        rows.append(f"{E3_LABELS[cells[0]]} & " + " & ".join(vals) + "\\\\")
+    return TEX_HEAD + "\n".join(rows) + "\n"
+
+
+def thinking_tex(base: dict, thinking: dict) -> str:
+    """The thinking cell of the decisions table: B with 0 questions, same personas, on vs off."""
+    unmeasured = "No: latencia y tokens (sin medir).%\n"
+    on = thinking.get(("multi", 0))
+    if on is None:
+        return unmeasured
+    ids = {r.persona_id for r in on["_rows"]}
+    off_rows = [r for r in base.get(("multi", 0), {}).get("_rows", []) if r.persona_id in ids]
+    if not off_rows:
+        return unmeasured
+    off = config_metrics(off_rows)
+    tok = on["tokens"] / off["tokens"] if off["tokens"] else None
+    sec = on["seconds"] / off["seconds"] if off["seconds"] else None
+    return (
+        f"No: con \\emph{{thinking}}, {num(tok)}$\\times$ tokens y {num(sec)}$\\times$ tiempo, "
+        f"acierto {pct(on['acc'])} frente a {pct(off['acc'])} "
+        f"({on['personas']} personas, B sin preguntas).%\n"
+    )
+
+
 def landing_md(g: dict, rag_md: Path) -> str:
     out = ["## Resultados", ""]
     if not g:
@@ -146,10 +192,14 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
+    (ROOT / "report" / "tabla_e3.tex").write_text(e3_tex(args.results / "rag_rewrite.md"), encoding="utf-8")
+    (ROOT / "report" / "thinking.tex").write_text(
+        thinking_tex(main_g, groups(args.results / "pensando.jsonl")), encoding="utf-8"
+    )
     md = landing_md(main_g, args.results / "rag_rewrite.md")
     (ROOT / "web" / "resultados.md").write_text(md, encoding="utf-8")
     print(md)
-    print("-> report/tabla_e1e2.tex, report/tabla_e4.tex, web/resultados.md")
+    print("-> report/tabla_e1e2.tex, tabla_e3.tex, tabla_e4.tex, thinking.tex, web/resultados.md")
 
 
 if __name__ == "__main__":

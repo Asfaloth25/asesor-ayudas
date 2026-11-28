@@ -105,7 +105,13 @@ def embedder():
     from fastembed import TextEmbedding
 
     cache = os.environ.get("FASTEMBED_CACHE_PATH", str(ROOT / "data" / "corpus" / "models"))
-    return TextEmbedding(model_name=EMBED_MODEL, cache_dir=cache)
+    # An explicit thread count stops onnxruntime pinning threads to cores, which fails (one red
+    # line per thread) where the scheduler only grants some of them, as in a DGX session.
+    try:
+        cores = len(os.sched_getaffinity(0))
+    except AttributeError:  # not Linux
+        cores = os.cpu_count() or 1
+    return TextEmbedding(model_name=EMBED_MODEL, cache_dir=cache, threads=min(8, cores))
 
 
 def embed(texts: list[str]):
