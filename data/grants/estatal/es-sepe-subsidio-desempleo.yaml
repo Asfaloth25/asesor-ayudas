@@ -16,7 +16,7 @@ requirements:
     field: employment.exhausted_benefit
     oracle: "employment.exhausted_benefit == True or (employment.involuntary_unemployment == True and 90 <= employment.contributed_days_6y < 360)"
   - id: carencia_rentas
-    legal_text: "2. Además, en la fecha de la solicitud del subsidio se exigirá no tener derecho a la prestación contributiva por desempleo, no encontrase en supuesto de incompatibilidad y carecer de rentas propias, o bien, alternativamente, acreditar responsabilidades familiares."
+    legal_text: "1. Se entenderá cumplido el requisito de carencia de rentas propias en la fecha de la solicitud del alta inicial o de las prórrogas o reanudaciones del subsidio cuando las rentas de cualquier naturaleza de la persona solicitante o beneficiaria durante el mes natural anterior a dichas fechas no superen el 75 por ciento del salario mínimo interprofesional, excluida la parte proporcional de dos pagas extraordinarias. 2. Se entenderá cumplido el requisito de responsabilidades familiares [...] cuando la suma de las rentas obtenidas durante el mes natural anterior a dichas fechas por el conjunto de la unidad familiar, incluida la persona solicitante o beneficiaria, dividida entre el número de miembros que la componen, no supere el 75 por ciento del salario mínimo interprofesional, excluida la parte proporcional de dos pagas extraordinarias."
     plain_text: "Ganar menos de unos 888 € al mes (75 % del salario mínimo de 2025), o que en tu familia los ingresos por persona no pasen de esa cifra"
     changeable: false
     citation: boe-lgss-art-275
