@@ -39,6 +39,54 @@ ramas son históricas.
 | `results/` | Resultados de la evaluación (`.jsonl`, `.md` de `analyze`, `fallos.md`) | Marcos |
 | `docs/` | Enunciado, propuesta, diseño, plan, interfaces, este documento | todos |
 
+## v2: la evaluación de la noche del 28 al 29/11
+
+La revisión externa de la web encontró que el modelo compara mal las cifras (marcó ✓ 700 € frente a
+un límite de unos 650 € «que ronda los 650-700 €») y que el oráculo de evaluación del Bono Alquiler
+Joven no miraba el límite de 300 € de las habitaciones. La v2 cambia cuatro cosas y repite la
+evaluación una sola vez:
+
+1. **Las cifras las compara código** (`asesor/checks.py`). Una llamada por ronda
+   (`asesor/agents/extractor.py`) lee de los hechos las cifras de la persona (ingresos propios y del
+   hogar, adultos, menores, ahorros, alquiler...), cada una con el hecho del que sale; el código las
+   compara con los límites del campo `check` de 14 requisitos y escribe la explicación con los
+   números reales. Sin cifra, «?». Vale para A y B. `ASESOR_NUMERIC_CHECK=0` lo apaga (ablación).
+   `can_reject: false` donde la ficha simplifica la norma (PNC, natalidad, comedor, bono
+   eléctrico): ahí el código puede confirmar un ✓ pero no imponer un ✗.
+2. **Umbrales de 2026**: PNC 8.803,20 €/año (RDL 3/2026, art. 2.5), y de ahí la renta garantizada
+   del IMV (733,60 €/mes; Ley 19/2021: 100 % de la PNC entre 12) y su patrimonio (26.409,60 €), el
+   CAPI y la RMI; SMI 1.221 € (RD 126/2026; 75 % = 915,75 € en el subsidio). El IPREM sigue en
+   600 € (presupuestos prorrogados). Con los límites de 2026, el caso de la revisión (700 €, vive
+   solo) sí cumple el del IMV (723,60 €).
+3. **Oráculo de habitaciones**: nuevo campo `housing.room` (sin sorteo nuevo: los perfiles no
+   cambian) y límite de 300 € si es habitación. Cambian 3 secciones de oro: p002 y p022 (Bono
+   Alquiler Joven) pasan a «no aplica»; p016 (RMI) pasa a «puedes» por el umbral de 2026.
+   Pendiente de comprobar: si la Comunidad de Madrid sube los límites a 900/450 € (lo permite el
+   art. 8 del RD 42/2022).
+4. **Intervalos de confianza** (`eval/ci.py`, bootstrap por personas, sin repetir nada). Con la
+   v1, B10 frente a A10: +6 puntos de acierto [1, 12]; macro-F1 +0,06 [−0,04, 0,15]; «Puedes»
+   falsos −3 [−8, 1]. Es decir: la ventaja de B en acierto se sostiene; en F1 y en falsos
+   «Puedes», con 30 personas, no se distingue del ruido (`results/v1/ci*.md`).
+
+**Lanzarla** (de noche: el vLLM del curso es compartido y de día va más lento), en la DGX:
+
+```bash
+cd ~/asesor-main && git pull && source deploy/dgx_env.sh
+bash deploy/run_todo.sh        # humo con 1 persona y, si no hay errores, la cola en segundo plano
+tail -f runs/todo.log
+```
+
+**Antes de irse, mirar el humo**: el código nuevo no se ha probado aún con el Qwen real. En
+`results/humo.jsonl` las explicaciones de los requisitos de ingresos deben llevar cifras («Los
+ingresos de tu hogar (… € al mes) …»). Si salen «Para comprobarlo nos falta saber …» en todos, el
+extractor no está leyendo cifras: parar la cola (`kill` del PID que imprime) y avisar.
+
+**Mañana, con los resultados**: `eval.to_report` ya regenera tablas del informe y `web/resultados.md`
+(lo hace la cola al terminar); hay que reescribir a mano el análisis del §5 del informe y las
+diapositivas 13-15 y 18 con las cifras nuevas, y presentar la v1 como «antes» y la v2 como
+«después», con la ablación «sin cifras en código» como el experimento que separa el efecto del
+cambio (mismas fichas, mismas personas).
+
 ## Cambios del 27/11 que conviene conocer
 
 - **El evaluador ya no puede marcar ✓/✗ sin citar un hecho que exista**: si lo hace, el código lo

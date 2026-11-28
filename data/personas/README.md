@@ -42,6 +42,7 @@ Los `field` y `oracle` de las fichas solo pueden usar estos campos.
 | `housing.tenure` | str | rent · own · family · other |
 | `housing.rent_contract` | bool | Tiene (o va a firmar) contrato de alquiler a su nombre |
 | `housing.rent_eur` | float | Alquiler mensual |
+| `housing.room` | bool | Alquila una habitación, no una vivienda entera |
 | `housing.owns_home` | bool | Alguien del hogar es dueño de una vivienda en España |
 
 ## Umbrales que usan los oráculos (valores de 2025, revisar para 2026)

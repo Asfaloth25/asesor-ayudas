@@ -4,14 +4,18 @@
 #     bash deploy/run_todo.sh                 # comprueba, hace humo y lanza la cola en segundo plano
 #     tail -f runs/todo.log                   # seguimiento
 #
-# Orden (lo rápido y lo que más pesa primero; cada paso deja su .md al terminar, así que si la
-# sesión muere a mitad, lo acabado ya sirve):
-#   E3  rag_rewrite   reescritura de consultas con Qwen (16 llamadas, ~1 min)
+# v2 (29/11/2026): umbrales de 2026, oráculo de habitaciones corregido y las cifras comparadas por
+# código (asesor.checks). Los resultados de la v1 quedan en results/v1/ (el «antes»); E3 y el
+# coste del thinking no dependen de estos cambios y no se repiten (results/rag_rewrite.md,
+# results/pensando.md).
+# Orden (lo que más pesa primero; cada paso deja su .md al terminar, así que si la sesión muere a
+# mitad, lo acabado ya sirve):
 #   E1+E2 noche       multi vs single × 0/5/10 preguntas, evidencia both, con repregunta (~3 h)
-#         fallos      los 5 fallos de multi b=10 para el informe
+#         fallos      los falsos «Puedes» de multi b=10 para el informe
+#   abl sin-cifras    multi y single b=10 con ASESOR_NUMERIC_CHECK=0: el modelo compara las cifras
+#         IC          intervalos de confianza y comparaciones pareadas (eval.ci)
 #   E4  solo-fichas   multi b=10 con evidencia solo fichas
 #   abl sin-recheck   multi b=5,10 sin el bucle del orquestador
-#       pensando      multi b=0 con thinking, 5 personas (coste frente a la misma config. sin él)
 # Cada ejecución es reanudable: relanzar el script salta lo que ya esté hecho.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -45,12 +49,16 @@ ev() {  # ev <run> <arch> <budgets> [run_eval args...]
         --workers "$WORKERS" --include-unreviewed "$@" &&
     uv run python -m eval.analyze "results/$run.jsonl" --out "results/$run.md"
 }
-step "E3 reescritura con Qwen";  uv run python -m eval.rag_rewrite_eval --llm --out results/rag_rewrite.md
 step "E1+E2 noche";              ASESOR_RECHECK=1 ev noche multi,single 0,5,10 --evidence both
 step "fallos";                   uv run python -m eval.failures results/noche.jsonl --arch multi --budget 10 --out results/fallos.md > /dev/null
+step "ablación sin cifras en código"; ASESOR_NUMERIC_CHECK=0 ASESOR_RECHECK=1 ev sin-cifras multi,single 10 --evidence both
+step "intervalos de confianza"
+uv run python -m eval.ci results/noche.jsonl --out results/ci.md > /dev/null
+uv run python -m eval.ci results/noche.jsonl --pair multi:10 single:10 --out results/ci_b10_frente_a10.md > /dev/null
+uv run python -m eval.ci results/noche.jsonl results/sin-cifras.jsonl --pair multi:10 multi:10 --out results/ci_cifras_b10.md > /dev/null
+uv run python -m eval.ci results/noche.jsonl results/sin-cifras.jsonl --pair single:10 single:10 --out results/ci_cifras_a10.md > /dev/null
 step "E4 solo fichas";           ASESOR_RECHECK=1 ev solo-fichas multi 10 --evidence cards
 step "ablación sin repregunta";  ASESOR_RECHECK=0 ev sin-recheck multi 5,10 --evidence both
-step "coste del thinking";       ASESOR_LLM_THINKING=1 ev pensando multi 0 --evidence both --limit 5
 step "tablas del informe y de la landing";  uv run python -m eval.to_report
 step "TERMINADO"; ls -la results/ report/tabla_*.tex web/resultados.md
 EOF

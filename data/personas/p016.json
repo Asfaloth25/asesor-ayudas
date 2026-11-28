@@ -55,6 +55,7 @@
       "tenure": "rent",
       "rent_contract": true,
       "rent_eur": 850,
+      "room": false,
       "owns_home": false
     }
   },
@@ -68,7 +69,7 @@
     "cam-ayuda-natalidad-menores-30": "no_aplica",
     "cam-becas-comedor-escolar": "casi",
     "cam-becas-infantil-primer-ciclo": "casi",
-    "cam-renta-minima-insercion": "no_aplica",
+    "cam-renta-minima-insercion": "puedes",
     "es-aeat-deduccion-maternidad": "puedes",
     "es-bono-alquiler-joven": "no_aplica",
     "es-bono-social-electrico": "puedes",
@@ -102,7 +103,7 @@
     "cam-renta-minima-insercion": {
       "residencia_comunidad_madrid": "yes",
       "edad": "yes",
-      "carencia_recursos": "no",
+      "carencia_recursos": "yes",
       "pedir_antes_otras_prestaciones": "yes"
     },
     "es-aeat-deduccion-maternidad": {

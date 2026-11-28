@@ -29,6 +29,37 @@ class Convocatoria(BaseModel):
     recurring: Literal["annual", "none"] = "none"
 
 
+class Comparison(BaseModel):
+    """One numeric test of a requirement, decided by code (asesor.checks), never by the model.
+
+    `value` is a quantity the extractor reads from the facts (asesor.checks.QUANTITIES) or an
+    expression over them; `limit` is an expression over quantities (household size...) and
+    numbers taken from the norm. `label` and `unit` word the explanation shown to the person.
+    """
+
+    value: str
+    op: Literal["<", "<=", ">", ">=", "=="]
+    limit: str
+    label: str
+    unit: str = ""
+
+
+class Check(BaseModel):
+    """A requirement's numeric test: all comparisons must pass (`all`) or any of them (`any`)."""
+
+    all: list[Comparison] = Field(default_factory=list)
+    any: list[Comparison] = Field(default_factory=list)
+    # False when the comparisons only cover some of the norm's routes (other situations also
+    # qualify): code may then confirm a "yes" but never force a "no".
+    can_reject: bool = True
+
+    @model_validator(mode="after")
+    def _exactly_one_list(self) -> Check:
+        if bool(self.all) == bool(self.any):
+            raise ValueError("a check needs exactly one of `all` or `any`")
+        return self
+
+
 class Requirement(BaseModel):
     id: str
     legal_text: str
@@ -36,6 +67,9 @@ class Requirement(BaseModel):
     changeable: bool
     how_to_change: str | None = None
     citation: str
+    # Numeric thresholds of the norm, compared by code against the figures the extractor reads
+    # from the facts. Not shown to the model; kept by load_grants (the system uses it).
+    check: Check | None = None
     # EVAL ONLY: stripped by asesor.grants.load_grants before reaching any agent.
     field: str | None = None
     oracle: str | None = None

@@ -5,8 +5,9 @@ official_url: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/Pre
 sources: [boe-imv-art-4, boe-imv-art-10, boe-imv-art-11]
 convocatoria: null
 reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
-# Umbrales del oráculo: renta garantizada individual de 2025 (658,81 €/mes), +30 % por miembro
-# adicional hasta 220 % (anexo I). Patrimonio: 3 veces la renta garantizada anual (23.717 €),
+# Umbrales del oráculo: renta garantizada individual de 2026 (733,60 €/mes = 100 % de la PNC de 2026,
+# 8.803,20 €/año, RDL 3/2026 art. 2.5, dividido entre 12: Ley 19/2021), +30 % por miembro
+# adicional hasta 220 % (anexo I). Patrimonio: 3 veces la renta garantizada anual (26.409,60 €),
 # +40 % por miembro adicional hasta 2,6 veces (anexo II). Valores aproximados: revisar para 2026
 # (data/personas/README.md). No modela el complemento de monoparentalidad (art. 13), el test de
 # activos (anexo III), la vida independiente de 2 años para menores de 30 que viven solos
@@ -28,18 +29,26 @@ requirements:
     oracle: "residence.legal_years >= 1"
   - id: vulnerabilidad_ingresos
     legal_text: "2. Se apreciará que concurre este requisito cuando el promedio mensual del conjunto de ingresos y rentas anuales computables de la persona beneficiaria individual o del conjunto de miembros de la unidad de convivencia, correspondientes al ejercicio anterior, [...] sea inferior, al menos en 10 euros, a la cuantía mensual de la renta garantizada con esta prestación que corresponda en función de la modalidad y del número de miembros de la unidad de convivencia en los términos del artículo 13."
-    plain_text: "Que los ingresos de tu hogar sean bajos: menos de unos 650 € al mes si vives solo/a, y algo más por cada persona que viva contigo"
+    plain_text: "Que los ingresos de tu hogar sean bajos: menos de unos 720 € al mes si vives solo/a, y algo más por cada persona que viva contigo"
     changeable: false
     citation: boe-imv-art-11
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "household_monthly_eur", op: "<", limit: "733.60 * min(1 + 0.3 * (adults + minors - 1), 2.2) - 10", label: "los ingresos de tu hogar", unit: "€ al mes"}
     field: income.household_monthly_eur
-    oracle: "income.household_monthly_eur < 658.81 * min(1 + 0.3 * (household.adults + household.minors - 1), 2.2) - 10"
+    oracle: "income.household_monthly_eur < 733.60 * min(1 + 0.3 * (household.adults + household.minors - 1), 2.2) - 10"
   - id: patrimonio
     legal_text: "3. No se apreciará que concurre este requisito cuando la persona beneficiaria individual sea titular de un patrimonio neto valorado [...] en un importe igual o superior a tres veces la cuantía correspondiente de renta garantizada por el ingreso mínimo vital para una persona beneficiaria individual."
-    plain_text: "No tener ahorros ni bienes (sin contar tu vivienda) por valor de unos 23.700 € o más si vives solo/a; el límite sube con cada persona que viva contigo"
+    plain_text: "No tener ahorros ni bienes (sin contar tu vivienda) por valor de unos 26.400 € o más si vives solo/a; el límite sube con cada persona que viva contigo"
     changeable: false
     citation: boe-imv-art-11
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      all:
+        - {value: "wealth_eur", op: "<", limit: "26409.60 * min(1 + 0.4 * (adults + minors - 1), 2.6)", label: "tus ahorros y bienes, sin contar tu vivienda,", unit: "€"}
     field: wealth.net_eur
-    oracle: "wealth.net_eur < 23717 * min(1 + 0.4 * (household.adults + household.minors - 1), 2.6)"
+    oracle: "wealth.net_eur < 26409.60 * min(1 + 0.4 * (household.adults + household.minors - 1), 2.6)"
   - id: no_administrador_sociedad
     legal_text: "Igualmente quedarán excluidos del acceso al ingreso mínimo vital [...] las personas beneficiarias individuales o las personas que se integren en una unidad de convivencia en la que cualquiera de sus miembros sea administrador de derecho de una sociedad mercantil que no haya cesado en su actividad."
     plain_text: "Que nadie de tu hogar sea administrador de una empresa (sociedad) en activo"

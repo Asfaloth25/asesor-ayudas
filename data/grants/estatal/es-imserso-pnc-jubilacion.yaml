@@ -5,7 +5,7 @@ official_url: https://imserso.es/documents/20123/1595507/pncresumen2026.pdf/c4b4
 sources: [boe-lgss-art-369, boe-lgss-art-363]
 convocatoria: null
 reviewed: true    # revisión humana del 28/11/2026: docs/revision_ia.yaml validada en docs/revision_humana.yaml
-# Oráculo simplificado: límite de rentas individual (PNC 2025: 7.905,80 €/año); no modela la
+# Oráculo simplificado: límite de rentas individual (PNC 2026: 8.803,20 €/año, RDL 3/2026 art. 2.5); no modela la
 # unidad económica de convivencia (art. 363.2-3).
 requirements:
   - id: edad_65
@@ -17,11 +17,16 @@ requirements:
     oracle: "age >= 65"
   - id: carencia_rentas
     legal_text: "[...] carezcan de rentas o ingresos en cuantía superior a los límites establecidos en el artículo 363, [...]"
-    plain_text: "Tener ingresos muy bajos: menos de unos 7.900 € al año (unos 660 € al mes); si vives con tu pareja o familia, se suman los ingresos de todos con un límite más alto"
+    plain_text: "Tener ingresos muy bajos: menos de unos 8.800 € al año (unos 730 € al mes); si vives con tu pareja o familia, se suman los ingresos de todos con un límite más alto"
     changeable: false
     citation: boe-lgss-art-369
+    # Lo decide código (asesor.checks) con las cifras que el extractor lee de los hechos.
+    check:
+      can_reject: false
+      all:
+        - {value: "own_monthly_eur", op: "<", limit: "8803.20 / 12", label: "tus ingresos", unit: "€ al mes"}
     field: income.own_monthly_eur
-    oracle: "income.own_monthly_eur * 12 < 7905.80"
+    oracle: "income.own_monthly_eur * 12 < 8803.20"
   - id: residencia_10_anos
     legal_text: "[...] residan legalmente en territorio español y lo hayan hecho durante diez años entre la edad de dieciséis años y la edad de devengo de la pensión, de los cuales dos deberán ser consecutivos e inmediatamente anteriores a la solicitud de la prestación."
     plain_text: "Haber vivido legalmente en España al menos 10 años desde los 16, los 2 últimos seguidos"

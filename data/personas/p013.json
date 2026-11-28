@@ -55,6 +55,7 @@
       "tenure": "own",
       "rent_contract": false,
       "rent_eur": 0,
+      "room": false,
       "owns_home": true
     }
   },
