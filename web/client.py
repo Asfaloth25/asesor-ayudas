@@ -64,11 +64,15 @@ class BackendClient:
         except (httpx.HTTPError, ValueError):
             return []
 
-    def new_session(self, arch: Arch = "multi", budget: int = 10) -> str | None:
+    def new_session(
+        self, arch: Arch = "multi", budget: int = 10, facts: FactSheet | None = None, asked: int = 0
+    ) -> str | None:
+        """A new session; with `facts`, one rebuilt from what the visitor already told us."""
+        body: dict = {"arch": arch, "budget": budget}
+        if facts is not None:
+            body |= {"facts": facts.model_dump(mode="json"), "questions_asked": asked}
         try:
-            r = self.http.post(
-                "/session", json={"arch": arch, "budget": budget}, headers=HEADERS, timeout=15.0
-            )
+            r = self.http.post("/session", json=body, headers=HEADERS, timeout=15.0)
             r.raise_for_status()
             return r.json()["session_id"]
         except (httpx.HTTPError, ValueError, KeyError):

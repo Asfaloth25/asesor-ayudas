@@ -48,10 +48,20 @@ def _drive(session: Session, first: str) -> tuple[ReportEvent | None, int]:
 
 def test_orchestrator_rechecks_once_when_the_interview_stops_early(monkeypatch):
     monkeypatch.delenv("ASESOR_RECHECK", raising=False)
+    monkeypatch.setenv("ASESOR_RECHECKS", "1")
     s = Session("multi", budget=5, grants=GRANTS, llm=FakeLLM(reply=_router))
     report, asked = _drive(s, "hola, vivo en madrid")
     assert asked == 1 and report is not None  # one extra question, then the report (one recheck)
     assert {g.section for g in report.grants} == {"podrias"}
+
+
+def test_orchestrator_keeps_asking_while_something_can_change(monkeypatch):
+    """Default: up to 3 rechecks, so a 3-fact first message no longer ends with 0 questions."""
+    monkeypatch.delenv("ASESOR_RECHECK", raising=False)
+    monkeypatch.delenv("ASESOR_RECHECKS", raising=False)
+    s = Session("multi", budget=5, grants=GRANTS, llm=FakeLLM(reply=_router))
+    report, asked = _drive(s, "hola, vivo en madrid")
+    assert asked == 3 and report is not None
 
 
 def test_recheck_can_be_turned_off_for_the_ablation(monkeypatch):

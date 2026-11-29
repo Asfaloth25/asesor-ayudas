@@ -212,7 +212,7 @@ def decimal_comma(cell: str) -> str:
     return re.sub(r"(\d)\.(\d)", r"\1,\2", cell)
 
 
-def landing_md(g: dict, rag_md: Path) -> str:
+def landing_md(g: dict, rag_md: Path, sin_cifras: dict | None = None, version: str = "") -> str:
     """The results block of the landing (web/app.py prints the «Resultados» heading itself)."""
     out: list[str] = []
     if not g:
@@ -221,22 +221,25 @@ def landing_md(g: dict, rag_md: Path) -> str:
     t = trivial_metrics(any_rows)
     ranked = sorted(g.items(), key=lambda kv: (kv[0][0] != "multi", -kv[0][1]))
     (best_arch, best_budget), best = max(g.items(), key=lambda kv: kv[1]["f1"])
+    commit = any_rows[0].commit[:7]
     out += [
-        f"30 personas sintéticas de Madrid, {len(any_rows[0].gold)} ayudas cada una. "
+        (version or f"Evaluación del sistema en el commit `{commit}`.")
+        + f" 30 personas sintéticas de Madrid, {len(any_rows[0].gold)} ayudas cada una. "
         "**B** = multi-agente (un evaluador por ayuda); **A** = un solo agente.",
         "",
         "| Configuración | Acierto de sección | macro-F1 | Precisión de «Puedes» | Recall de «Puedes» "
-        "| «Puedes» falsos | Preguntas | Llamadas al LLM | Tokens |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| «Puedes» falsos | Preguntas | Llamadas al LLM | Tokens | Segundos |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for (arch, budget), m in ranked:
         out.append(
             f"| {ARCH[arch]}, hasta {budget} preguntas | {pct_md(m['acc'])} | {num(m['f1'], '{:.2f}')} "
             f"| {pct_md(m['prec_puedes'])} | {pct_md(m['rec_puedes'])} | {m['false_puedes']} "
-            f"| {num(m['questions'])} | {num(m['calls'])} | {thousands(m['tokens'])} |"
+            f"| {num(m['questions'])} | {num(m['calls'])} | {thousands(m['tokens'])} | {num(m['seconds'], '{:.0f}')} |"
         )
+    b10, a10 = g.get(("multi", 10)), g.get(("single", 10))
     out += [
-        f"| Respuesta fija «nada aplica» | {pct_md(t['acc'])} | {num(t['f1'], '{:.2f}')} | — | 0 % | 0 | 0 | 0 | 0 |",
+        f"| Respuesta fija «nada aplica» | {pct_md(t['acc'])} | {num(t['f1'], '{:.2f}')} | — | 0 % | 0 | 0 | 0 | 0 | 0 |",
         "",
         f"**Cómo leer el acierto.** Unos 3 de cada 4 pares persona–ayuda son «no aplica», así que "
         f"contestar siempre eso acierta el {pct_md(t['acc'])} de las secciones sin hacer nada"
@@ -247,6 +250,40 @@ def landing_md(g: dict, rag_md: Path) -> str:
         "los «Puedes» falsos, el error más caro, junto con su precisión y su recall: una precisión alta con "
         "recall bajo solo dice que el sistema casi nunca contesta «Puedes».",
     ]
+    if b10 and a10:
+        out += [
+            "",
+            f"**B frente a A.** Con 10 preguntas, el agente único iguala al multi-agente ({pct_md(a10['acc'])} "
+            f"frente a {pct_md(b10['acc'])} de acierto; F1 {num(a10['f1'], '{:.2f}')} frente a "
+            f"{num(b10['f1'], '{:.2f}')})"
+            + (f" con {num(b10['calls'] / a10['calls'], '{:.1f}')} veces menos llamadas" if a10["calls"] else "")
+            + "; con 30 personas la diferencia no se distingue del ruido. El multi-agente se justifica por escalar "
+            "a muchas más ayudas sin meterlas todas en un mismo contexto, no por acertar más con 15.",
+            "",
+            f"**Recall bajo** ({pct_md(b10['rec_puedes'])}–{pct_md(a10['rec_puedes'])} de «Puedes»): de cada "
+            "cuatro casos con derecho, el sistema solo da uno por seguro. Los demás no los descarta: casi todos "
+            "quedan en «Podrías tener derecho», con el dato que falta para decidir.",
+        ]
+    if sin_cifras and b10 and sin_cifras.get(("multi", 10)):
+        out += [
+            "",
+            "### ¿Quién compara las cifras con el límite?",
+            "",
+            "Mismas fichas y personas, 10 preguntas; solo cambia quién compara ingresos, ahorros o alquiler "
+            "con el límite de la ley. «Reales»: los «Puedes» falsos que siguen mal con el perfil completo (los "
+            "demás salen de que la evaluación oculta datos que la persona sí da).",
+            "",
+            "| Configuración | Acierto de sección | macro-F1 | «Puedes» falsos (reales) | Acierto por requisito |",
+            "|---|---|---|---|---|",
+        ]
+        for arch in ("multi", "single"):
+            for label, src in (("el código", g), ("el modelo", sin_cifras)):
+                m = src.get((arch, 10))
+                if m:
+                    out.append(
+                        f"| {ARCH[arch]}, compara {label} | {pct_md(m['acc'])} | {num(m['f1'], '{:.2f}')} "
+                        f"| {m['false_puedes']} ({real_false_puedes(m['_rows'])}) | {pct_md(marks_acc(m['_rows']))} |"
+                    )
     if rag_md.exists():
         out += [
             "",
@@ -276,6 +313,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, default=ROOT / "results")
     ap.add_argument("--main-run", default="noche")
+    ap.add_argument(
+        "--version",
+        default=(
+            "**Versión medida:** evaluación v2 del 28/11/2026 (umbrales de 2026, cifras comparadas por "
+            "código). Los arreglos del 29/11 tras la revisión externa (ningún ✓ de ingresos sin una cifra, "
+            "sesión perdida, la entrevista no se cierra sin preguntar) están desplegados pero aún no medidos."
+        ),
+        help="first sentence of the landing's results block: which version the table measures",
+    )
     args = ap.parse_args()
     main_g = groups(args.results / f"{args.main_run}.jsonl")
     (ROOT / "report" / "tabla_e1e2.tex").write_text(e1e2_tex(main_g), encoding="utf-8")
@@ -298,7 +344,12 @@ def main() -> None:
         thinking_tex(groups(base_v1) if base_v1.exists() else main_g, groups(args.results / "pensando.jsonl")),
         encoding="utf-8",
     )
-    md = landing_md(main_g, args.results / "rag_rewrite.md")
+    md = landing_md(
+        main_g,
+        args.results / "rag_rewrite.md",
+        groups(args.results / "sin-cifras.jsonl"),
+        version=args.version,
+    )
     (ROOT / "web" / "resultados.md").write_text(md, encoding="utf-8")
     print(md)
     print("-> report/tabla_e1e2.tex, tabla_e3.tex, tabla_e4.tex, thinking.tex, web/resultados.md")

@@ -118,6 +118,22 @@ def test_casi_says_how_to_change_and_closed_window_is_flagged():
     assert 'href="https://www.boe.es/x"' in card
 
 
+def test_rag_citations_read_as_law_and_article():
+    """Review of 29/11: the «Fuente» line showed the retriever's ids («grant|doc:Artículo10:1»)."""
+    sources = {"doc:boe-ley-19-2021-imv": "BOE-A-2021-21007|Ley 19/2021, por la que se establece el ingreso mínimo vital"}
+    assert render.cite("es-inss-ingreso-minimo-vital|boe-ley-19-2021-imv:Artículo10:1", sources) == (
+        "Ley 19/2021, art. 10",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007#a10",
+    )
+    assert render.cite("x|boe-ley-19-2021-imv:AnexoI:2", sources)[0] == "Ley 19/2021, anexo I"
+    marks = [
+        rmark("yes", "A", citation="g|boe-ley-19-2021-imv:Artículo10:1"),
+        rmark("yes", "B", citation="g|boe-ley-19-2021-imv:Artículo10:2"),
+    ]
+    card = render.grant_card(rgrant("puedes", marks), sources)
+    assert card.count("Ley 19/2021, art. 10") == 1 and "|" not in card.split("Fuente:")[1]
+
+
 def test_requirement_detail_and_badges():
     detail = render.requirement_detail(rmark("no", "Inscrita", how="Apúntate"), {})
     assert "Lo que dice la ley" in detail and "Apúntate" in detail and "porque sí" in detail

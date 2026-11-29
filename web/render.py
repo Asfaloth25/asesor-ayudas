@@ -6,6 +6,7 @@ of text that comes from a backend goes through `esc`, and every link through `sa
 
 from __future__ import annotations
 
+import re
 from html import escape
 from urllib.parse import urlparse
 
@@ -33,6 +34,31 @@ def safe_url(url: str | None) -> str | None:
 def link(url: str | None, text: str) -> str:
     u = safe_url(url)
     return f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(text)}</a>' if u else esc(text)
+
+
+def cite(citation: str, sources: dict[str, str]) -> tuple[str, str | None]:
+    """A citation id -> (readable label, URL).
+
+    Card citations (`boe-imv-art-11`) come from sources.yaml. RAG fragments come as
+    `<grant>|<document>:<section>:<n>`; `sources` also holds `doc:<document>` -> "BOE-ID|title"
+    (data/corpus/corpus.yaml), which gives «Ley 19/2021, art. 10» and the BOE link.
+    """
+    if "|" not in citation:
+        return citation, sources.get(citation)
+    doc, _, rest = citation.split("|", 1)[1].partition(":")
+    section = rest.split(":", 1)[0]
+    boe, _, title = sources.get(f"doc:{doc}", "").partition("|")
+    short = (title.split(",")[0].split(" (")[0].strip() or doc) if title else doc
+    art = re.match(r"Art[íi]culo\s*(\w+)", section)
+    if art:
+        label = f"{short}, art. {art.group(1)}"
+    elif section:
+        words = re.sub(r"(?<=[a-z])(?=[A-Z0-9])", " ", section)  # "AnexoI" -> "Anexo I"
+        label = f"{short}, {words[:1].lower()}{words[1:]}"
+    else:
+        label = short
+    url = f"https://www.boe.es/buscar/act.php?id={boe}" + (f"#a{art.group(1)}" if art else "") if boe else None
+    return label, url
 
 
 CSS = """
@@ -392,8 +418,11 @@ def grant_card(g: ReportGrant, sources: dict[str, str] | None = None) -> str:
             if m.mark == "no" and m.how_to_change:
                 parts.append(f'<span class="aa-change">Cómo cambiarlo: {esc(m.how_to_change)}</span>')
 
-    cites = sorted({m.citation for m in g.marks if m.citation})
-    src = " · ".join(link(sources.get(c), c) for c in cites)
+    shown: dict[str, str | None] = {}  # one link per article, however many fragments cite it
+    for c in sorted({m.citation for m in g.marks if m.citation}):
+        label, url = cite(c, sources)
+        shown.setdefault(label, url)
+    src = " · ".join(link(url, label) for label, url in shown.items())
     parts.append(
         f'<span class="aa-note">Cómo solicitarla: {link(g.official_url, "sede oficial")}'
         + (f" · Fuente: {src}" if src else "")
@@ -405,10 +434,10 @@ def grant_card(g: ReportGrant, sources: dict[str, str] | None = None) -> str:
 def requirement_detail(m: ReportMark, sources: dict[str, str] | None = None) -> str:
     sources = sources or {}
     cls, icon = MARK_CLASS[m.mark]
-    cite = f" — {link(sources.get(m.citation), m.citation)}" if m.citation else ""
+    cite_html = f" — {link(cite(m.citation, sources)[1], cite(m.citation, sources)[0])}" if m.citation else ""
     rows = [
         f'<span><span class="aa-chip {cls}">{icon}</span> <b>{esc(m.plain_text)}</b></span>',
-        f"<span><em>Lo que dice la ley:</em> «{esc(m.legal_text)}»{cite}</span>",
+        f"<span><em>Lo que dice la ley:</em> «{esc(m.legal_text)}»{cite_html}</span>",
     ]
     if m.explanation:
         rows.append(f"<span><em>Por qué:</em> {esc(m.explanation)}</span>")
