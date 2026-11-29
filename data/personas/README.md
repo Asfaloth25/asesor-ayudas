@@ -45,12 +45,13 @@ Los `field` y `oracle` de las fichas solo pueden usar estos campos.
 | `housing.room` | bool | Alquila una habitación, no una vivienda entera |
 | `housing.owns_home` | bool | Alguien del hogar es dueño de una vivienda en España |
 
-## Umbrales que usan los oráculos (valores de 2025, revisar para 2026)
+## Umbrales que usan los oráculos (valores de 2026)
 
-- SMI 2025: 1.184 €/mes (14 pagas); 75 % = 888 €.
-- IPREM 14 pagas: 8.400 €/año.
-- IMV, renta garantizada individual 2025: 658,81 €/mes; +30 % por miembro adicional, hasta 220 %.
-- PNC 2025: 7.905,80 €/año.
+- SMI 2026: 1.221 €/mes (14 pagas, RD 126/2026); 75 % = 915,75 €.
+- IPREM 14 pagas: 8.400 €/año (presupuestos prorrogados).
+- IMV, renta garantizada individual 2026: 733,60 €/mes (100 % de la PNC entre 12); +30 % por miembro
+  adicional, hasta 220 %.
+- PNC 2026: 8.803,20 €/año (RDL 3/2026, art. 2.5).
 
 Son aproximaciones para generar etiquetas coherentes; no se muestran como dato legal.
 

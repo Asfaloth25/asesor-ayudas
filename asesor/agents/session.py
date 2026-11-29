@@ -27,7 +27,6 @@ from typing import Literal
 from pydantic import BaseModel
 
 from asesor import checks
-from asesor.agents.extractor import extract
 from asesor.agents.evaluator import (
     _Mark,
     _unknown,
@@ -36,6 +35,7 @@ from asesor.agents.evaluator import (
     facts_for_prompt,
     to_assessment,
 )
+from asesor.agents.extractor import extract
 from asesor.contracts import (
     Arch,
     Event,
@@ -231,7 +231,9 @@ class Session:
             self._figures = (key, checks.usable(found, self.sheet))
         return self._figures[1]
 
-    def _checked(self, grants: list[Grant], assessments: list[GrantAssessment], figures: dict) -> list[GrantAssessment]:
+    def _checked(
+        self, grants: list[Grant], assessments: list[GrantAssessment], figures: dict
+    ) -> list[GrantAssessment]:
         """The model proposes the marks; code decides the numeric requirements."""
         if not checks.enabled():
             return assessments

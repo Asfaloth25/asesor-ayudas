@@ -10,16 +10,19 @@ import pytest
 from asesor import checks
 from asesor.agents.extractor import extract
 from asesor.checks import Quantity
-from asesor.contracts import Check, Comparison, Fact, FactSheet, GrantAssessment, RequirementMark
+from asesor.contracts import Check, Comparison, Fact, FactSheet, GrantAssessment, Persona, RequirementMark
 from asesor.grants import load_grants
 from asesor.llm import FakeLLM
-from asesor.contracts import Persona
 
 PERSONAS_DIR = Path(__file__).resolve().parent.parent / "data" / "personas"
 
 
 def load_personas() -> list[Persona]:
-    return [Persona.model_validate(json.loads(p.read_text(encoding="utf-8"))) for p in sorted(PERSONAS_DIR.glob("p*.json"))]
+    return [
+        Persona.model_validate(json.loads(p.read_text(encoding="utf-8")))
+        for p in sorted(PERSONAS_DIR.glob("p*.json"))
+    ]
+
 
 GRANTS = {g.id: g for g in load_grants(only_reviewed=False)}
 GRANTS_EVAL = {g.id: g for g in load_grants(only_reviewed=False, eval_fields=True)}
@@ -105,13 +108,22 @@ def test_a_partial_check_cannot_reject():
     assert req.check.can_reject is False
     a = GrantAssessment(
         grant_id=comedor.id,
-        marks=[RequirementMark(requirement_id=req.id, mark="yes", fact_ids=["f1"], explanation="víctima de violencia")],
+        marks=[
+            RequirementMark(
+                requirement_id=req.id, mark="yes", fact_ids=["f1"], explanation="víctima de violencia"
+            )
+        ],
     )
     out = checks.apply(comedor, a, q(household_monthly_eur=4000, adults=2, minors=1, receives_imv=False))
     # The checked routes fail and others are not modelled: neither the model's ✓ nor a ✗, but «?».
     assert out.marks[0].mark == "unknown" and "otra vía" in out.marks[0].explanation
     a_no = a.model_copy(update={"marks": [a.marks[0].model_copy(update={"mark": "no"})]})
-    assert checks.apply(comedor, a_no, q(household_monthly_eur=4000, adults=2, minors=1, receives_imv=False)).marks[0].mark == "no"
+    assert (
+        checks.apply(comedor, a_no, q(household_monthly_eur=4000, adults=2, minors=1, receives_imv=False))
+        .marks[0]
+        .mark
+        == "no"
+    )
 
 
 def test_bono_social_with_a_two_person_household_is_not_a_yes():
@@ -120,9 +132,20 @@ def test_bono_social_with_a_two_person_household_is_not_a_yes():
     req = next(r for r in bono.requirements if r.check)
     a = GrantAssessment(
         grant_id=bono.id,
-        marks=[RequirementMark(requirement_id=req.id, mark="yes", fact_ids=["f1"], explanation="por debajo de 12.600 €")],
+        marks=[
+            RequirementMark(
+                requirement_id=req.id, mark="yes", fact_ids=["f1"], explanation="por debajo de 12.600 €"
+            )
+        ],
     )
-    figures = q(household_monthly_eur=2300, adults=2, minors=0, special_situation=True, large_family=False, receives_imv=False)
+    figures = q(
+        household_monthly_eur=2300,
+        adults=2,
+        minors=0,
+        special_situation=True,
+        large_family=False,
+        receives_imv=False,
+    )
     m = checks.apply(bono, a, figures).marks[0]
     assert m.mark == "unknown"  # limit 700 × (1,5 + 0,3 + 1) = 1.960 €/month < 2.300 €
     assert "1.960" in m.explanation and "2.300" in m.explanation
@@ -205,7 +228,13 @@ def test_session_reads_figures_once_and_code_decides(monkeypatch):
             )
         # Every assessor says "yes" to everything, citing f1: code must still say no to 800 €.
         ids = [r["requirement_id"] for r in json.loads(messages[1]["content"])["ayuda"]["requisitos"]]
-        return json.dumps({"marks": [{"requirement_id": i, "mark": "yes", "fact_ids": ["f1"], "explanation": "sí"} for i in ids]})
+        return json.dumps(
+            {
+                "marks": [
+                    {"requirement_id": i, "mark": "yes", "fact_ids": ["f1"], "explanation": "sí"} for i in ids
+                ]
+            }
+        )
 
     s = Session(arch="multi", budget=0, grants=[IMV], llm=FakeLLM(reply=reply))
     s.sheet = SHEET
@@ -225,7 +254,12 @@ def test_session_reads_figures_once_and_code_decides(monkeypatch):
 def test_extractor_keeps_only_requested_figures():
     llm = FakeLLM(
         reply=lambda m: json.dumps(
-            {"cantidades": [{"nombre": "own_monthly_eur", "valor": 700, "fact_ids": ["f1"]}, {"nombre": "rent_eur", "valor": 450, "fact_ids": ["f1"]}]}
+            {
+                "cantidades": [
+                    {"nombre": "own_monthly_eur", "valor": 700, "fact_ids": ["f1"]},
+                    {"nombre": "rent_eur", "valor": 450, "fact_ids": ["f1"]},
+                ]
+            }
         )
     )
     got = extract(SHEET, {"own_monthly_eur"}, llm)
@@ -238,14 +272,24 @@ def test_unknown_household_size_can_confirm_but_never_reject():
     assert m.mark == "yes" and "hogar de una persona" in m.explanation
     assert checks.decide(IMV.requirements[2].check, q(household_monthly_eur=800, adults=1)).mark == "unknown"
     # with two children the limit would be higher: code gives no "no" without the size
-    per_person = Comparison(value="household_monthly_eur * 12 / (adults + minors)", op="<", limit="8400", label="la renta por persona")
+    per_person = Comparison(
+        value="household_monthly_eur * 12 / (adults + minors)",
+        op="<",
+        limit="8400",
+        label="la renta por persona",
+    )
     assert checks.compare(per_person, q(household_monthly_eur=600)).mark == "yes"  # 7.200 €/year even alone
     assert checks.compare(per_person, q(household_monthly_eur=900)).mark == "unknown"
 
 
 def test_explanations_agree_in_number():
-    plural = Comparison(value="household_monthly_eur", op="<", limit="700", label="los ingresos de tu hogar", unit="€ al mes")
+    plural = Comparison(
+        value="household_monthly_eur", op="<", limit="700", label="los ingresos de tu hogar", unit="€ al mes"
+    )
     singular = Comparison(value="rent_eur", op="<=", limit="600", label="tu alquiler", unit="€ al mes")
-    assert "Los ingresos de tu hogar (500 € al mes) están por debajo" in checks.compare(plural, q(household_monthly_eur=500)).sentence
+    assert (
+        "Los ingresos de tu hogar (500 € al mes) están por debajo"
+        in checks.compare(plural, q(household_monthly_eur=500)).sentence
+    )
     assert "llegan o pasan del límite" in checks.compare(plural, q(household_monthly_eur=900)).sentence
     assert "Tu alquiler (650 € al mes) pasa del límite" in checks.compare(singular, q(rent_eur=650)).sentence
