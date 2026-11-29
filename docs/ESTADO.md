@@ -4,6 +4,8 @@ Qué hay hecho, dónde está, cómo se usa y qué falta para entregar el **domin
 landing e informe por Moodle) y presentar el **1 o 2 de diciembre**. Todo está en `main`; las demás
 ramas son históricas.
 
+Historial completo del cierre (cronología, decisiones, resultados, incidencias): [BITACORA.md](BITACORA.md).
+
 ## Resumen en cinco líneas
 
 1. El sistema funciona de punta a punta: entrevista, evaluadores por ayuda, clasificador,
