@@ -153,9 +153,12 @@ class Session:
         self._meter = llm.meter if llm else UsageMeter()
         self._seconds = 0.0
         self._workers = int(os.environ.get("ASESOR_ASSESS_WORKERS", "8"))
-        # Orchestrator loop (design 7): when the interviewer stops early, assess once and, if
-        # unknown requirements could still change a section, ask about them. ASESOR_RECHECK=0 off.
-        self._rechecks_left = 0 if os.environ.get("ASESOR_RECHECK", "1") == "0" else 1
+        # Orchestrator loop (design 7): when the interviewer stops early, assess and, while unknown
+        # requirements could still change a section, ask about them (up to ASESOR_RECHECKS times; the
+        # interviewer alone stopped with 0 questions on a 3-fact first message). ASESOR_RECHECK=0 off.
+        self._rechecks_left = (
+            0 if os.environ.get("ASESOR_RECHECK", "1") == "0" else int(os.environ.get("ASESOR_RECHECKS", "3"))
+        )
         # Figures read from the facts for the numeric checks, cached per fact sheet.
         self._figures: tuple[str, dict] | None = None
 
@@ -291,9 +294,11 @@ class Session:
         }
         if pending is not None:
             user["instruccion"] = (
-                "Los evaluadores no pueden decidir estos requisitos con lo que sabemos. Si alguno se "
-                "puede preguntar, haz la pregunta que más de ellos resuelva; si no, done=true. "
-                "new_facts debe ir vacío."
+                "Los evaluadores no pueden decidir estos requisitos con lo que sabemos, y cada uno puede "
+                "cambiar si la persona puede pedir una ayuda. Haz UNA pregunta sobre el que más de ellos "
+                "resuelva (ingresos y con quién vive suelen resolver varios). No preguntes nada que ya "
+                "esté en hechos_actuales ni lo que la persona ya dijo que no sabe. done=true solo si "
+                "ninguno se puede preguntar. new_facts debe ir vacío."
             )
         return self.llm.chat_json(
             [

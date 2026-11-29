@@ -36,7 +36,8 @@ QUANTITIES: dict[str, tuple[str, str]] = {
     "household_monthly_eur": (
         "Ingresos al mes de todo su hogar (su unidad de convivencia: pareja, hijos y familia con la que vive), "
         "en euros. Si vive sola, o solo con hijos menores sin ingresos, son sus propios ingresos. Los "
-        "compañeros de piso que no son familia no cuentan.",
+        "compañeros de piso que no son familia no cuentan. 0 solo si dice expresamente que en su casa no "
+        "entra ningún ingreso; no tener trabajo no es eso.",
         "los ingresos de tu hogar",
     ),
     "adults": (
@@ -260,6 +261,18 @@ def usable(quantities: list[Quantity], facts: FactSheet) -> dict[str, Quantity]:
     return out
 
 
+def _missing_sentence(missing: set[str]) -> str:
+    names = [QUANTITIES[n][1] for n in sorted(missing) if n in QUANTITIES]
+    if not names:
+        return "Nos falta algún dato para comprobarlo."
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " y " + names[-1]
+    return f"Para comprobarlo nos falta saber {listed}."
+
+
+def _unknown(m: RequirementMark, why: str) -> RequirementMark:
+    return m.model_copy(update={"mark": "unknown", "fact_ids": [], "citation": None, "explanation": why})
+
+
 def apply(grant: Grant, assessment: GrantAssessment, q: dict[str, Quantity]) -> GrantAssessment:
     """Replace the model's marks on checked requirements with the code's decision."""
     by_id = {r.id: r for r in grant.requirements}
@@ -271,13 +284,19 @@ def apply(grant: Grant, assessment: GrantAssessment, q: dict[str, Quantity]) -> 
             continue
         o = decide(req.check, q)
         if o.mark == "no" and not req.check.can_reject:
-            marks.append(m)  # other routes of the norm may still apply: the assessor's mark stands
+            # Other routes of the norm may still apply, so code does not impose a "no"; but the
+            # figures refute the route it checks, so a model's "yes" becomes "?".
+            if m.mark == "yes":
+                why = o.sentence.replace(", así que no cumples este requisito.", "")
+                marks.append(_unknown(m, f"{why}; podrías cumplirlo por otra vía que aquí no comprobamos."))
+            else:
+                marks.append(m)
             continue
         if o.mark == "unknown":
-            # Code cannot decide (a figure is missing): the assessor's yes/no stands, as before the
-            # checks. A yes/no is more useful to the person than "?", and with no figures there is
-            # no arithmetic for the model to get wrong; its mark still needs a cited fact (to_assessment).
-            marks.append(m)
+            # Code cannot decide (a figure is missing). A model's "no" stands (a decision is more
+            # useful than "?"), but never a "yes": a false "Puedes" is the costliest error, and
+            # without a figure the model can only have assumed one ("no trabaja" -> 0 €).
+            marks.append(_unknown(m, _missing_sentence(o.missing)) if m.mark == "yes" else m)
             continue
         fact_ids = sorted({f for n in o.used if n in q for f in q[n].fact_ids})
         marks.append(

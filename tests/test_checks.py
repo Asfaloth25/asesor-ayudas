@@ -64,9 +64,12 @@ def test_code_overrules_a_model_that_moves_the_limit():
     assert m.mark == "no" and "llegan o pasan del límite" in m.explanation
 
 
-def test_without_figures_the_models_mark_stands():
+def test_without_figures_a_models_no_stands_but_never_a_yes():
+    """Review of 29/11: «no tiene trabajo» became a ✓ on income with no figure at all."""
     m = imv_marks("yes", q(adults=1, minors=0))["vulnerabilidad_ingresos"]  # income unknown
-    assert m.mark == "yes" and m.explanation == "del modelo"
+    assert m.mark == "unknown" and "los ingresos de tu hogar" in m.explanation and not m.fact_ids
+    m = imv_marks("no", q(adults=1, minors=0))["vulnerabilidad_ingresos"]
+    assert m.mark == "no" and m.explanation == "del modelo"
 
 
 def test_requirements_without_a_check_keep_the_models_mark():
@@ -105,7 +108,24 @@ def test_a_partial_check_cannot_reject():
         marks=[RequirementMark(requirement_id=req.id, mark="yes", fact_ids=["f1"], explanation="víctima de violencia")],
     )
     out = checks.apply(comedor, a, q(household_monthly_eur=4000, adults=2, minors=1, receives_imv=False))
-    assert out.marks[0].mark == "yes"  # another route of the norm, which the check does not model
+    # The checked routes fail and others are not modelled: neither the model's ✓ nor a ✗, but «?».
+    assert out.marks[0].mark == "unknown" and "otra vía" in out.marks[0].explanation
+    a_no = a.model_copy(update={"marks": [a.marks[0].model_copy(update={"mark": "no"})]})
+    assert checks.apply(comedor, a_no, q(household_monthly_eur=4000, adults=2, minors=1, receives_imv=False)).marks[0].mark == "no"
+
+
+def test_bono_social_with_a_two_person_household_is_not_a_yes():
+    """Review of 29/11, case 4: 2.300 €/month for two adults with a disability got a ✓."""
+    bono = GRANTS["es-bono-social-electrico"]
+    req = next(r for r in bono.requirements if r.check)
+    a = GrantAssessment(
+        grant_id=bono.id,
+        marks=[RequirementMark(requirement_id=req.id, mark="yes", fact_ids=["f1"], explanation="por debajo de 12.600 €")],
+    )
+    figures = q(household_monthly_eur=2300, adults=2, minors=0, special_situation=True, large_family=False, receives_imv=False)
+    m = checks.apply(bono, a, figures).marks[0]
+    assert m.mark == "unknown"  # limit 700 × (1,5 + 0,3 + 1) = 1.960 €/month < 2.300 €
+    assert "1.960" in m.explanation and "2.300" in m.explanation
 
 
 def test_figures_need_a_fact_the_person_gave():

@@ -35,6 +35,8 @@ Entrega por Moodle: 29/11/2026 (repositorio, landing e informe). Presentación: 
 | 28/11 20:28–22:33 | Cola v2 en la DGX: humo, E1+E2 (180), fallos, «sin cifras en código» (60), intervalos. Parada al empezar E4 para cerrar. | rama `resultados-v2` |
 | 28/11 noche | Concordancia en plural de las explicaciones («Los ingresos … están»). | PR #7 |
 | 29/11 | Informe y diapositivas con los resultados v2; tabla E5; error real del extractor corregido en su instrucción. | PR #8 |
+| 29/11 | Esta bitácora. | PR #9 |
+| 29/11 | **Segunda revisión externa** del backend nuevo (6 casos, 00:21–00:31): confirma que el código arregla habitaciones, RMI e ingresos anuales y que la inyección de instrucciones no tiene efecto. Arreglados sus fallos de prioridad 1 (ver «Segunda revisión»). | PR #10 |
 
 ## Decisiones y por qué
 
@@ -106,13 +108,34 @@ Tablas: `results/noche.md`, `results/sin-cifras.md`, `results/ci*.md`, `report/t
 - **Conflictos de PR**: dos personas hicieron el mismo cambio (URL de la landing) por caminos
   distintos; se resolvió quedándose con la versión de `main` y cerrando el PR redundante (#3).
 
+## Segunda revisión (29/11, backend nuevo)
+
+Nota orientativa de la revisión: notable alto. Lo que confirmó que funciona: habitación de 450 €
+fuera del Bono Alquiler Joven, RMI y Bono Social decididos con cifras, inyección de instrucciones
+sin efecto (los evaluadores solo ven hechos, nunca el texto del usuario), edición de hechos y dos
+usuarios a la vez sin mezclar sesiones. Lo que se arregló (PR #10), con su test:
+
+| Fallo de la revisión | Causa | Arreglo |
+|---|---|---|
+| Perfil «Parado mayor de 52»: 0 preguntas y 3 falsos ✓ de ingresos (IMV, CAPI, subsidio) | El entrevistador podía cerrar con `done=true` en el primer mensaje y la repregunta solo se hacía una vez; sin cifras valía el ✓ del modelo, que suponía ingresos 0 | Hasta 3 repreguntas (`ASESOR_RECHECKS`) con la instrucción de preguntar mientras quede un ? capaz de cambiar una sección; **sin cifra no vale un ✓ del modelo** (sí un ✗); el extractor no pone 0 € a quien «no tiene trabajo» |
+| Bono Social: ✓ con 2.300 €/mes para dos adultos | `can_reject: false` dejaba en pie el ✓ del modelo aunque el código calculaba ✗ (límite 1.960 €) | Si el código refuta la vía que comprueba, el ✓ del modelo pasa a «?» («podrías cumplirlo por otra vía») |
+| Sesión perdida evaluada como nueva con la última respuesta | El servidor perdió la sesión y la respuesta llegó a una sesión vacía | La web guarda los hechos y, si la sesión se pierde, la reconstruye con ellos y las preguntas hechas (`POST /session` con `facts`) |
+| Línea «Fuente» con ids del recuperador | Los fragmentos del RAG se pintaban tal cual | «Ley 19/2021, art. 10» con enlace al BOE, uno por artículo |
+| La tabla de la landing no dice qué versión mide | — | Línea «Versión medida», tabla E5 (código frente a modelo), segundos por consulta, una frase sobre B frente a A y otra sobre el recall |
+
+Estos arreglos cambian el sistema después de la evaluación v2: la landing y esta bitácora lo dicen.
+Quedan de la revisión, sin hacer: filtrar con código las preguntas ya resueltas o imposibles
+(PVPC con la luz a nombre de otro), ordenar el resultado por relevancia, ocultar el resultado
+anterior al cambiar de perfil, retirar la pregunta pendiente al «Volver a evaluar» y mostrar el
+progreso durante las esperas.
+
 ## Lo que queda
 
 - [ ] **Entregar por Moodle** (29/11): repositorio, landing e `report/informe.pdf`.
 - [ ] Comprobar en una ventana privada que la landing es pública (Streamlit → Settings → Sharing).
-- [ ] Antes de presentar, reiniciar el backend con el `main` final (sirve `2d8c6cf`, sin el
-      arreglo del extractor ni la concordancia): `cd ~/asesor-main && git pull`, en el tmux `api`
-      Ctrl+C y `bash deploy/serve_ngrok.sh`. Comprobar `/health` con `"demo": false`.
+- [ ] **Reiniciar el backend con el `main` final** (sirve `2d8c6cf`, sin los arreglos de #7, #8 ni
+      #10): `cd ~/asesor-main && git pull`, en el tmux `api` Ctrl+C y `bash deploy/serve_ngrok.sh`.
+      Comprobar `/health` con `"demo": false`. La web se redespliega sola al mezclar.
 
 Fuera de alcance (anotado como limitación en el informe):
 

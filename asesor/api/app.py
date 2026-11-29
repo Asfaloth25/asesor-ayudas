@@ -191,6 +191,9 @@ def _catalog(live: bool) -> dict:
 class NewSession(BaseModel):
     arch: Arch = "multi"
     budget: int = 10
+    # Rebuild a session the server lost (restart, idle timeout): the web keeps the facts.
+    facts: FactSheet | None = None
+    questions_asked: int = 0
 
 
 class Message(BaseModel):
@@ -224,7 +227,12 @@ def create_session(body: NewSession) -> dict:
         if len(_sessions) >= MAX_SESSIONS and not _evict_one():
             raise HTTPException(503, "too many open sessions; try again in a few minutes")
         sid = uuid.uuid4().hex
-        _sessions[sid] = (new_session(arch=body.arch, budget=max(0, min(body.budget, 10))), time.monotonic())
+        session = new_session(arch=body.arch, budget=max(0, min(body.budget, 10)))
+        if body.facts is not None:
+            _check_sheet(body.facts)
+            session.sheet = body.facts
+            session.questions_asked = max(0, min(body.questions_asked, session.budget))
+        _sessions[sid] = (session, time.monotonic())
     return {"session_id": sid}
 
 

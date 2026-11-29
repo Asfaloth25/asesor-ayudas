@@ -45,12 +45,24 @@ def presets_of(url: str) -> list[dict]:
 
 @st.cache_resource
 def sources() -> dict[str, str]:
-    """Citation id -> official URL, from the corpus source list (W1)."""
+    """Citation id -> official URL (sources.yaml), plus `doc:<id>` -> "BOE-ID|title" for the RAG
+    documents (corpus.yaml), so a retrieved fragment reads «Ley 19/2021, art. 10» (render.cite)."""
+    out: dict[str, str] = {}
     try:
         rows = yaml.safe_load((ROOT / "data" / "corpus" / "sources.yaml").read_text(encoding="utf-8"))
-        return {r["id"]: r["url"] for r in rows or [] if isinstance(r, dict) and "id" in r and "url" in r}
+        out |= {r["id"]: r["url"] for r in rows or [] if isinstance(r, dict) and "id" in r and "url" in r}
     except (OSError, yaml.YAMLError):
-        return {}
+        pass
+    try:
+        docs = yaml.safe_load((ROOT / "data" / "corpus" / "corpus.yaml").read_text(encoding="utf-8"))
+        out |= {
+            f"doc:{d['id']}": f"{d.get('boe', '')}|{d.get('title', '')}"
+            for d in docs or []
+            if isinstance(d, dict) and "id" in d
+        }
+    except (OSError, yaml.YAMLError):
+        pass
+    return out
 
 
 # -- session state and callbacks ---------------------------------------------------------
@@ -275,30 +287,56 @@ st.html(render.FOOTER)
 # -- run the pending stream (last, so every widget above is already on screen) -------------
 
 
+def _open_session(client: wc.BackendClient) -> str | None:
+    """A new session; mid-conversation, rebuilt from the facts we keep, never from scratch."""
+    known = chat.sheet if chat.sheet.facts else None
+    return client.new_session(ss.arch, ss.budget, known, chat.asked)
+
+
+def _events(client: wc.BackendClient, kind: str, payload):
+    if kind == "send":
+        return client.send(ss.sid, payload)
+    if kind == "simulate":
+        return client.simulate(ss.sid, payload)
+    return client.edit_facts(ss.sid, payload)
+
+
 def run_pending() -> None:
     kind, payload = ss.pending
     client = wc.BackendClient(backend.url)
     if ss.sid is None:
-        ss.sid = client.new_session(ss.arch, ss.budget)
+        ss.sid = _open_session(client)
     if ss.sid is None:
         chat.error, ss.pending = wc.UNREACHABLE, None
         return
-    if kind == "send":
-        events = client.send(ss.sid, payload)
-    elif kind == "simulate":
-        events = client.simulate(ss.sid, payload)
-    else:
-        events = client.edit_facts(ss.sid, payload)
     chat.error = None
-    for ev in events:
-        apply(chat, ev)
-        if ev.type == "facts":
-            ss.draft = None
-            facts_box.html(render.facts_static(chat.sheet))
-        elif ev.type == "error" and ev.code == "session_lost":
-            ss.sid = None
-        waiting = ev.type not in ("question", "error") and chat.phase != "done"
-        chat_box.html(render.chat(chat.messages, typing=waiting, error=chat.error))
+    rebuilt = False
+    events = _events(client, kind, payload)
+    while events is not None:
+        stream, events = events, None
+        for ev in stream:
+            if (
+                ev.type == "error"
+                and ev.code == "session_lost"
+                and kind != "simulate"  # a profile replays from the start anyway
+                and chat.sheet.facts
+                and not rebuilt
+            ):
+                # The server lost the session (restart, idle): rebuild it from the facts on screen and
+                # resend, instead of judging this answer alone as if it were a new conversation.
+                rebuilt = True
+                ss.sid = _open_session(client)
+                if ss.sid is not None:
+                    events = _events(client, kind, payload)
+                    break
+            apply(chat, ev)
+            if ev.type == "facts":
+                ss.draft = None
+                facts_box.html(render.facts_static(chat.sheet))
+            elif ev.type == "error" and ev.code == "session_lost":
+                ss.sid = None
+            waiting = ev.type not in ("question", "error") and chat.phase != "done"
+            chat_box.html(render.chat(chat.messages, typing=waiting, error=chat.error))
     # The automatic interview ends when the stream does: the visitor carries on.
     ss.pending, ss.mode = None, "manual"
 

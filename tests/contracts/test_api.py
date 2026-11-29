@@ -28,6 +28,20 @@ def test_health_shape():
     assert set(body) >= {"status", "owner", "model", "archs", "commit"}
 
 
+def test_a_lost_session_is_rebuilt_from_the_facts_the_web_kept():
+    """Review of 29/11: a lost session was judged on the last answer alone. Now the web sends the
+    facts it keeps and the server starts from them, with the questions already asked."""
+    from asesor.api import app as api
+
+    facts = {"municipality": "Madrid", "facts": [{"id": "f1", "text": "Tiene 28 años", "origin": "citizen"}]}
+    body = {"arch": "multi", "budget": 10, "facts": facts, "questions_asked": 8}
+    sid = client.post("/session", json=body).json()["session_id"]
+    session, _ = api._sessions[sid]
+    assert [f.text for f in session.sheet.facts] == ["Tiene 28 años"] and session.questions_asked == 8
+    too_many = {"facts": [{"id": f"f{i}", "text": "x", "origin": "citizen"} for i in range(500)]}
+    assert client.post("/session", json={"facts": too_many}).status_code == 413
+
+
 def test_cors_allows_ngrok_header():
     r = client.options(
         "/health",
