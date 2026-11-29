@@ -129,13 +129,53 @@ Quedan de la revisión, sin hacer: filtrar con código las preguntas ya resuelta
 anterior al cambiar de perfil, retirar la pregunta pendiente al «Volver a evaluar» y mostrar el
 progreso durante las esperas.
 
+## Re-prueba tras el PR #10 (29/11, 01:14–01:42)
+
+Texto completo en [reprueba_pr10.md](reprueba_pr10.md). Arreglado según la re-prueba: el perfil
+«Parado mayor de 52» (pregunta 10 veces, no supone ingresos, y es **el caso para la demo**); la
+sesión aguanta 9 preguntas; las fuentes se leen casi siempre; la landing muestra la versión, los
+segundos, A frente a B, el recall y la tabla E5.
+
+**Pendiente, en orden** (sin tocar todavía):
+
+1. **Bono Social Eléctrico: falso «Puedes».** Caso 4 («Persona con discapacidad», hogar de 2,
+   2.300 €/mes): ✓ en ingresos con un límite inventado por el modelo, «31.500 €». Caso 6 (hecho
+   editado: hogar de 2, 2.300 €/mes, 65 % de discapacidad, luz a su nombre con PVPC): «Puedes
+   solicitar» con «la discapacidad te permite acceder sin importar tus ingresos», que es falso: el
+   art. 3 del RD 897/2017 da como vías la renta, la familia numerosa y el IMV.
+   `test_bono_social_with_a_two_person_household_is_not_a_yes` pasa, así que en producción algo es
+   distinto. Primero, comprobar si el backend ya llevaba el #10: a las 01:21, `/health` daba
+   `2d8c6cf`, de antes del #10. Si lo llevaba, reproducir los dos casos con los hechos que salen
+   del extractor (adultos, menores, `special_situation`, ingresos del hogar), ver en qué requisito
+   cae el ✓ del modelo y convertir los dos casos en tests.
+2. **Preguntas repetidas o inútiles.** La secuencia del caso 2 es idéntica antes y después del #10:
+   hijos ya negados, la tarjeta de la Seguridad Social dos veces, otros ingresos ya dichos, PVPC con
+   la luz a nombre de otro. La instrucción no basta: hay que filtrarlas con código.
+3. **Preguntar lo que cambia una sección.** En el caso 2, «¿administras una sociedad?» pasaría el
+   IMV a «Puedes» y no se preguntó en 9 intentos.
+4. **Esperas largas.** La web mostró «Asistente disponible» con 4 minutos de espera; la causa fue
+   que Streamlit mantuvo el `web/client.py` antiguo tras mezclar el #10, y se arregló con *Reboot
+   app*. Falta un aviso a los ~60 s («el servicio va lento») y marcar el backend como no
+   disponible si no contesta.
+5. **«Tus datos»**: decir que la web guarda ahora una copia de los hechos, para reconstruir la sesión.
+6. **Identificadores de ficha** sin limpiar en las fuentes (`boe-ley15-2001-cam-art-8`,
+   `boe-rd897-2017-art-3`).
+7. **Tabla de la landing**: unidad de «Segundos» (por persona en la evaluación, con el ciudadano
+   simulado incluido; no es la espera de un usuario), revisar la etiqueta «reales» (la revisión
+   sostiene que un «Puedes» sin la cifra es el fallo que corrige el #10, no un artefacto) y una
+   frase que diga que, en B, comparar con código sube los «Puedes» falsos de 4 a 9.
+
 ## Lo que queda
 
 - [ ] **Entregar por Moodle** (29/11): repositorio, landing e `report/informe.pdf`.
 - [ ] Comprobar en una ventana privada que la landing es pública (Streamlit → Settings → Sharing).
 - [ ] **Reiniciar el backend con el `main` final** (sirve `2d8c6cf`, sin los arreglos de #7, #8 ni
       #10): `cd ~/asesor-main && git pull`, en el tmux `api` Ctrl+C y `bash deploy/serve_ngrok.sh`.
-      Comprobar `/health` con `"demo": false`. La web se redespliega sola al mezclar.
+      Comprobar en `/health` que el `commit` es el nuevo y que `"demo"` es `false`.
+- [ ] **Después de mezclar cambios en `web/*.py`, reiniciar la app en Streamlit Cloud** (⋮ → Manage
+      app → *Reboot app*). La actualización en caliente mezcló módulos viejos y nuevos dos veces y dejó
+      la web sin responder.
+- [ ] Los 7 puntos de la re-prueba de arriba, empezando por el Bono Social.
 
 Fuera de alcance (anotado como limitación en el informe):
 
