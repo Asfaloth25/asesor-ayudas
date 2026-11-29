@@ -9,7 +9,7 @@ Historial completo del cierre (cronología, decisiones, resultados, incidencias)
 ## Resumen en cinco líneas
 
 1. El sistema funciona de punta a punta: entrevista, evaluadores por ayuda, clasificador,
-   informe, API, web y evaluación. 116 tests en verde (`uv run pytest -q`).
+   informe, API, web y evaluación. 131 tests en verde (`uv run pytest -q`).
 2. **15 fichas** (11 estatales, 4 de la Comunidad de Madrid), revisadas contra la ley el 28/11 (`reviewed: true`; ver `docs/revision_ia.yaml` y `docs/revision_humana.yaml`).
    **0 del Ayuntamiento**: madrid.es bloquea las descargas automáticas (ver «Qué falta»).
 3. **Evaluación completa** (28/11, Marcos, en la DGX con `deploy/run_todo.sh`): E1/E2, E3 con
@@ -145,7 +145,7 @@ y `uv run pytest -q` (hay tests de que cada cita tiene su fuente y cada oráculo
 
 ```bash
 uv sync --all-groups
-uv run pytest -q                                   # 116 tests
+uv run pytest -q                                   # 131 tests
 uv run uvicorn asesor.api.app:app --port 8000      # API sin modelo (demo)
 uv run python -m eval.run_eval --run humo --limit 2 --arch multi,single --budget 0,10 --include-unreviewed
 uv run python -m eval.analyze results/humo.jsonl

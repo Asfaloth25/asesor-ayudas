@@ -1,8 +1,11 @@
 # Asesor de ayudas
 
-Proyecto final de Modelos Generativos Profundos (MIA). Es un sistema multiagente que orienta sobre ayudas públicas en Madrid (estatales, de la Comunidad y del Ayuntamiento). Es un asesor, no concede ayudas.
+Proyecto final de Modelos Generativos Profundos (MIA). Es un sistema multiagente que orienta sobre ayudas públicas en Madrid (estatales y de la Comunidad; el diseño contempla también las del Ayuntamiento, que aún no tienen fichas). Es un asesor, no concede ayudas.
 
 Modelo: Qwen3.8-27B-FP8 (`qwen3.8-27b-fp8`), sin re-entrenar, a través del servicio central de inferencia de la DGX.
+
+**Entregables:** landing en https://asesor-ayudas.streamlit.app · informe técnico en
+[report/informe.pdf](report/informe.pdf) · diapositivas en [slides/presentacion.pdf](slides/presentacion.pdf).
 
 > **¿Coges el proyecto ahora? Empieza por [docs/ESTADO.md](docs/ESTADO.md)**: qué está hecho,
 > qué falta para la entrega y la presentación, y cómo repetir la evaluación en la DGX.
@@ -13,7 +16,7 @@ Desde WSL/Linux, con [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync --all-groups                             # instala dependencias (incluida la web) en .venv
-uv run pytest                                    # 103 tests: contratos, agentes, API, web, fichas
+uv run pytest                                    # 131 tests: contratos, agentes, API, web, fichas, cifras
 uv run uvicorn asesor.api.app:app --port 8000    # backend local (stubs)
 uv run python -m eval.run_eval --run smoke       # evaluación de prueba -> results/smoke.jsonl
 ```
@@ -57,9 +60,11 @@ y `eval/analyze.py`** (W8). Sin LLM configurado todo funciona en modo stub, y as
 
 Fichas (W1): 15 con el texto legal literal: 11 estatales (BOE, `scripts/fetch_boe.py`) y 4 de la
 Comunidad de Madrid (RMI desde el BOE; becas de comedor y de Infantil 0-3 y ayuda a la natalidad
-desde el BOCM; las dos becas con convocatoria y plazo cerrado). Llevan `reviewed: false` hasta que
-una persona las revise, y la evaluación las usa con `--include-unreviewed`. Faltan las del
-Ayuntamiento. Los umbrales de los oráculos son de 2025 (ver `data/personas/README.md`).
+desde el BOCM; las dos becas con convocatoria y plazo cerrado). Todas están revisadas contra la ley
+(`reviewed: true`, 28/11/2026; ver `docs/revision_ia.yaml` y `docs/revision_humana.yaml`). Faltan las
+del Ayuntamiento (madrid.es bloquea las descargas automáticas). Los umbrales son los de 2026 (PNC,
+IMV, SMI; IPREM prorrogado) y las cifras las compara código (`asesor/checks.py`; ver
+`data/personas/README.md`).
 
 Evaluación (W8): el oro respeta lo que la persona no sabe (puede ser «podrías»); el evaluador no
 puede marcar ✓/✗ sin citar un hecho; `eval/analyze.py` da acierto, macro-F1, precisión y recall de

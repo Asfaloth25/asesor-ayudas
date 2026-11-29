@@ -34,8 +34,8 @@ QUANTITIES: dict[str, tuple[str, str]] = {
         "tus ingresos al mes",
     ),
     "household_monthly_eur": (
-        "Ingresos al mes de todo su hogar (su unidad de convivencia: pareja, hijos y familia con la que vive), "
-        "en euros. Si vive sola, o solo con hijos menores sin ingresos, son sus propios ingresos. Los "
+        "Ingresos al mes de todo su hogar (su unidad de convivencia: pareja, hijos y familia con la que "
+        "vive), en euros. Si vive sola, o solo con hijos menores sin ingresos, son sus propios ingresos. Los "
         "compañeros de piso que no son familia no cuentan. 0 solo si dice expresamente que en su casa no "
         "entra ningún ingreso; no tener trabajo no es eso.",
         "los ingresos de tu hogar",
@@ -56,7 +56,10 @@ QUANTITIES: dict[str, tuple[str, str]] = {
         "tus ahorros y bienes",
     ),
     "rent_eur": ("Alquiler que paga al mes, en euros.", "cuánto pagas de alquiler"),
-    "room": ("true si alquila una habitación; false si alquila una vivienda entera.", "si alquilas una habitación"),
+    "room": (
+        "true si alquila una habitación; false si alquila una vivienda entera.",
+        "si alquilas una habitación",
+    ),
     "has_regular_income": (
         "true si tiene ingresos regulares (trabajo, prestación, pensión...); false si no tiene ninguno.",
         "si tienes ingresos regulares",
@@ -90,7 +93,12 @@ def enabled() -> bool:
 
 
 def names_in(expr: str) -> set[str]:
-    return {n.id for n in ast.walk(ast.parse(expr, mode="eval")) if isinstance(n, ast.Name)} - {"min", "max", "True", "False"}
+    return {n.id for n in ast.walk(ast.parse(expr, mode="eval")) if isinstance(n, ast.Name)} - {
+        "min",
+        "max",
+        "True",
+        "False",
+    }
 
 
 def needed(grants: list[Grant]) -> set[str]:
@@ -119,7 +127,9 @@ def _eval(expr: str, env: dict) -> float | bool:
     for node in ast.walk(tree):
         if not isinstance(node, _ALLOWED):
             raise ValueError(f"not allowed in a check: {type(node).__name__}")
-        if isinstance(node, ast.Call) and not (isinstance(node.func, ast.Name) and node.func.id in ("min", "max")):
+        if isinstance(node, ast.Call) and not (
+            isinstance(node.func, ast.Name) and node.func.id in ("min", "max")
+        ):
             raise ValueError("only min() and max() may be called in a check")
     return eval(compile(tree, "<check>", "eval"), {"__builtins__": {}, "min": min, "max": max}, env)  # noqa: S307
 
@@ -187,7 +197,9 @@ def compare(c: Comparison, q: dict[str, Quantity]) -> Outcome:
     best = _compare_exact(c, filled)
     if best.mark == "yes":
         note = " (el de un hogar de una persona; con más miembros es más alto)"
-        return Outcome("yes", best.sentence.replace(", así que", note + ", así que", 1), best.used - gaps, set())
+        return Outcome(
+            "yes", best.sentence.replace(", así que", note + ", así que", 1), best.used - gaps, set()
+        )
     return out
 
 
@@ -200,7 +212,9 @@ def _compare_exact(c: Comparison, q: dict[str, Quantity]) -> Outcome:
     exact = {k: v.value for k, v in q.items() if v.value is not None}
     missing = {n for n in limit_names if n not in exact}
     if missing:
-        return Outcome("unknown", "", set(), missing | {n for n in value_names if n not in q or not q[n].known})
+        return Outcome(
+            "unknown", "", set(), missing | {n for n in value_names if n not in q or not q[n].known}
+        )
     limit = _eval(c.limit, exact)
     used = set(limit_names)
     bare = c.value.strip()
@@ -227,7 +241,9 @@ def _compare_exact(c: Comparison, q: dict[str, Quantity]) -> Outcome:
         return Outcome("unknown", "", set(), gaps)
     value = _eval(c.value, exact)
     ok = _compare(c.op, value, limit)
-    return Outcome("yes" if ok else "no", _sentence(c, ok, _fmt(value, limit), limit), used | value_names, set())
+    return Outcome(
+        "yes" if ok else "no", _sentence(c, ok, _fmt(value, limit), limit), used | value_names, set()
+    )
 
 
 def decide(check: Check, q: dict[str, Quantity]) -> Outcome:
@@ -240,14 +256,15 @@ def decide(check: Check, q: dict[str, Quantity]) -> Outcome:
         if no:
             return Outcome("no", no[0].sentence, no[0].used, set())
         if not unknown:
-            return Outcome("yes", " ".join(o.sentence for o in yes), set().union(*(o.used for o in yes)), set())
+            return Outcome(
+                "yes", " ".join(o.sentence for o in yes), set().union(*(o.used for o in yes)), set()
+            )
         return Outcome("unknown", "", set(), missing)
     if yes:
         return Outcome("yes", yes[0].sentence, yes[0].used, set())
     if not unknown:
         return Outcome("no", " ".join(o.sentence for o in no), set().union(*(o.used for o in no)), set())
     return Outcome("unknown", "", set(), missing)
-
 
 
 def usable(quantities: list[Quantity], facts: FactSheet) -> dict[str, Quantity]:
@@ -301,7 +318,12 @@ def apply(grant: Grant, assessment: GrantAssessment, q: dict[str, Quantity]) -> 
         fact_ids = sorted({f for n in o.used if n in q for f in q[n].fact_ids})
         marks.append(
             m.model_copy(
-                update={"mark": o.mark, "fact_ids": fact_ids, "explanation": o.sentence, "citation": m.citation or req.citation}
+                update={
+                    "mark": o.mark,
+                    "fact_ids": fact_ids,
+                    "explanation": o.sentence,
+                    "citation": m.citation or req.citation,
+                }
             )
         )
     return assessment.model_copy(update={"marks": marks})

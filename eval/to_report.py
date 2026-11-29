@@ -83,7 +83,10 @@ def extra_tex(fichas: dict, ambas: dict, sin_recheck: dict, sin_cifras: dict | N
         ("Sin repregunta, 10", sin_recheck, ("multi", 10)),
         ("Sin repregunta, 5", sin_recheck, ("multi", 5)),
         *(
-            [("Sin cifras en código, B 10", sin_cifras, ("multi", 10)), ("Sin cifras en código, A 10", sin_cifras, ("single", 10))]
+            [
+                ("Sin cifras en código, B 10", sin_cifras, ("multi", 10)),
+                ("Sin cifras en código, A 10", sin_cifras, ("single", 10)),
+            ]
             if sin_cifras
             else []
         ),
@@ -243,7 +246,11 @@ def landing_md(g: dict, rag_md: Path, sin_cifras: dict | None = None, version: s
         "",
         f"**Cómo leer el acierto.** Unos 3 de cada 4 pares persona–ayuda son «no aplica», así que "
         f"contestar siempre eso acierta el {pct_md(t['acc'])} de las secciones sin hacer nada"
-        + (", más que cualquier configuración del sistema" if all(m["acc"] < t["acc"] for m in g.values()) else "")
+        + (
+            ", más que cualquier configuración del sistema"
+            if all(m["acc"] < t["acc"] for m in g.values())
+            else ""
+        )
         + ". Por eso comparamos con el **macro-F1**, que pesa igual "
         f"las cuatro secciones: {ARCH[best_arch]} con {best_budget} preguntas llega a "
         f"{num(best['f1'], '{:.2f}')} frente al {num(t['f1'], '{:.2f}')} de la respuesta fija. Y miramos aparte "
@@ -256,7 +263,11 @@ def landing_md(g: dict, rag_md: Path, sin_cifras: dict | None = None, version: s
             f"**B frente a A.** Con 10 preguntas, el agente único iguala al multi-agente ({pct_md(a10['acc'])} "
             f"frente a {pct_md(b10['acc'])} de acierto; F1 {num(a10['f1'], '{:.2f}')} frente a "
             f"{num(b10['f1'], '{:.2f}')})"
-            + (f" con {num(b10['calls'] / a10['calls'], '{:.1f}')} veces menos llamadas" if a10["calls"] else "")
+            + (
+                f" con {num(b10['calls'] / a10['calls'], '{:.1f}')} veces menos llamadas"
+                if a10["calls"]
+                else ""
+            )
             + "; con 30 personas la diferencia no se distingue del ruido. El multi-agente se justifica por escalar "
             "a muchas más ayudas sin meterlas todas en un mismo contexto, no por acertar más con 15.",
             "",
@@ -341,7 +352,9 @@ def main() -> None:
     # The thinking run was made with the v1 code: compare it with the v1 baseline when there is one.
     base_v1 = args.results / "v1" / f"{args.main_run}.jsonl"
     (ROOT / "report" / "thinking.tex").write_text(
-        thinking_tex(groups(base_v1) if base_v1.exists() else main_g, groups(args.results / "pensando.jsonl")),
+        thinking_tex(
+            groups(base_v1) if base_v1.exists() else main_g, groups(args.results / "pensando.jsonl")
+        ),
         encoding="utf-8",
     )
     md = landing_md(

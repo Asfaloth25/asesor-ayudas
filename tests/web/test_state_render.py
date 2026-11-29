@@ -120,7 +120,11 @@ def test_casi_says_how_to_change_and_closed_window_is_flagged():
 
 def test_rag_citations_read_as_law_and_article():
     """Review of 29/11: the «Fuente» line showed the retriever's ids («grant|doc:Artículo10:1»)."""
-    sources = {"doc:boe-ley-19-2021-imv": "BOE-A-2021-21007|Ley 19/2021, por la que se establece el ingreso mínimo vital"}
+    sources = {
+        "doc:boe-ley-19-2021-imv": (
+            "BOE-A-2021-21007|Ley 19/2021, por la que se establece el ingreso mínimo vital"
+        )
+    }
     assert render.cite("es-inss-ingreso-minimo-vital|boe-ley-19-2021-imv:Artículo10:1", sources) == (
         "Ley 19/2021, art. 10",
         "https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007#a10",

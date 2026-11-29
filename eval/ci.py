@@ -63,7 +63,12 @@ def paired(a: list, b: list, metric: str, n: int, rng: random.Random) -> tuple[f
     """Difference a - b on the personas both have, with its interval and the share of samples > 0."""
     ra, rb = {r.persona_id: r for r in a}, {r.persona_id: r for r in b}
     ids = sorted(set(ra) & set(rb))
-    diff = lambda pick: (config_metrics([ra[i] for i in pick])[metric] or 0) - (config_metrics([rb[i] for i in pick])[metric] or 0)  # noqa: E731
+
+    def diff(pick: list) -> float:
+        return (config_metrics([ra[i] for i in pick])[metric] or 0) - (
+            config_metrics([rb[i] for i in pick])[metric] or 0
+        )
+
     point = diff(ids)
     samples = [diff([rng.choice(ids) for _ in ids]) for _ in range(n)]
     return point, _percentile(samples, 0.025), _percentile(samples, 0.975), sum(s > 0 for s in samples) / n
@@ -92,16 +97,24 @@ def main() -> None:
         second = groups(args.files[1]) if len(args.files) > 1 else first
         a, b = first[args.pair[0]], second[args.pair[1]]
         names = [f"{args.pair[0]} ({args.files[0].name})", f"{args.pair[1]} ({args.files[-1].name})"]
-        lines += [f"Diferencia {names[0]} − {names[1]}, mismas personas.", "",
-                  "| métrica | diferencia | IC 95 % | muestras con diferencia > 0 |", "|---|---|---|---|"]
+        lines += [
+            f"Diferencia {names[0]} − {names[1]}, mismas personas.",
+            "",
+            "| métrica | diferencia | IC 95 % | muestras con diferencia > 0 |",
+            "|---|---|---|---|",
+        ]
         for m, (label, kind) in METRICS.items():
             d, lo, hi, share = paired(a, b, m, args.n, rng)
             k = "num" if kind == "int" else kind
             lines.append(f"| {label} | {_fmt(d, k)} | [{_fmt(lo, k)}, {_fmt(hi, k)}] | {100 * share:.0f} % |")
     else:
-        lines += ["| configuración | personas | " + " | ".join(lbl for lbl, _ in METRICS.values()) + " |",
-                  "|---|---|" + "---|" * len(METRICS)]
-        for cfg, rows in sorted(first.items(), key=lambda kv: (kv[0].split(":")[0] != "multi", -int(kv[0].split(":")[1]))):
+        lines += [
+            "| configuración | personas | " + " | ".join(lbl for lbl, _ in METRICS.values()) + " |",
+            "|---|---|" + "---|" * len(METRICS),
+        ]
+        for cfg, rows in sorted(
+            first.items(), key=lambda kv: (kv[0].split(":")[0] != "multi", -int(kv[0].split(":")[1]))
+        ):
             cells = []
             for m, (_, kind) in METRICS.items():
                 p, lo, hi = bootstrap(rows, m, args.n, rng)
