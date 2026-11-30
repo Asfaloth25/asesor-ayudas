@@ -202,7 +202,7 @@ los 650-700». Ahora el modelo solo saca la cifra y el código compara.}
 \eyebrow{Conocimiento}
 \begin{columns}[T,onlytextwidth]
 \column{.5\textwidth}
-\tarjeta{Subsidio por desempleo · «inscrito como demandante»}{%
+\tarjeta{Subsidio por desempleo · inscripción}{%
 \textbf{Texto legal} (art.\ 274 LGSS): «el reconocimiento del derecho al subsidio exigirá la
 inscripción como demandante de empleo…»\par\smallskip
 \textbf{En palabras claras:} estar apuntado al paro y firmar el acuerdo de actividad.\par\smallskip
@@ -210,13 +210,14 @@ inscripción como demandante de empleo…»\par\smallskip
 {\scriptsize\color{muted}Solo para evaluar, nunca llega a un agente:
 \texttt{registered\_job\_seeker == True}}}
 \column{.46\textwidth}
-\small
-\begin{itemize}
-\item Una ficha YAML por ayuda, con el texto de la API de datos abiertos del BOE y su fecha.
-\item \textbf{15 fichas}: 11 estatales y 4 de la Comunidad. Ayuntamiento: ninguna aún (bases solo en PDF).
-\item \textbf{Revisadas}: texto literal comprobado contra el BOE (40 de 51 requisitos; 11 citan
-el BOCM). Revisión con LLM y norma delante: 8 correcciones y 3 dudas, validadas por una persona.
-\item \textbf{Umbrales de 2026}: PNC 8.803,20 €/año (RDL 3/2026), de la que salen IMV, CAPI y RMI; SMI 1.221 €.
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Una ficha YAML por ayuda, con el texto de la API del BOE y su fecha.
+\item \textbf{15 fichas}: 11 estatales y 4 de la Comunidad. Municipales: aún no (solo PDF).
+\item \textbf{Revisadas}: 40 de 51 requisitos contra el BOE (11 citan el BOCM). Revisión con
+LLM y la norma delante: 8 correcciones y 3 dudas, validadas a mano.
+\item \textbf{Umbrales 2026}: PNC 8.803,20 €/año (RDL 3/2026), base de IMV, CAPI y RMI;
+SMI 1.221 €.
 \end{itemize}
 \end{columns}
 \note{Las fichas son el activo principal. El texto legal es literal, no lo que el modelo
